@@ -1,0 +1,107 @@
+{
+  "torch": "2.8.0+cpu",
+  "rows": [
+    {
+      "seed": 3101,
+      "tile": 64,
+      "dense": 5.5499701499938965,
+      "loss_gap": 4.76837158203125e-07,
+      "noop": 0.0,
+      "omission": 0.0038957595825195312,
+      "gradient": [
+        7.450580596923828e-09,
+        "lm_head.weight"
+      ],
+      "weight": [
+        2.0503997802734375e-05,
+        "value_embeds.2.weight"
+      ],
+      "next_logits": 2.086162567138672e-07
+    },
+    {
+      "seed": 3101,
+      "tile": 257,
+      "dense": 5.5499701499938965,
+      "loss_gap": 0.0,
+      "noop": 0.0,
+      "omission": 0.003895282745361328,
+      "gradient": [
+        7.450580596923828e-09,
+        "lm_head.weight"
+      ],
+      "weight": [
+        1.3709068298339844e-06,
+        "value_embeds.2.weight"
+      ],
+      "next_logits": 1.7881393432617188e-07
+    },
+    {
+      "seed": 3102,
+      "tile": 64,
+      "dense": 5.55029296875,
+      "loss_gap": 4.76837158203125e-07,
+      "noop": 0.0,
+      "omission": 0.0039000511169433594,
+      "gradient": [
+        7.450580596923828e-09,
+        "lm_head.weight"
+      ],
+      "weight": [
+        0.00010062754154205322,
+        "value_embeds.2.weight"
+      ],
+      "next_logits": 2.030283212661743e-06
+    },
+    {
+      "seed": 3102,
+      "tile": 257,
+      "dense": 5.55029296875,
+      "loss_gap": 4.76837158203125e-07,
+      "noop": 0.0,
+      "omission": 0.0039005279541015625,
+      "gradient": [
+        7.450580596923828e-09,
+        "lm_head.weight"
+      ],
+      "weight": [
+        5.02467155456543e-05,
+        "value_embeds.2.weight"
+      ],
+      "next_logits": 1.0505318641662598e-06
+    },
+    {
+      "seed": 3103,
+      "tile": 64,
+      "dense": 5.547952175140381,
+      "loss_gap": 0.0,
+      "noop": 0.0,
+      "omission": 0.003902912139892578,
+      "gradient": [
+        7.450580596923828e-09,
+        "lm_head.weight"
+      ],
+      "weight": [
+        6.973743438720703e-06,
+        "transformer.wte.weight"
+      ],
+      "next_logits": 1.7881393432617188e-07
+    },
+    {
+      "seed": 3103,
+      "tile": 257,
+      "dense": 5.547952175140381,
+      "loss_gap": 0.0,
+      "noop": 0.0,
+      "omission": 0.003902912139892578,
+      "gradient": [
+        7.450580596923828e-09,
+        "lm_head.weight"
+      ],
+      "weight": [
+        6.973743438720703e-06,
+        "transformer.wte.weight"
+      ],
+      "next_logits": 1.7881393432617188e-07
+    }
+  ]
+}

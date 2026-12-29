@@ -1,0 +1,271 @@
+{
+  "gpt_blob": "1e89378b1ae4fcba97462960b5a11695b1fe6a8e",
+  "pytorch": "2.8.0+cpu",
+  "python": "3.12.16",
+  "machine": "x86_64",
+  "dtype": "float32",
+  "threads": 2,
+  "seed": 20261229,
+  "batch": 1,
+  "labels_per_trial": 512,
+  "config": {
+    "sequence_len": 512,
+    "vocab_size": 32768,
+    "n_layer": 4,
+    "n_head": 2,
+    "n_kv_head": 2,
+    "n_embd": 256,
+    "window_pattern": "L"
+  },
+  "parameters": {
+    "base": 36700242,
+    "candidate": 36784210
+  },
+  "protocol": "CPU eager forward, all-label cross-entropy and backward. No gradient clearing in timed region, no optimizer. Two warmups per arm, balanced cyclic orders in groups of four. Same random IDs and base weights throughout. Active random residual projections and smear. No quality test or training speed claim.",
+  "checks": {
+    "bypass_equal_native": true,
+    "2": {
+      "causal_cuts": 7,
+      "supervised_labels": 74,
+      "all_parameter_tensors_finite_nonzero_grad": true
+    },
+    "3": {
+      "causal_cuts": 7,
+      "supervised_labels": 74,
+      "all_parameter_tensors_finite_nonzero_grad": true
+    },
+    "4": {
+      "causal_cuts": 7,
+      "supervised_labels": 74,
+      "all_parameter_tensors_finite_nonzero_grad": true
+    }
+  },
+  "paired_ns": [
+    {
+      "s2": 1076955925,
+      "s3": 649737472,
+      "base": 711438037,
+      "s4": 811518522
+    },
+    {
+      "s3": 586928888,
+      "base": 868856014,
+      "s4": 779175564,
+      "s2": 635490002
+    },
+    {
+      "s4": 804591959,
+      "s2": 624539511,
+      "s3": 603788411,
+      "base": 782668321
+    },
+    {
+      "base": 660282213,
+      "s4": 592586130,
+      "s2": 855128727,
+      "s3": 614901091
+    },
+    {
+      "s2": 620850841,
+      "s3": 864925015,
+      "base": 660125638,
+      "s4": 629403206
+    },
+    {
+      "base": 1134177057,
+      "s4": 626128651,
+      "s2": 706432387,
+      "s3": 645560797
+    },
+    {
+      "s3": 702747903,
+      "base": 762171439,
+      "s4": 624254946,
+      "s2": 632906642
+    },
+    {
+      "s4": 751639463,
+      "s2": 645970709,
+      "s3": 602981071,
+      "base": 685914977
+    },
+    {
+      "s2": 620434143,
+      "base": 655172180,
+      "s4": 660706488,
+      "s3": 702011057
+    },
+    {
+      "s4": 617183118,
+      "s3": 723842045,
+      "s2": 769319512,
+      "base": 654645836
+    },
+    {
+      "base": 851107207,
+      "s4": 895573856,
+      "s3": 784584707,
+      "s2": 776304586
+    },
+    {
+      "s3": 604218171,
+      "s2": 725232038,
+      "base": 976345959,
+      "s4": 632881042
+    },
+    {
+      "s3": 1068945982,
+      "base": 654574843,
+      "s2": 645508463,
+      "s4": 844542588
+    },
+    {
+      "s4": 640940715,
+      "s3": 791851119,
+      "base": 826261760,
+      "s2": 630971213
+    },
+    {
+      "s2": 1046943254,
+      "s4": 591780889,
+      "s3": 673630928,
+      "base": 1086166158
+    },
+    {
+      "base": 646063664,
+      "s2": 972593195,
+      "s4": 601534262,
+      "s3": 619013611
+    },
+    {
+      "base": 932667422,
+      "s4": 650058665,
+      "s2": 737991930,
+      "s3": 861346250
+    },
+    {
+      "s2": 610150184,
+      "s3": 666513303,
+      "base": 645814036,
+      "s4": 607796967
+    },
+    {
+      "s3": 683655871,
+      "base": 813912037,
+      "s4": 601918091,
+      "s2": 667660510
+    },
+    {
+      "s4": 688442023,
+      "s2": 627329634,
+      "s3": 683370531,
+      "base": 751028422
+    },
+    {
+      "s2": 660404882,
+      "s3": 701427064,
+      "s4": 693518476,
+      "base": 718748375
+    },
+    {
+      "s4": 621668183,
+      "base": 706548754,
+      "s2": 601584282,
+      "s3": 662991006
+    },
+    {
+      "s3": 737888805,
+      "s4": 584676389,
+      "base": 686337188,
+      "s2": 773073736
+    },
+    {
+      "base": 630556012,
+      "s2": 618351064,
+      "s3": 666985668,
+      "s4": 578229679
+    },
+    {
+      "s2": 685594976,
+      "base": 889951532,
+      "s3": 680601412,
+      "s4": 607272818
+    },
+    {
+      "base": 677446047,
+      "s3": 627349088,
+      "s4": 649873852,
+      "s2": 754836521
+    },
+    {
+      "s4": 592701051,
+      "s2": 693766676,
+      "base": 808721731,
+      "s3": 677712473
+    },
+    {
+      "s3": 626221243,
+      "s4": 568478122,
+      "s2": 592381141,
+      "base": 685675880
+    },
+    {
+      "s2": 838408890,
+      "s4": 576295813,
+      "base": 674808523,
+      "s3": 926544553
+    },
+    {
+      "s4": 594570383,
+      "base": 652750898,
+      "s3": 787668331,
+      "s2": 620730542
+    },
+    {
+      "base": 620602289,
+      "s3": 666908537,
+      "s2": 678972213,
+      "s4": 617842888
+    },
+    {
+      "s3": 691247890,
+      "s2": 685517393,
+      "s4": 652056815,
+      "base": 774323242
+    }
+  ],
+  "summary": {
+    "base": {
+      "median_ms": 708.9933955,
+      "median_paired_saved_pct": 0.0,
+      "total_saved_pct": 0.0,
+      "faster_rounds": 0,
+      "at_least_5pct_rounds": 0,
+      "at_least_10pct_rounds": 0
+    },
+    "s2": {
+      "median_ms": 673.3163615,
+      "median_paired_saved_pct": 7.033484074982148,
+      "total_saved_pct": 5.985078346374218,
+      "faster_rounds": 24,
+      "at_least_5pct_rounds": 20,
+      "at_least_10pct_rounds": 14
+    },
+    "s3": {
+      "median_ms": 679.1569425,
+      "median_paired_saved_pct": 7.520992049229328,
+      "total_saved_pct": 6.990747455397961,
+      "faster_rounds": 22,
+      "at_least_5pct_rounds": 19,
+      "at_least_10pct_rounds": 10
+    },
+    "s4": {
+      "median_ms": 625.1917985,
+      "median_paired_saved_pct": 9.582862536768028,
+      "total_saved_pct": 13.571772117873904,
+      "faster_rounds": 26,
+      "at_least_5pct_rounds": 22,
+      "at_least_10pct_rounds": 16
+    }
+  }
+}

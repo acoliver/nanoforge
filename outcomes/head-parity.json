@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "57e26f36e7ff1937b015ada7e1142786296ca03395011acd9395a57df7c39a32",
+  "revision": "97fe65326ad846395c0c0f1354d62985559c42ae",
+  "observations": "All six paired CPU trials passed. Maximum CE error 4.7684e-7, gradient 7.4506e-9, updated weight 1.00628e-4, next logits 2.0303e-6. Dense repeat exact and omission gap >0.00389 throughout.",
+  "mechanism": "Consistent with full support. The omission control detects a single missing class. Largest updated weight difference is in layer 2 value embeddings at seed 3102, tile 64.",
+  "quality": "No validation or learning result. Numerical screen only.",
+  "cost": "One optimizer step per arm per trial. No peak allocation or throughput measurement.",
+  "decision": "advance",
+  "limits": "Synthetic CPU FP32. No target on the final class. Same-input next logits. One update. No check of all internal optimizer buffers. Logaddexp reorders the ideal fold.",
+  "next": "Test reserved seeds, forced tail labels, optimizer state and multi-step drift before profiling on target hardware.",
+  "evidence": ["studies/head/cpu.json","tools/head.py","NanoForge/Vocabulary.lean#tiledCE_spec"]
+}

@@ -1,0 +1,221 @@
+# Research register
+
+Historical studies and open leads. Run `python3 forge.py list` for new plans and outcomes too.
+
+Each stop applies to its stated regime. An exclusion requires the stated assumptions. An audit can only check recorded evidence.
+
+## exact-head · test
+
+**Stream the full softcapped output loss to save memory.**
+
+An ordered partition carries the same normalization accumulator and yields the same model training trace under dual evaluation.
+
+No PyTorch implementation, peak allocation or speed follows from the proof. Stable floating point reductions may reorder terms.
+
+**Next.** Measure the share of memory and step time at the head. Compare dense vs chunked CE with recomputation and all parameter gradients.
+
+[tiledCE_spec](../NanoForge/Vocabulary.lean#L17) · [tiled_training](../NanoForge/Vocabulary.lean#L43)
+
+## stride-four · test
+
+**Refresh upper layers every fourth token while supervising every position.**
+
+d4 width 256 length 512. Modeled forward saving 11.619%. Two random-weight CPU runs saved median 9.20% and 9.58% paired forward/backward time.
+
+No optimizer or quality. d4 cannot expose the 8r < width restriction for r=32.
+
+**Next.** Time complete d4 updates. At d6 width 384 compare r32 with r48 after measuring the centered correction spectrum.
+
+[allowable_steps](scale/NanochatScale.lean#L457) · [check_stride_repeat_s4](scale/Timings.lean#L42) · [stride_cpu.json](scale/stride_cpu.json) · [stride_repeat.json](scale/stride_repeat.json) · [stride_probe.py](scale/stride_probe.py) · [stride_screen.py](scale/stride_screen.py)
+
+## count-teacher · test
+
+**Transfer a normalized count signal into training.**
+
+Offline normalized scoring improved by 0.0047–0.0058 BPB overall and hurt unseen pairs. An exact binary counterexample separates scoring from learning.
+
+Reported aggregate only. No teacher training result.
+
+**Next.** Use past-only counts, include shuffled and ordinary smoothing controls, then remove the teacher at evaluation. Stratify seen vs unseen.
+
+[no_training_implication](scale/Counts.lean#L115)
+
+## whitening · stop
+
+**Whitening by embedding drift beats corpus counts.**
+
+Corrected step 160 BPB was 1.97766 baseline, 1.97740 drift, 1.97182 counts. Permuting rows preserves the Gram matrix and is an invalid placebo.
+
+Offline screen. Integers verify the comparison, not the source measurements.
+
+**Next.** Require a perturbation that changes the operator and a new advantage over normalized counts.
+
+[shuffle_invariant](scale/Drift.lean#L180) · [normalized_result](scale/Drift.lean#L195)
+
+## motion-size · stop
+
+**Embedding movement magnitude predicts later changes.**
+
+Study 04. Removing frequency leakage reduced reported gain from 0.73% to 0.02–0.04%, below the 5% gate.
+
+Specific proxy and split. Direction is a separate hypothesis.
+
+**Next.** Reopen only with an independent prediction beyond token frequency and magnitude.
+
+[magnitude_only_report](scale/Drift.lean#L173)
+
+## motion-direction · open
+
+**Two earlier displacements predict a later one.**
+
+Two snapshots cannot identify two displacements. The reported follow-up is unavailable.
+
+Identification argument only.
+
+**Next.** Collect three pre-forecast snapshots and a fourth held out. Control for frequency, magnitude and previous direction.
+
+[two_snapshots_insufficient](scale/Drift.lean#L35)
+
+## neighbor-fit · open
+
+**Reconstruct embeddings from neighbors.**
+
+The earlier test weighted similarities. It did not fit reconstruction coefficients.
+
+Design only. Related count counterexample supplies a control.
+
+**Next.** Compare normalized out-of-sample predictions to counts and ridge on matched samples.
+
+[same_sizes](scale/Counts.lean#L94)
+
+## history-07 · stop
+
+**Rank-32 fixed history retains useful late predictions.**
+
+Frozen d4 checkpoint 256. Retained 92.26% logit energy but recovered 70.21% overall and 30.52% late. Eight-token replay plus remote reached 86.29% and 46.82%.
+
+Late means positions 17–32. Replay exploratory. Energy is a proxy.
+
+**Next.** Keep replay as control. Demand lower bounds of 80% overall and 50% late.
+
+[printed_gates](history/PBFHistory.lean#L1331)
+
+## history-08 · stop
+
+**History multiplied by local features clears both recovery gates.**
+
+85.46% overall and 55.35% late by point estimate. Late lower endpoint 48.275% misses 50%.
+
+A promotion rule failed. The point estimate is compatible with useful recovery.
+
+**Next.** Require a fresh held-out sample and matched additive, static and replay controls.
+
+[printed_gates](history/PBFHistory.lean#L1331)
+
+## history-09 · stop
+
+**More interaction coordinates repair the late deficit at fixed degrees of freedom.**
+
+Rank 32 to 512 worsened late loss by 0.009356 nats/token. Static rank 32 was better by point estimate.
+
+Reported values, incomplete cache provenance. This does not isolate width under a larger fit budget.
+
+**Next.** Rebuild the cache with provenance before varying fit budget independently.
+
+[late09](history/PBFHistory.lean#L1346) · [whole09](history/PBFHistory.lean#L1360)
+
+## exact-recall · excluded
+
+**A 32-float summary can exactly identify 119 arbitrary 15-bit IDs.**
+
+1,024 storage bits cannot distinguish all 2^1785 input strings.
+
+No side channel, finite states, exact identification. Compressible histories and approximate prediction remain viable.
+
+**Next.** Change the question to predictive sufficiency under an explicit distribution.
+
+[uniform119](history/PBFHistory.lean#L1302) · [sharp_capacity](scale/NanochatScale.lean#L69)
+
+## history-cold · audit
+
+**Cache a linear readout for cold continuation scoring.**
+
+A two-remote-layer variant saved 19.96% aggregate CPU time on 32 targets. Caching the linear part has an exact algebraic identity.
+
+Random weights, continuation workload. No general pretraining result.
+
+**Next.** Use the all-token stride study for training.
+
+[exact_cache](history/HistoryReadout.lean#L63) · [saved_2](history/HistoryReadout.lean#L417) · [proxy_never_promoted](history/HistoryReadout.lean#L387)
+
+## attention-ceiling · excluded
+
+**Cut 5% of counted forward products by removing attention mixing alone at length ≤512.**
+
+Even deleting all modeled score and weighted-value products misses this target.
+
+Fixed scale family, unchanged projections, MLP and head. No wall-clock bound.
+
+**Next.** Check measured bandwidth and kernel time before proposing a hardware optimization.
+
+[short_impossible](scale/NanochatScale.lean#L245)
+
+## phase-toy · audit
+
+**A cooperative threshold is possible in a tied channel recurrence.**
+
+Four of sixteen channels cross the constructed threshold with explicit feedback.
+
+Constructed recurrence. Feedback is an assumption.
+
+**Next.** Require evidence of positive interaction and recruitment in untouched channels.
+
+[critical_mass](phase/CollectivePhase.lean#L129) · [no_recruitment_with_fixed_gain](phase/CollectivePhase.lean#L158)
+
+## phase-pilot · stop
+
+**Rescale four channels to compensate for eight fewer updates.**
+
+Tiny Shakespeare. Direct and norm-matched each passed 0/6. Mean BPB penalties +0.02940 and +0.03110 at 32 vs 40 additional steps.
+
+Pilot scale, both mechanisms weak. CSV and recorded arithmetic, no general impossibility.
+
+**Next.** Require independently measured recruitment before spending more on this intervention.
+
+[weak_interactions](phase/Recorded.lean#L194) · [direct.csv](phase/direct.csv) · [matched.csv](phase/matched.csv)
+
+## row-staging · open
+
+**Move only referenced input and value rows.**
+
+Exact gather under a valid inverse slot mapping. Idle dense moments can change. Modeled d22 table capacity reduction 57.62%.
+
+Active buffers exclude other allocations. Dense optimizer clocks and decay remain obligations.
+
+**Next.** Test stale rows after long gaps, duplicate tokens and accumulation. Charge transfers and keep the full head.
+
+[gatheredInputs](sparse/SparseNanochat.lean#L17) · [exactWrite](sparse/SparseNanochat.lean#L34) · [skippedMomentum](sparse/SparseNanochat.lean#L48) · [resident](sparse/D22.lean#L24)
+
+## sparse-objective · stop
+
+**Restrict training softmax to IDs in the update.**
+
+A ranking reversal exists. All 12 small matched trials favored dense over both mask-only and sparse runtime at 160 steps. Mean mask penalty +0.21865 then +0.09573 BPB.
+
+Two d2 batch sizes, same validation suffix. Larger batch also changes tokens and noise. No conclusion on d22 convergence.
+
+**Next.** Use full-vocabulary scoring and equal effective rates. Reopen for fixed-token support sweep with an omitted-mass prediction.
+
+[reversedRanking](sparse/SparseNanochat.lean#L119) · [l1](sparse/SparseNanochat.lean#L88) · [pilot.jsonl](sparse/pilot.jsonl) · [larger.jsonl](sparse/larger.jsonl)
+
+## core-audit · audit
+
+**Does the public d22 log establish full CORE above 0.256525?**
+
+Under stated rounding and bundle assumptions the capped reconstruction is 0.256904 on 9,345 entries. Ten task rows conflict with full denominators. Completions on either side exist.
+
+Full evaluation has 91,037 entries. No checkpoint, full score or matched 5090 timing established.
+
+**Next.** Require exact weights and tokenizer, uncapped evaluation and matched dense baseline.
+
+[exclusion](sparse/Audit.lean#L25) · [finalSizes](sparse/Records.lean#L347) · [bothPossible](sparse/Records.lean#L356)

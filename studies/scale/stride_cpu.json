@@ -1,0 +1,199 @@
+{
+  "gpt_blob": "1e89378b1ae4fcba97462960b5a11695b1fe6a8e",
+  "pytorch": "2.8.0+cpu",
+  "python": "3.12.16",
+  "machine": "x86_64",
+  "dtype": "float32",
+  "threads": 2,
+  "seed": 1492,
+  "batch": 1,
+  "labels_per_trial": 512,
+  "config": {
+    "sequence_len": 512,
+    "vocab_size": 32768,
+    "n_layer": 4,
+    "n_head": 2,
+    "n_kv_head": 2,
+    "n_embd": 256,
+    "window_pattern": "L"
+  },
+  "parameters": {
+    "base": 36700242,
+    "candidate": 36784210
+  },
+  "protocol": "CPU eager forward, all-label cross-entropy and backward. No gradient clearing in timed region, no optimizer. Two warmups per arm, balanced cyclic orders in groups of four. Same random IDs and base weights throughout. Active random residual projections and smear. No quality test or training speed claim.",
+  "checks": {
+    "bypass_equal_native": true,
+    "2": {
+      "causal_cuts": 7,
+      "supervised_labels": 74,
+      "all_parameter_tensors_finite_nonzero_grad": true
+    },
+    "4": {
+      "causal_cuts": 7,
+      "supervised_labels": 74,
+      "all_parameter_tensors_finite_nonzero_grad": true
+    },
+    "8": {
+      "causal_cuts": 7,
+      "supervised_labels": 74,
+      "all_parameter_tensors_finite_nonzero_grad": true
+    }
+  },
+  "paired_ns": [
+    {
+      "base": 500376199,
+      "s4": 976745842,
+      "s8": 532523170,
+      "s2": 523032733
+    },
+    {
+      "s2": 819980203,
+      "base": 568591287,
+      "s4": 476477035,
+      "s8": 608899113
+    },
+    {
+      "s4": 665829775,
+      "s8": 497869955,
+      "s2": 635279603,
+      "base": 1018688395
+    },
+    {
+      "s8": 498100322,
+      "s2": 562727141,
+      "base": 755959478,
+      "s4": 486122376
+    },
+    {
+      "s8": 467592671,
+      "s2": 860420094,
+      "s4": 523268887,
+      "base": 507760208
+    },
+    {
+      "s2": 495639416,
+      "s4": 524580309,
+      "base": 498183149,
+      "s8": 441200369
+    },
+    {
+      "s4": 504959343,
+      "base": 736064427,
+      "s8": 460529546,
+      "s2": 474708776
+    },
+    {
+      "base": 836916225,
+      "s8": 631488648,
+      "s2": 554478998,
+      "s4": 799370703
+    },
+    {
+      "s2": 574456504,
+      "s4": 554970753,
+      "base": 653133078,
+      "s8": 633107302
+    },
+    {
+      "s8": 481834150,
+      "s2": 577727195,
+      "s4": 818161663,
+      "base": 499885871
+    },
+    {
+      "s4": 439462783,
+      "base": 791034574,
+      "s8": 531449183,
+      "s2": 592414505
+    },
+    {
+      "base": 573604348,
+      "s8": 648959991,
+      "s2": 494806786,
+      "s4": 518491180
+    },
+    {
+      "s4": 668697237,
+      "s2": 500944786,
+      "base": 529168267,
+      "s8": 464981577
+    },
+    {
+      "s8": 936829240,
+      "s4": 557794682,
+      "s2": 490249845,
+      "base": 1079063128
+    },
+    {
+      "s2": 582476142,
+      "base": 600403029,
+      "s8": 842965815,
+      "s4": 547633549
+    },
+    {
+      "base": 699307370,
+      "s8": 821252774,
+      "s4": 518983083,
+      "s2": 552421034
+    },
+    {
+      "s4": 877230926,
+      "base": 519126102,
+      "s2": 468338439,
+      "s8": 1253424448
+    },
+    {
+      "s8": 718482774,
+      "s4": 1040265923,
+      "base": 674177721,
+      "s2": 666293132
+    },
+    {
+      "s2": 795400244,
+      "s8": 500959634,
+      "s4": 650568539,
+      "base": 864377934
+    },
+    {
+      "base": 476772580,
+      "s2": 473105262,
+      "s8": 875218686,
+      "s4": 615817606
+    }
+  ],
+  "summary": {
+    "base": {
+      "median_ms": 626.7680535,
+      "median_paired_saved_pct": 0.0,
+      "total_saved_pct": 0.0,
+      "faster_rounds": 0,
+      "at_least_5pct_rounds": 0,
+      "at_least_10pct_rounds": 0
+    },
+    "s2": {
+      "median_ms": 558.6030695,
+      "median_paired_saved_pct": 8.881669048767856,
+      "total_saved_pct": 12.611102238100802,
+      "faster_rounds": 16,
+      "at_least_5pct_rounds": 12,
+      "at_least_10pct_rounds": 9
+    },
+    "s4": {
+      "median_ms": 556.3827175,
+      "median_paired_saved_pct": 9.198614839289558,
+      "total_saved_pct": 4.611670988849603,
+      "faster_rounds": 12,
+      "at_least_5pct_rounds": 11,
+      "at_least_10pct_rounds": 9
+    },
+    "s8": {
+      "median_ms": 570.7111415,
+      "median_paired_saved_pct": 5.760949032028415,
+      "total_saved_pct": 3.9971624871988465,
+      "faster_rounds": 12,
+      "at_least_5pct_rounds": 10,
+      "at_least_10pct_rounds": 9
+    }
+  }
+}

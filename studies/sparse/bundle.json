@@ -1,0 +1,90 @@
+{
+  "hellaswag_zeroshot": [
+    10042,
+    250
+  ],
+  "jeopardy": [
+    2117,
+    0
+  ],
+  "bigbench_qa_wikidata": [
+    20321,
+    0
+  ],
+  "arc_easy": [
+    2376,
+    250
+  ],
+  "arc_challenge": [
+    1172,
+    250
+  ],
+  "copa": [
+    100,
+    500
+  ],
+  "commonsense_qa": [
+    1221,
+    200
+  ],
+  "piqa": [
+    1838,
+    500
+  ],
+  "openbook_qa": [
+    500,
+    250
+  ],
+  "lambada_openai": [
+    5153,
+    0
+  ],
+  "hellaswag": [
+    10042,
+    250
+  ],
+  "winograd": [
+    273,
+    500
+  ],
+  "winogrande": [
+    1267,
+    500
+  ],
+  "bigbench_dyck_languages": [
+    1000,
+    0
+  ],
+  "agi_eval_lsat_ar": [
+    230,
+    200
+  ],
+  "bigbench_cs_algorithms": [
+    1320,
+    0
+  ],
+  "bigbench_operators": [
+    210,
+    0
+  ],
+  "bigbench_repeat_copy_logic": [
+    32,
+    0
+  ],
+  "squad": [
+    10570,
+    0
+  ],
+  "coqa": [
+    7983,
+    0
+  ],
+  "boolq": [
+    3270,
+    620
+  ],
+  "bigbench_language_identification": [
+    10000,
+    91
+  ]
+}

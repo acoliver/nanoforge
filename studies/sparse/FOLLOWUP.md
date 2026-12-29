@@ -1,0 +1,3 @@
+# Prospective check after looking at the first four pairs
+
+First runs sampled only about 24% of classes. Change just the batch geometry from 8 to 20 sequences (still two microbatches), generating larger unions by the same rule. New seeds 1801–1806. Keep 160 updates, the three arms and the same scoring text. Prediction for seeds considered as a group: the mask-only mean BPB penalty stays positive but shrinks, compared with the first six-pair mean. Compare only paired deltas. More training tokens, a different gradient noise distribution and greater support change together. This tests that forecast in a second regime. It cannot isolate a causal effect of support fraction. No new test corpus or independent replication claimed.
