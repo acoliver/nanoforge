@@ -1,0 +1,17 @@
+{
+  "parent": "exact-head",
+  "boundary": "lm_head through mean cross-entropy, backward and one default optimizer update",
+  "claim": "A checkpointed full-support loss split by vocabulary columns preserves one CPU update within stated tolerances.",
+  "regime": "torch 2.8.0 CPU FP32 one thread, d3 width 64 heads 2 KV 1 vocabulary 257 padded to 320, 2 x 16, seeds 3101–3103, all projections live, ignored target",
+  "baseline": "acoliver/nanochat 92d63d4e8bb4df75c3b71618f31ddde2378b2bcd, native dense CE, identical weights and batch",
+  "mechanism": "Carry per-position log normalizers across 64-row tiles with logaddexp and retain the target logit. Recompute tile activations for backward. Different operation order from Lean.",
+  "controls": "Dense repeat must be identical. Single 257-row tile isolates CE changes. Removing the last non-target class must change loss by more than 0.001.",
+  "metric": "Maximum absolute error per seed and tile size over mean CE, all parameter gradients, updated weights and next dense logits on the same input",
+  "forecast": "Both tile sizes on all seeds stay within 0.000002 CE, 0.00002 gradients, 0.0002 weights and 0.002 next logits.",
+  "stop": "Any invalid control is inconclusive. Any forecast miss stops promotion and calls for isolating update sensitivity. Never widen tolerances after inspection.",
+  "holdout": "Reserve seeds 3111–3113 and a batch containing a last-row target for an independent follow-up. Do not generalize to training or device speed.",
+  "budget": "Six paired one-step CPU diagnostics. No hardware performance claim.",
+  "command": "python3 tools/head.py ../nanochat",
+  "priority_before": "medium, potential logits memory bottleneck",
+  "priority_after": "high for a cheap correctness screen only. Ordered tiling preserves the abstract objective."
+}
