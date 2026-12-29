@@ -1,0 +1,10 @@
+name = "nanoforge"
+version = "0.1.0"
+defaultTargets = ["NanoForge"]
+
+[[lean_lib]]
+name = "NanoForge"
+
+[[lean_exe]]
+name = "probe"
+root = "tools.Probe"
