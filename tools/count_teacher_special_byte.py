@@ -446,6 +446,9 @@ def known_count_designs():
         seeds.update(evidence.get('seeds', []))
         if 'seed' in evidence:
             seeds.add(evidence['seed'])
+    plans = root.parent / 'plans'
+    for path in plans.glob('count-teacher-*.json'):
+        seeds.update(int(seed) for seed in re.findall(r'\b713\d{3}\b', path.read_text()))
     return [
         {'seeds': sorted(seeds), 'train_selector': 'shard_00000.parquet row-group 0',
          'heldout_selector': 'shard_00000.parquet row-group 1'},

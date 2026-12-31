@@ -44,12 +44,16 @@ class PastOnlyHarnessTests(unittest.TestCase):
                                            'shard_06542.parquet row-group 82', known)
 
     def test_registered_replay_preflight_rejects_the_frozen_design(self):
+        known = harness.known_count_designs()
+        seed_ids = {seed for record in known for seed in record['seeds']}
+        self.assertTrue({713021, 713022, 713023, 713024, 713031, 713032, 713033,
+                         713041, 713042, 713043} <= seed_ids)
         with self.assertRaisesRegex(RuntimeError, 'reuses known seeds'):
             harness.require_independent_design(
                 harness.SEEDS,
                 f'{harness.DATA.name} row-group {harness.TRAIN_ROW_GROUP}',
                 f'{harness.VALID.name} row-groups 58:70',
-                harness.known_count_designs(),
+                known,
             )
 
     def test_full_toy_adapter_all_arms_and_output(self):
