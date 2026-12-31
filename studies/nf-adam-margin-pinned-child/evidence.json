@@ -1,0 +1,47 @@
+{
+  "study": "nf-adam-margin-pinned-child",
+  "forecast_revision": "e5e2975",
+  "environment": {
+    "torch": "2.9.1",
+    "device": "CPU FP32",
+    "threads": 1,
+    "pinned_revision": "92d63d4e8bb4df75c3b71618f31ddde2378b2bcd"
+  },
+  "pre_freeze_pilot": {
+    "seed": 76200,
+    "import": "Passed with explicit local checkout path and source fingerprint verification.",
+    "exact_forge_adapter": "controls-failed; JSON schema accepted. The real coverage gate correctly suppressed all update inspection.",
+    "coverage": [
+      {"width": 64, "covered": 992, "total": 10240, "fraction": 0.096875},
+      {"width": 257, "covered": 237, "total": 10240, "fraction": 0.02314453125}
+    ]
+  },
+  "reserved_run": {
+    "launches": 1,
+    "return_code": 0,
+    "forge_adapter": "controls-failed; exact schema accepted",
+    "seeds": [76201, 76202, 76203],
+    "coverage_gate": [
+      {"seed": 76201, "width": 64, "covered": 991, "total": 10240, "fraction": 0.09677734375},
+      {"seed": 76201, "width": 257, "covered": 248, "total": 10240, "fraction": 0.02421875},
+      {"seed": 76202, "width": 64, "covered": 992, "total": 10240, "fraction": 0.096875},
+      {"seed": 76202, "width": 257, "covered": 244, "total": 10240, "fraction": 0.023828125},
+      {"seed": 76203, "width": 64, "covered": 928, "total": 10240, "fraction": 0.090625},
+      {"seed": 76203, "width": 257, "covered": 198, "total": 10240, "fraction": 0.0193359375}
+    ],
+    "updates_inspected": false,
+    "decision": "Every reserved cell failed the preregistered 0.80 threshold. No real optimizer step or update value was read."
+  },
+  "scalar_backend": {
+    "initial_parameter": 0.0,
+    "positive_epsilons": [1e-8, 9e-8],
+    "direct_update": -0.001500000013038516,
+    "exact_update": -0.0015,
+    "absolute_error": 1.3038516013391677e-11,
+    "rounding_budget": 5.7220458984375e-9,
+    "error_budget_ratio": 0.002278,
+    "near_unit_subtraction_errors": [3.623962402344791e-8, 3.081873843544501e-8],
+    "scalar_controls_passed": true
+  },
+  "observations": "Corrected import, scalar positive-epsilon checks, domain guard, zero-origin comparison, negative control, real gradients and exact Forge parser all ran. The scalar backend met its rounding budget. Reserved real coverage was 0.0193–0.0969, below 0.80 in all six cells. No real updates were inspected."
+}
