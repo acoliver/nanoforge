@@ -1,0 +1,9 @@
+{
+  "id": "head-tail-fresh",
+  "empirical_prior": "Before new mathematical analysis, the reused head-tail screen had a first frozen parameter-gate miss at seed 3111, tile 64, step 4: 0.0003102421760559082 versus the 0.0002 gate, a normalized violation ratio of 1.551210880279541. The run later reached 1.9433602094650269 at seed 3112, tile 257, step 16, but it violated its stop rule and those later values are descriptive only. These reused seeds are not new holdout evidence.",
+  "prior_value": 1.551210880279541,
+  "metric": "Normalized parameter-gate violation ratio at the first valid checkpoint miss, or maximum normalized violation ratio across completed checkpoints if no miss occurs; ratio is maximum absolute dense-versus-tiled discrepancy divided by its unchanged category gate, considering CE, gradients, parameters, optimizer-state tensors, and second-input logits. Exact scalar clocks are pass/fail controls. The score is available at the first gate and cannot be diluted by later checkpoints.",
+  "threshold": 1.0,
+  "expected_side": "above",
+  "control": "Stop immediately at first valid gate miss, failed control, or nonfinite value. Controls must validate all-ignored labels alongside valid labels, labels 0/63/64/255/256, repeated labels, dense repeat, single tile, omitted class 129, injected gradient, parameter-group identity lookup, optimizer state and clocks, finite logits/gradients/parameters/state. A control failure is inconclusive."
+}
