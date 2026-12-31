@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from q2_replay import check_ids, error, require_limit
+from q2_replay_validation import check_ids, error, require_limit
 
 
 class Gates(unittest.TestCase):
