@@ -1,9 +1,9 @@
 {
   "id": "count-teacher-special-byte-child",
-  "empirical_prior": "Transport the same-units parent empirical prior of +0.005 BPB for ordinary-minus-count teacher-free heldout model-only BPB. The previous past-only child did not initialize a model and contributes no measurement or numerical adjustment. The prior remains a hypothesis, not a prediction guaranteed by the offline result.",
+  "empirical_prior": "Transport the same-unit parent empirical prior of +0.005 BPB for ordinary-minus-count teacher-free heldout model-only BPB. The previous past-only child did not initialize a model and contributes no measurement or numerical adjustment. The prior remains a hypothesis, not a prediction guaranteed by the offline result.",
   "prior_value": 0.005,
   "metric": "Mean paired ordinary-minus-count teacher-free heldout model-only BPB across three fresh seeds, after 64 updates per arm on identical heldout documents; positive favors count.",
   "threshold": 0,
   "expected_side": "above",
-  "source": "predictions/count-teacher-past-only-child/prior.json"
+  "control": "The metadata-only preflight must verify frozen input hashes, actual tokenizer special-token IDs and token-byte semantics, fresh disjoint split identities, and a complete synthetic adapter pilot through all three arms. Tiny BPB regression excludes special-label losses and bytes."
 }
