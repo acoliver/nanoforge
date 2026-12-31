@@ -1,0 +1,17 @@
+{
+  "plan_sha256": "23978c6f2e729a4367b0b0c51c459d5a11d96007ff8e91eed54dcd6bc54cc2a5",
+  "revision": "e99c957b9a4c8301add13119c3b8a640643d9997",
+  "observations": "The completed local measurement exited 0 and emitted studies/motion-direction-signed-independent/result.json. Fit/test used row-groups 35/36, 16,384 contexts each, 3,351/3,460 disjoint source-token types, and three declared analysis seeds. For JS(160,256), each seed reported D05 control MSE 0.0023302202 and signed MSE 0.0025915327, a -11.2141% relative reduction. Signed MSE was below actual-last-JS persistence (0.0031853643), but above frequency-matched shuffle (0.0023301–0.0023305). Bootstrap lower 95% endpoints ranged from -0.13332 to -0.13193. All three seeds failed reduction >=5%, positive lower endpoint, and shuffle superiority; all passed persistence superiority. The descriptive JS(160,200) MSEs were 0.0008025965 control and 0.0009614837 signed.",
+  "mechanism": "The frozen one-axis signed projection did not improve held-out source-token mean prediction over the D05 controls. Its point error was higher by 11.2141%, the paired lower endpoints were negative, and the frequency-matched shuffle was better in every seed. The projection remains distinguishable from sign-invariant movement summaries algebraically, but feature distinction did not yield predictive utility in this cohort.",
+  "quality": "No training or model-quality comparison was run. This is a held-out association test on existing checkpoint embeddings and one independent cohort; it establishes no causal effect, training benefit, speedup, or broader generalization.",
+  "cost": "One local CPU measurement process, 103.89 seconds reported runtime, three frozen analysis seeds and 2,000 paired bootstrap draws per seed. No training, accelerator, downloads, uploads, or retry. The completed runner status was 0.",
+  "decision": "inconclusive",
+  "limits": "The measured values are restricted to this d4/w256 training run, these checkpoint updates, row-groups 35/36, source-token mean targets, and the frozen fit/projection. Analysis seeds vary bootstrap and shuffled nulls, not training. Full-shard exclusion and artifact hashes are recorded in preflight.json and result.json. The frozen plan required a pre-score synthetic control for fit-only axis invariance to test-label perturbation. The measurement log has no fixture record. A later fixture-only invocation passed, but its implementation does not compare axes after changing test labels (it asserts an array equals itself), so it cannot repair the missing pre-outcome control. Under the frozen plan this makes the adjudication inconclusive despite the adverse raw gate values. No post-hoc cohort, threshold, seed, or model changes were made.",
+  "next": "Close this Q3 execution as inconclusive under the frozen failed-control rule. Do not retry or tune on these holdout outcomes. Reopen only as a new prospective child with a changed mechanism or a separately justified cohort and complete control evidence frozen before outcome access.",
+  "evidence": [
+    "studies/motion-direction-signed-independent/result.json",
+    "studies/motion-direction-signed-independent/preflight.json",
+    "plans/motion-direction-signed-independent.json",
+    "studies/motion-direction-signed-independent/SignedAxis.lean#fixed_axis_projection_changes_sign"
+  ]
+}

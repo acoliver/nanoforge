@@ -1,0 +1,19 @@
+{
+  "plan_sha256": "97323c9196dfa40eb207301258f9f90565991fefd4db2065af1078ecd56eb136",
+  "revision": "9b95dc5cfafecc4ff9cb7a2eb993789277d479d6",
+  "observations": "Forge accepted one complete measurement. On row-groups 40/41, fit/test used 16,384 contexts each and 3,255/3,221 disjoint active source-token types. JS(160,256) D05 control MSE was 0.001450019; signed MSE was 0.001554227, relative reduction -7.18665%. Per-seed bootstrap lower endpoints were -0.09456, -0.09342 and -0.09585. Signed MSE lost to frequency-matched shuffle in every seed and beat actual-last-JS persistence. All three seeds failed the 5% reduction, positive-lower-bound and shuffle gates. Descriptive JS(160,200) control/signed MSE were 0.002227902/0.002376473.",
+  "mechanism": "The signed projection did not improve held-out mean prediction over D05 plus movement controls. This fresh cohort independently fails the frozen predictive gates; it does not support advancing signed motion in this setup.",
+  "quality": "No training, causal, model-quality or speed comparison was performed. This is a held-out association result for one existing d4/w256 checkpoint run and one fresh cohort.",
+  "cost": "One local CPU Forge execution, 65.56 seconds measured runtime, three frozen analysis seeds and 2,000 paired bootstrap draws per seed. No training or retries.",
+  "decision": "stop",
+  "limits": "Exact text SHA-256 exclusion covered all training shard_00000 and earlier validation shard_06542 rows. Fresh candidate groups had zero full-shard overlaps; one duplicate between groups 40/41 was excluded, yielding 1,024 fit and 1,023 test documents. The same JS(160,256) interval was used for fit and test. Analysis seeds vary bootstrap/shuffle draws, not training. No broader generalization claim.",
+  "next": "Close Q3 for this signed-projection setup. Do not retune on groups 40/41 or rescore the invalid parent run. Reopen only with a materially changed mechanism and a new prospective child.",
+  "evidence": [
+    "studies/motion-direction-signed-fresh-shard/result.json",
+    "studies/motion-direction-signed-fresh-shard/preflight.json",
+    "runs/loop/motion-direction-signed-fresh-shard.json",
+    "plans/motion-direction-signed-fresh-shard.json",
+    "tools/motion_direction_signed_fresh_shard.py",
+    "studies/motion-direction-signed-independent/SignedAxis.lean#fixed_axis_projection_changes_sign"
+  ]
+}

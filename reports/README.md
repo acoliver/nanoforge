@@ -15,7 +15,9 @@ Reports summarize observed work and link to its immutable machine records. Do no
 - [Exclude the known count-teacher replay from predictive credit](count-teacher-replay-erratum.md): records the seed, split and measurement overlap, scorecard exclusion, and metadata-only disjoint-selector candidate.
 - [Optimizer sensitivity comparison](optimizer-sensitivity.md): the measured one-step scalar comparison, four invalid attempts, and why a score hit still led to a stop decision.
 - [Stride-four centered-spectrum experiment](stride-four-spectrum.md): frozen synthetic forecast, raw gap, failed 9r control, and unscored inconclusive disposition.
+- [Independent signed-direction study](motion-direction-signed-independent.md): adverse raw gate values with an inconclusive adjudication after a pre-score fixture gap.
 - [Idle-row AdamW replay](row-staging-adamw-replay.md): exact lazy replay proof, two pinned CPU cases, wrong-control discrepancy, and the cost boundary at final flush.
+- [Signed-motion fresh-shard child](motion-direction-signed-fresh-shard.md): matched-horizon fresh cohort, valid Forge execution, and all three signed-projection gates failed.
 - [Actual batch row trace series](actual-batch-row-trace-series.md): 64 local ClimbMix batches, activation gaps, replay and flush counts, with an inconclusive provenance disposition.
 - [AdamW margin test](nf-adam-margin.md): a concrete 25x proof check compiled, but the frozen scalar pilot failed before measurement and real coverage remained unobserved.
 
