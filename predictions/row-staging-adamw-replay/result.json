@@ -1,0 +1,10 @@
+{
+  "id": "row-staging-adamw-replay",
+  "forecast_commit": "138b5e4b02cd0fbc1a369abd3ab63d428aace1a9",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "forge rejected the plan before child launch because command was prose rather than a JSON argv array. No loop marker was created and no comparison process or reserved seed ran. Numeric placeholder 0 is unavailable, not an observed discrepancy.",
+  "value": 0,
+  "evidence": "studies/row-staging-adamw-replay/runner-preflight.json",
+  "evidence_sha256": "795cd8fbb5fda77ed4190f894e3bb758ab436eca8ad479bd6122b338c410dc4f"
+}

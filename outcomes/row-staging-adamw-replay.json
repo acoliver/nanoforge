@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "39fd4f94d08050ddb40fb135e248eb8d01ba3d715385a5d471a8528bde3c29c6",
+  "revision": "1d987576c49950f11be2735af47a7f11878963bf",
+  "observations": "No numerical observations. forge rejected the plan's prose command before process launch because loop execution requires a JSON argv array. The runner-preflight evidence records the rejection and zero reserved rows.",
+  "mechanism": "Unobserved. The rejection says nothing about AdamW replay correctness.",
+  "quality": "No model or training run. Quality not measured.",
+  "cost": "No runtime or memory measurement. Cost not measured.",
+  "decision": "inconclusive",
+  "limits": "The comparison did not start. The parent forecast is unobserved empirically; numeric 0 in the result record is only an unavailable placeholder. No seed or shape was consumed.",
+  "next": "Use the child row-staging-adamw-replay-runner with the same criteria and a JSON argv command. Do not edit or retry this plan.",
+  "evidence": ["studies/row-staging-adamw-replay/runner-preflight.json"]
+}
