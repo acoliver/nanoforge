@@ -1,0 +1,50 @@
+{
+  "status": "ok",
+  "controls_valid": true,
+  "official_source": {
+    "dataset_url_from_pinned_nanochat_dataset_py": "https://huggingface.co/datasets/karpathy/climbmix-400b-shuffle/resolve/main/shard_00001.parquet",
+    "read_only_api": "https://huggingface.co/api/datasets/karpathy/climbmix-400b-shuffle/tree/main?recursive=false&expand=true",
+    "official_lfs_sha256": "d4cfe1de19f4fd976022a9047458655968bc5583582ec5fa714801ec2be2c93c",
+    "api_file_size_bytes": 92124317,
+    "local_shasum_sha256": "d4cfe1de19f4fd976022a9047458655968bc5583582ec5fa714801ec2be2c93c",
+    "local_python_sha256": "d4cfe1de19f4fd976022a9047458655968bc5583582ec5fa714801ec2be2c93c",
+    "draft_transcription_correction": "Changed the draft's ...19f4df... digest to the official and independently measured ...19f4fd... digest."
+  },
+  "pinned_inputs": {
+    "gpt.py": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+    "optim.py": "7c9b714c6f76e3a9d50fc530044b2767d0cd89391237e609548f1cd730afed8f",
+    "dataloader.py": "5cc72d7207931f112d685ba8e04c112e1a4ab7756dbbb29b95bdb4908a21864d",
+    "tokenizer.pkl": "600f65d38c0e5df0bc32e192d6936a84b8309a0f9fa5361d8849a0e059c986b9",
+    "token_bytes.pt": "06cde32ebf11307d4265dfaa164e596597bdbc552c7845686ca81b29d8a89baf",
+    "validation_shard": "769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94"
+  },
+  "design": {
+    "seeds": [713044, 713045, 713046],
+    "train_locator": "shard_00001.parquet row-group 20",
+    "train_documents_after_exact_text_exclusion": 991,
+    "train_tokens_sha256": "5a90a1910530766622001b00e6e7b95b8de3172fa8770db418168c97f42a9c51",
+    "validation_locator": "shard_06542.parquet row-group 82, selected document indices in recorded order",
+    "validation_documents": 512,
+    "validation_tokens_sha256": "e9b560392072cb69b1b55b06f94f2af9553e46b8637eb45770fb6be7ce12ed73",
+    "validation_locations_sha256": "273eb835cc97389ddbdd98e79f78eea5ed5b775501fc06a717fc636dabb69729",
+    "known_design_check": "All three seeds and the exact train/validation row-group selectors are disjoint from registered count-teacher studies.",
+    "tokenizer_vocab": 32768,
+    "zero_byte_ids_match_special_tokens": [32759, 32760, 32761, 32762, 32763, 32764, 32765, 32766, 32767],
+    "ordinary_min_bytes": 1
+  },
+  "synthetic_fixture": {
+    "arms": ["ordinary", "count", "permuted"],
+    "previous_batch_causality": true,
+    "normalized_distributions": true,
+    "permutation_entropy_and_mass": true,
+    "invalid_distribution_rejected": true,
+    "zero_weight_update_matches_ordinary": true,
+    "forge_measurement_status": "complete"
+  },
+  "commands": [
+    "python3 -m unittest tools/test_count_teacher_online_shard1_child.py",
+    "python3 tools/count_teacher_online_shard1_child.py --pilot",
+    "python3 tools/count_teacher_online_shard1_child.py --preflight"
+  ],
+  "reserved_seed_scoring_started": false
+}

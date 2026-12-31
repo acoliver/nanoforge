@@ -1,7 +1,9 @@
 {
   "id": "count-teacher-online-shard1-child",
-  "empirical_prior": "Before this child's new split, code changes, or measurements, the closest completed three-seed online count-teacher study reported ordinary-minus-count teacher-free heldout BPB contrasts of -0.01043341598, -0.01008418757, and -0.01077917920 (mean -0.01043226092). This is evidence for an initial ordinary-favoring prior, not an independent replication and not a claim that the new ClimbMix shard will have the same effect.",
-  "source": "outcomes/count-teacher-special-byte-valid-child.json; studies/count-teacher-special-byte-valid-child/evidence.json",
-  "metric": "ordinary-minus-online-count teacher-free model-only heldout BPB, BPB; negative favors online count-teacher",
-  "scope": "Transport prior only. New training corpus must be ClimbMix shard_00001, new seeds 713044-713046, and a separately preflighted validation selector. Prior is frozen before any new math or measurement."
+  "empirical_prior": "The closest completed corrected-parser study reported a mean ordinary-minus-count teacher-free heldout BPB of -0.01043226092 across three seeds. That study's split and seed results are not an independent replication. This child uses fresh seeds and disjoint row-group selectors; transport the value unchanged only as an initial empirical prior.",
+  "prior_value": -0.01043226092,
+  "metric": "mean paired ordinary-minus-count teacher-free heldout BPB across three registered seeds",
+  "threshold": -0.005,
+  "expected_side": "below",
+  "control": "Fresh seeds 713044-713046, training shard_00001 row-group 20, validation shard_06542 row-group 82; frozen input hashes, exact-text exclusion, tokenizer byte semantics, synthetic three-arm fixture, and Forge adapter must pass before reserved-seed scoring."
 }
