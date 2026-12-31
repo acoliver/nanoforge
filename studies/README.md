@@ -76,6 +76,18 @@ Identification argument only.
 
 [two_snapshots_insufficient](scale/Drift.lean#L35)
 
+## motion-direction-signed-result · audit
+
+**A fit-only signed displacement projection reduces held-out JS(160,256) error by at least 5% versus D05 controls and movement summaries.**
+
+All three seeds showed -11.2141% relative reduction, negative paired lower endpoints, and worse MSE than the frequency-matched shuffle. The raw gates fail, but the pre-score fit-only axis-invariance fixture is not evidenced and its later implementation does not test the claimed invariant.
+
+One d4/w256 training run and one independent cohort. Analysis seeds vary bootstrap and shuffle operations, not training. The raw metric is unscored under the frozen failed-control rule.
+
+**Next.** Do not retune on this cohort. A new child needs a corrected, auditable pre-outcome fixture and an untouched cohort.
+
+[result.json](motion-direction-signed-independent/result.json) · [preflight.json](motion-direction-signed-independent/preflight.json) · [fixed_axis_projection_changes_sign](motion-direction-signed-independent/SignedAxis.lean#L20)
+
 ## neighbor-fit · open
 
 **Reconstruct embeddings from neighbors.**

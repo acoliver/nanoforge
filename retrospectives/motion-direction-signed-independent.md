@@ -1,0 +1,13 @@
+# Retrospective: independent signed-direction forecast
+
+The frozen forecast expected a 0.00 relative MSE reduction, below the 5% advance threshold. The raw primary result was -11.2141% in each of the three analysis seeds: signed MSE 0.0025915327 against control MSE 0.0023302202. The signed arm also lost to the frequency-matched shuffle in every seed. Paired 95% lower endpoints were negative. Persistence was worse than both. Those observed values fail three of four frozen gates per seed.
+
+The metrics do not receive a forecast score. The plan made a fixture a pre-score control for fit-only axis invariance under test-label perturbation. The measurement log has no record that the fixture ran before scoring. A fixture-only invocation after the measurement returned pass, but inspection showed it does not test the claimed property: the relevant assertion compares an array with itself. Post-outcome execution cannot establish the frozen chronology, and this implementation cannot establish the control even if run earlier. Under the plan's failed-control rule, the adjudication is inconclusive rather than a valid miss or stop. Do not use the raw adverse contrast as predictive credit.
+
+The cohort evidence is still useful for planning. Fit and test used disjoint source-token IDs and documents from row-groups 35 and 36 after the recorded full-shard text exclusion. Only one d4/w256 training run and one cohort were evaluated. Seeds 76021–76023 vary bootstrap and shuffle operations, not training. The descriptive 160-to-200 horizon also had higher signed MSE, but no threshold was frozen for that horizon.
+
+Reflection leaves squared magnitude unchanged and reverses a fixed-axis projection. That establishes a feature distinction, not predictive value. The raw errors are consistent with no useful signal in this setup, but the control defect prevents a scored conclusion. The single training trajectory and source-token averaging remain limitations, not explanations established by this experiment.
+
+The run completed once with exit status 0 and reported 103.89 seconds on CPU. No model-quality, causal, or training-speed comparison was made. No retry or threshold change occurred. The frozen point forecast was 0.00 and the raw observation -11.2141%, a difference of 11.2141 percentage points; because control validity failed, this is descriptive only, not the Forge score.
+
+Next decision: close this execution as inconclusive and do not access these holdout outcomes for tuning. Any new test needs a corrected fixture that actually verifies axis invariance under test-label perturbation, plus a new prospective plan and untouched cohort. Record all control results before scoring.
