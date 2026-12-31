@@ -1,0 +1,9 @@
+{
+  "id": "row-staging-adamw-replay",
+  "empirical_prior": "Nearest available measured pinned AdamW comparison, not a row-replay observation: first-update dense-versus-tiled value_embeds.0.weight maximum difference was 1.9371509552001953e-6 in the completed optimizer-sensitivity screen. This prior is explicitly weak because it concerns one model tensor and one update rather than scalar row replay.",
+  "prior_value": 1.9371509552001953e-6,
+  "metric": "Maximum absolute discrepancy in materialized weight and Adam moments for correct lazy replay versus dense across the planned finite schedules, with exact clock equality; FP32 units.",
+  "threshold": 2e-6,
+  "expected_side": "below",
+  "control": "The existing optimizer-sensitivity-measured cpu.json is the prior source. New proof and all row-replay numeric comparisons are excluded until after forecast freeze."
+}
