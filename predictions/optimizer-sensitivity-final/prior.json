@@ -1,0 +1,9 @@
+{
+  "id": "optimizer-sensitivity-final",
+  "empirical_prior": "The comparable head-tail check observed a first-update parameter discrepancy of 1.00628e-4. The prior harness failures occurred in setup or chronology validation and produced no loss, gradient, or parameter comparison for seed 3121.",
+  "prior_value": 0.000100628,
+  "metric": "Maximum absolute post-step parameter discrepancy on value_embeds.0.weight for one dense-versus-tiled first update, in FP32 parameter units.",
+  "threshold": 0.0002,
+  "expected_side": "below",
+  "control": "Dense no-op exactly zero; injected gradient update nonzero; class-omission loss gap greater than 0.001; all recorded values finite."
+}
