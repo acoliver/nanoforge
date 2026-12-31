@@ -390,10 +390,10 @@
   {
     "id": "count-teacher-special-byte-valid-child-result",
     "state": "stop",
-    "claim": "With the corrected adapter and fresh split, ordinary d4 training has at least 0.005 BPB lower teacher-free heldout BPB than online count-teacher training after 64 equal-budget updates.",
-    "finding": "Three MPS seeds completed. Mean ordinary-minus-count was -0.01043226 BPB, document-bootstrap 95% interval [-0.01094047,-0.00988438]. All three seed contrasts were negative. The exact Forge adapter passed and the forecast scored hit.",
-    "limits": "One d4 width-256 configuration, one train row-group, one heldout block and three seeds. Bootstrap intervals do not estimate seed-population uncertainty. The Lean theorem does not sharpen the numerical forecast. No time-to-quality claim.",
-    "next": "Stop this d4 teacher variant. Reopen only with a changed mechanism, fresh data split and a frozen forecast that addresses quality and overhead.",
+    "claim": "With the corrected adapter and reused split, ordinary d4 training has at least 0.005 BPB lower teacher-free heldout BPB than online count-teacher training after 64 equal-budget updates.",
+    "finding": "Three MPS seeds completed. Mean ordinary-minus-count was -0.01043226 BPB, document-bootstrap 95% interval [-0.01094047,-0.00988438]. These descriptive values duplicate the prior invalid-measurement record: the seeds, split fingerprints and reported measurements were reused. Excluded from predictive credit; see the replay erratum.",
+    "limits": "One d4 width-256 configuration, one train row-group, one heldout block and three reused seeds. Bootstrap intervals do not estimate seed-population uncertainty. The Lean theorem does not sharpen the numerical forecast. No time-to-quality claim.",
+    "next": "Treat this as descriptive replay only. A future independent test requires disjoint seeds, row-group selectors and verified document hashes; see the replay erratum.",
     "evidence": [
       "plans/count-teacher-special-byte-valid-child.json",
       "predictions/count-teacher-special-byte-valid-child/forecast.json",
@@ -402,6 +402,7 @@
       "studies/count-teacher-special-byte-valid-child/evidence.json",
       "outcomes/count-teacher-special-byte-valid-child.json",
       "reports/count-teacher-special-byte-valid-child.md",
+      "reports/count-teacher-replay-erratum.md",
       "retrospectives/count-teacher-special-byte-valid-child.md"
     ]
   }

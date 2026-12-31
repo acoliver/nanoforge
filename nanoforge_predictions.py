@@ -129,10 +129,31 @@ def validate_archive():
     return len(attempts)
 
 
+def audit_exclusions():
+    path = Path('audits/predictive-exclusions.json')
+    if not path.exists():
+        return {}
+    rows = read(path)
+    require(isinstance(rows, list), 'Invalid predictive audit exclusions')
+    exclusions = {}
+    for row in rows:
+        require(set(row) == {'id', 'reason', 'evidence', 'prior_commit'}
+                and slug.fullmatch(row['id']) and row['id'] not in exclusions
+                and all(isinstance(row[key], str) and row[key].strip()
+                        for key in ('reason', 'evidence', 'prior_commit'))
+                and re.fullmatch('[0-9a-f]{40}', row['prior_commit']),
+                'Invalid predictive audit exclusion')
+        exclusions[row['id']] = row
+    return exclusions
+
+
 def score():
     archived = validate_archive()
     if archived:
         print(f'Archived inconclusive attempts: {archived} (excluded from score)')
+    exclusions = audit_exclusions()
+    for key, row in sorted(exclusions.items()):
+        print(f'{key}: excluded from predictive credit; {row["reason"]}')
     records = sorted(Path('predictions').glob('*/prior.json')) if Path('predictions').exists() else []
     if not records:
         print('No prospective studies')
@@ -144,6 +165,8 @@ def score():
         result_path = prior_path.parent / 'result.json'
         validate_fields(read(prior_path), prior_fields, key + ' prior')
         prior_commit = committed(prior_path)
+        if key in exclusions:
+            continue
         prior = read(prior_path)
         require(prior['id'] == key, 'Mismatched prior id ' + key)
         if not forecast_path.exists():

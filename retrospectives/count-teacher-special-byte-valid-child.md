@@ -1,6 +1,8 @@
 # Retrospective: count-teacher valid child
 
-The forecast transported the predecessor's raw -0.01043226511 ordinary-minus-count BPB into the corrected child without adjustment. The measured mean was -0.01043226092, within 4.2e-9 BPB of that prior. The threshold was -0.005 with expected side below, and the point estimate passed. The three seed contrasts were all negative. This close numerical match is not an independent replication: the children share the same model family and closely related data protocol.
+**Erratum:** The apparent score hit is excluded from predictive credit. This child replayed the prior invalid-measurement with the same seeds, split, hashes and reported measurements. It is descriptive evidence only; see [the replay erratum](../reports/count-teacher-replay-erratum.md). Frozen records are intact.
+
+The forecast transported the predecessor's raw -0.01043226511 ordinary-minus-count BPB into the corrected child without adjustment. The measured mean was -0.01043226092, within 4.2e-9 BPB of that prior. The frozen result marked the point estimate as passing the -0.005 threshold, but the audit exclusion removes it from prospective accuracy because seeds, split and published measurements were replayed. The three reused seed contrasts were all negative. This remains descriptive evidence, not an independent replication.
 
 The theorem did not sharpen the forecast. `no_training_implication` shows that an offline count-scoring result does not entail a training benefit and allows sign reversal. It explains why a positive training result was not guaranteed, but provides no numerical estimate. The observed ordinary advantage is empirical for this specific d4 screen.
 

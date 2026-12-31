@@ -3,6 +3,10 @@ import json
 import math
 from io import StringIO
 from unittest.mock import patch
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import torch
 import torch.nn.functional as F
@@ -23,6 +27,30 @@ class PastOnlyHarnessTests(unittest.TestCase):
         self.assertAlmostEqual(bpb, 1.0, places=6)
         with self.assertRaisesRegex(RuntimeError, 'zero-byte IDs'):
             validate_token_bytes(torch.tensor([1, 0, 0]), 3, {2})
+
+    def test_independent_holdout_rejects_reused_seeds_or_selectors(self):
+        known = [{'seeds': [713041, 713042, 713043],
+                  'train_selector': 'shard_00000.parquet row-group 2',
+                  'heldout_selector': 'shard_06542.parquet row-groups 58:70'}]
+        with self.assertRaisesRegex(RuntimeError, 'reuses known seeds'):
+            harness.require_independent_design([713041, 900001],
+                                               'shard_06542.parquet row-groups 0:58',
+                                               'shard_06542.parquet row-group 82', known)
+        with self.assertRaisesRegex(RuntimeError, 'reuses a known row-group selector'):
+            harness.require_independent_design([900001],
+                                               'shard_06542.parquet row-groups 0:58',
+                                               'shard_06542.parquet row-groups 58:70', known)
+        harness.require_independent_design([900001], 'shard_06542.parquet row-groups 0:58',
+                                           'shard_06542.parquet row-group 82', known)
+
+    def test_registered_replay_preflight_rejects_the_frozen_design(self):
+        with self.assertRaisesRegex(RuntimeError, 'reuses known seeds'):
+            harness.require_independent_design(
+                harness.SEEDS,
+                f'{harness.DATA.name} row-group {harness.TRAIN_ROW_GROUP}',
+                f'{harness.VALID.name} row-groups 58:70',
+                harness.known_count_designs(),
+            )
 
     def test_full_toy_adapter_all_arms_and_output(self):
         result = harness.toy_model_run()

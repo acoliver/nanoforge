@@ -6,6 +6,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 import time
 from collections import defaultdict
@@ -411,7 +412,61 @@ def emit_adapter(measurement):
                       'measurement': measurement}, sort_keys=True))
 
 
+def selector_groups(selector):
+    match = re.search(r'^(.*?) row-groups? (\d+)(?::(\d+)| through (\d+))?', selector)
+    if match is None:
+        raise RuntimeError(f'unrecognized row-group selector: {selector}')
+    first = int(match.group(2))
+    if match.group(3) is not None:
+        groups = set(range(first, int(match.group(3))))
+    elif match.group(4) is not None:
+        groups = set(range(first, int(match.group(4)) + 1))
+    else:
+        groups = {first}
+    return match.group(1), groups
+
+
+def require_independent_design(seeds, train_selector, heldout_selector, known):
+    reused = sorted(set(seeds) & {seed for record in known for seed in record['seeds']})
+    if reused:
+        raise RuntimeError(f'independent holdout reuses known seeds: {reused}')
+    proposed = [selector_groups(train_selector), selector_groups(heldout_selector)]
+    for record in known:
+        prior = [selector_groups(record['train_selector']), selector_groups(record['heldout_selector'])]
+        if any(left[0] == right[0] and left[1] & right[1]
+               for left in proposed for right in prior):
+            raise RuntimeError('independent holdout reuses a known row-group selector')
+
+
+def known_count_designs():
+    root = Path(__file__).resolve().parents[1] / 'studies'
+    seeds = set()
+    for path in root.glob('count-teacher-*/evidence.json'):
+        evidence = json.loads(path.read_text())
+        seeds.update(evidence.get('seeds', []))
+        if 'seed' in evidence:
+            seeds.add(evidence['seed'])
+    return [
+        {'seeds': sorted(seeds), 'train_selector': 'shard_00000.parquet row-group 0',
+         'heldout_selector': 'shard_00000.parquet row-group 1'},
+        {'seeds': sorted(seeds), 'train_selector': 'shard_00000.parquet row-group 0',
+         'heldout_selector': 'shard_00000.parquet row-groups 3:84'},
+        {'seeds': sorted(seeds), 'train_selector': 'shard_00000.parquet row-group 2',
+         'heldout_selector': 'shard_00000.parquet row-groups 3:84'},
+        {'seeds': sorted(seeds), 'train_selector': 'shard_00000.parquet row-group 1',
+         'heldout_selector': 'shard_06542.parquet row-groups 70:82'},
+        {'seeds': sorted(seeds), 'train_selector': 'shard_00000.parquet row-group 2',
+         'heldout_selector': 'shard_06542.parquet row-groups 58:70'},
+    ]
+
+
 def metadata_preflight():
+    require_independent_design(
+        SEEDS,
+        f'{DATA.name} row-group {TRAIN_ROW_GROUP}',
+        f'{VALID.name} row-groups {HELDOUT_ROW_GROUPS[0]}:{HELDOUT_ROW_GROUPS[-1] + 1}',
+        known_count_designs(),
+    )
     hashes = fingerprints()
     sys.path.insert(0, str(ROOT))
     import pyarrow.parquet as pq

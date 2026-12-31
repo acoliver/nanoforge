@@ -1,0 +1,8 @@
+[
+  {
+    "id": "count-teacher-special-byte-valid-child",
+    "reason": "Descriptive replay only, excluded from predictive credit. The plan reuses seeds 713041–713043 and the identical train and heldout row-group selectors from count-teacher-special-byte-child, and the published BPB measurements match at displayed precision, with only final-digit differences in raw aggregates. Prior record: commit 944f1cb58bd676879d605b67529a00672cede44f.",
+    "evidence": "studies/count-teacher-special-byte-valid-child/evidence.json; studies/count-teacher-special-byte-valid-child/preflight.json; studies/count-teacher-special-byte-child/evidence.json; studies/count-teacher-special-byte-child/preflight.json",
+    "prior_commit": "944f1cb58bd676879d605b67529a00672cede44f"
+  }
+]

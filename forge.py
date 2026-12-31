@@ -114,8 +114,10 @@ def render():
 
 def loop():
     rows = catalog()
+    excluded_ids = set(predictions.audit_exclusions())
     queued = [(key, row) for key, row in rows.items()
-              if row['state'] in ('planned', 'test', 'advance', 'replicate')]
+              if row['state'] in ('planned', 'test', 'advance', 'replicate')
+              and key not in excluded_ids]
     print('NanoForge loop · read-only preflight')
     print('Active plans and blockers:')
     if not queued:
@@ -199,8 +201,10 @@ def run_queue(seconds, max_studies):
     initial_head = git('rev-parse', 'HEAD').decode().strip()
     archive = Path('archive/predictions/optimizer-sensitivity-attempts.json')
     archived_ids = {attempt['id'] for attempt in read(archive)} if archive.exists() else set()
+    excluded_ids = set(predictions.audit_exclusions())
     candidates = [(key, row) for key, row in sorted(rows.items()) if row['state'] == 'planned'
-                  and key not in archived_ids and Path('predictions', key, 'prior.json').is_file()
+                  and key not in archived_ids and key not in excluded_ids
+                  and Path('predictions', key, 'prior.json').is_file()
                   and Path('predictions', key, 'forecast.json').is_file()
                   and not Path('predictions', key, 'result.json').exists()]
     launched = 0

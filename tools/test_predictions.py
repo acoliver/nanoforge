@@ -97,6 +97,14 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
     study('negative-miss', 7, 4, 'below', 5, 6)
     study('failed-control', 4, 6, 'above', 5, 7, control=False)
     study('no-change', 5, 5, 'above', 4, 6)
+    study('known-replay', 5, 6, 'above', 4, 7)
+    exclusions = root / 'audits/predictive-exclusions.json'
+    exclusions.parent.mkdir(parents=True)
+    exclusions.write_text(json.dumps([{
+        'id': 'known-replay', 'reason': 'seed and split evidence already known; descriptive replay only',
+        'evidence': 'studies/known-replay-evidence.json', 'prior_commit': base_commit
+    }], indent=2) + '\n')
+    commit('exclude known replay from score')
     output = run(sys.executable, 'forge.py', 'score')
     assert 'positive-hit: hit; research=stop; before-error=3; after-error=1; no-change=false' in output
     assert 'negative-hit: hit' in output and 'negative-miss: miss' in output
@@ -104,12 +112,15 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
     assert 'failed-control:' not in output or 'before-error=' not in output.split('failed-control:', 1)[1].splitlines()[0]
     assert 'failed-control' in output and 'numeric status unavailable' in output
     assert 'no-change: hit; research=advance; before-error=1; after-error=1; no-change=true' in output
+    assert 'known-replay: excluded from predictive credit; seed and split evidence already known; descriptive replay only' in output
+    assert 'known-replay: hit' not in output
     assert 'Review due: 5 adjudicated studies' in output
     assert 'Archived inconclusive attempts: 1 (excluded from score)' in output
     loop_output = run(sys.executable, 'forge.py', 'loop')
     assert 'NanoForge loop · read-only preflight' in loop_output
     assert 'forecast scorecard:' in loop_output and 'No experiment or external command was run.' in loop_output
     assert 'positive-hit: hit; research=stop' in loop_output
+    assert 'known-replay: excluded from predictive credit; seed and split evidence already known; descriptive replay only' in loop_output
     archive_path = archive / 'optimizer-sensitivity-attempts.json'
     archive_data = json.loads(archive_path.read_text())
     archive_data[0]['status'] = 'miss'

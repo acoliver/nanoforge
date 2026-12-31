@@ -12,6 +12,7 @@ A retrospective explains prediction quality and process choices after the outcom
 
 - [Past-only count-teacher child](count-teacher-past-only-child.md): reviews the +0.005 BPB forecast as untested after a token-byte preflight failure and sets a no-rerun next action.
 - [Special-byte count-teacher child](count-teacher-special-byte-child.md): reviews the raw reverse-direction contrast, Forge's adapter rejection, and the split-locator reporting defect.
+- [Count-teacher replay erratum](../reports/count-teacher-replay-erratum.md): removes false prospective credit from the reused seed and split comparison.
 ## Retrospective convention
 
 Cover: original prediction and priority; valid versus invalid attempts; numeric before/after accuracy with denominator and limits; likely explanations versus established facts; alternatives and controls; what could have been done earlier; changes to method; a concrete decision, test, and trigger. Do not turn post-outcome explanation into a successful forecast.
