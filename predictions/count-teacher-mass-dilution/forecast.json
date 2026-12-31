@@ -1,6 +1,6 @@
 {
   "id": "count-teacher-mass-dilution",
-  "prior_commit": "6035002b195ad83dd3b33f2d477b0c41134a5c92",
+  "prior_commit": "6035002fccac3bc425f0f098b51162f4ff418100",
   "forecast_value": 0.0002,
   "measurement": "Mean paired permuted-minus-single-total teacher-free heldout BPB across seeds 76031-76033. A positive value favors the correctly associated conditional continuation; authorization additionally requires the paired document-bootstrap 95% lower endpoint above zero and a causal count teacher heldout log-score gain over an earlier-batch unigram.",
   "lean": "studies/count-mass/CountMass.lean#old_empirical_share_at_most_one_third",
