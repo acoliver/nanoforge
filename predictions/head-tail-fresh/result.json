@@ -1,0 +1,10 @@
+{
+  "id": "head-tail-fresh",
+  "forecast_commit": "3a29765f3fa83dd2b8da36b577722ae3588bf4e2",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "The pre-comparison real-model controls stopped with KeyError: 0 at integer indexing of the pinned string-keyed ModuleDict. The harness recorded zero reserved-seed rows. No 4111–4113 comparisons were run. Metric value is not observed; numeric 0 is only the CLI's required placeholder and is not a zero discrepancy.",
+  "value": 0,
+  "evidence": "studies/head-tail-fresh/cpu.json",
+  "evidence_sha256": "65a697ff501a4090d697c498461154391cc2c3cce046f4c1717fd0353140e84b"
+}

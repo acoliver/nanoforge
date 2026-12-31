@@ -1,0 +1,18 @@
+{
+  "plan_sha256": "99e996d1e2617b4d196646460336edeafd0bcf3b376ba64631e84d84545f4603",
+  "revision": "2cfc27f58826e1c5d533076a3c8fbe4abc3d2734",
+  "observations": "The committed fresh-seed harness stopped in pre-comparison controls with KeyError: 0 when integer-indexing the pinned model's string-keyed ModuleDict. Evidence has zero reserved-seed rows. No comparison for seeds 4111–4113 was run. The primary ratio is not observed; the result JSON uses 0 only as the CLI-required numeric placeholder.",
+  "mechanism": "Inconclusive due to an invalid control implementation, not a numerical gate miss. The forecasted above-1.0 normalized violation was not tested. Lean's exact scalar witness identifies a possible epsilon-scale sensitivity only and does not predict this model's outcome.",
+  "quality": "No language-data or training-quality measurement.",
+  "cost": "No timing, memory, or profiling result. The run stopped before reserved-seed comparisons on the pinned local CPU.",
+  "decision": "inconclusive",
+  "limits": "The tiny ignored-row and identity-lookup fixtures passed, but the complete real-model control set did not. The forecast remains empirically unobserved. No retries, later seed rows, quality claims, or runtime claims.",
+  "next": "Start a new child with a corrected string-keyed ModuleDict lookup, validate all controls before comparison, and assign unused fresh seeds. Do not reuse 4111–4113 or profile.",
+  "evidence": [
+    "studies/head-tail-fresh/cpu.json",
+    "studies/head-tail-fresh/notes.md",
+    "plans/head-tail-fresh.json",
+    "predictions/head-tail-fresh/forecast.json",
+    "studies/optimizer-sensitivity/OptimizerSensitivity.lean#zero_to_small_gradient_witness"
+  ]
+}
