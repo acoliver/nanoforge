@@ -1,0 +1,10 @@
+{
+  "id": "count-teacher-special-byte-child",
+  "prior_commit": "c0c602dae379101fdefff2e90659b4da9ac8ba58",
+  "forecast_value": 0.005,
+  "measurement": "Primary: pooled mean paired ordinary-minus-count model-only heldout BPB over three seeds after 64 updates per arm. Secondary: pooled mean paired permuted-minus-count BPB. Both contrasts use the same 1,024 documents and exclude zero-byte special labels from numerator and denominator. The frozen expected side is above zero for both.",
+  "lean": "studies/scale/Counts.lean#no_training_implication",
+  "lean_sha256": "4c044c395fe4c797f9645bd3477d03d773733ea2460c3cad5cc554fadcc2eac9",
+  "scope": "The +0.005 BPB point forecast is transported from the parent empirical prior, not implied by Lean. The earlier child stopped before model initialization and supplies no measured contrast. The Lean counterexample shows that offline scoring gain does not entail training improvement. The permuted arm changes token identity and preserves q-row entropy only, so separation does not establish a linguistic causal mechanism. This three-seed d4 screen cannot establish convergence, time-to-quality, generalization to other shards, or seed-population precision.",
+  "assumptions": "Pinned code, tokenizer, token-byte table and corpus hashes match the frozen values. Actual tokenizer special IDs are exactly the zero-byte entries, while all ordinary lengths are positive. Each seed's three models copy identical initial weights, receive identical batches and optimizer settings, and reset the count state. Training row-group 2 and validation row-groups 58 through 69 are disjoint; validation texts are deduplicated against other training-shard text and each other. The teacher is absent in evaluation. Paired document bootstrap intervals quantify document variation, not between-seed population uncertainty."
+}
