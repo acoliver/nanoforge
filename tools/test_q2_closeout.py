@@ -17,7 +17,7 @@ class CloseoutTests(unittest.TestCase):
         self.reference, self.output = self.root / "reference", self.root / "output"
         self.reference.mkdir()
         self.output.mkdir()
-        self.status = self.root / "supervisor.json"
+        self.supervisor_log = self.root / "supervisor.log"
         (self.reference / "document-hashes.json").write_text(json.dumps({
             "calibration": [f"c{i}" for i in range(1024)],
             "evaluation": [f"e{i}" for i in range(512)],
@@ -40,19 +40,39 @@ class CloseoutTests(unittest.TestCase):
 
     def verify(self):
         with patch.object(closeout, "REFERENCE_SHA256", self.digests):
-            return closeout.verify(self.reference, self.output, self.status)
+            return closeout.verify(self.reference, self.output, self.supervisor_log)
 
-    def test_absent_marker_is_pending_without_credit(self):
+    def test_progress_only_log_is_pending_without_credit(self):
+        self.supervisor_log.write_text("START 13ab264\ncalibration 1024/1024\nevaluation 512/512\n")
         result = self.verify()
         self.assertEqual((result["status"], result["credit"]), ("pending", False))
 
-    def test_terminal_failure_is_failed_without_credit(self):
-        self.status.write_text('{"status":"failed"}')
+    def test_failed_marker_with_traceback_is_failed_without_credit(self):
+        self.supervisor_log.write_text(
+            "START 13ab264\ncalibration 128/1024\nQ2 FAILED\n"
+            "Traceback (most recent call last):\nTimeoutExpired: process timed out\n")
+        result = self.verify()
+        self.assertEqual((result["status"], result["credit"]), ("failed", False))
+
+    def test_wrong_revision_is_failed_without_credit(self):
+        self.supervisor_log.write_text("START deadbee\nQ2 COMPLETE\n")
+        result = self.verify()
+        self.assertEqual((result["status"], result["credit"]), ("failed", False))
+
+    def test_embedded_terminal_token_is_not_a_marker(self):
+        self.supervisor_log.write_text(
+            "START 13ab264\nlog says Q2 COMPLETE inside a sentence\n")
+        result = self.verify()
+        self.assertEqual((result["status"], result["credit"]), ("pending", False))
+
+    def test_contradictory_terminal_markers_are_failed_without_credit(self):
+        self.supervisor_log.write_text(
+            "START 13ab264\nQ2 COMPLETE\nQ2 FAILED\nTimeoutExpired\n")
         result = self.verify()
         self.assertEqual((result["status"], result["credit"]), ("failed", False))
 
     def test_success_checks_arrays_and_both_pairs(self):
-        self.status.write_text('{"status":"success"}')
+        self.supervisor_log.write_text("START 13ab264\ncalibration 1024/1024\nQ2 COMPLETE\n")
         result = self.verify()
         self.assertEqual(result["status"], "pass")
         self.assertIn("not exported", result["scope"])
@@ -64,12 +84,12 @@ class CloseoutTests(unittest.TestCase):
             key: changed if key == closeout.REQUIRED_CONTROL else np.zeros((512, 64), dtype=np.float32)
             for key in self.keys
         })
-        self.status.write_text('{"status":"success"}')
+        self.supervisor_log.write_text("START 13ab264\nQ2 COMPLETE\n")
         with self.assertRaisesRegex(closeout.VerificationError, "direct replay"):
             self.verify()
 
     def test_recorded_pair_failure_is_rejected(self):
-        self.status.write_text('{"status":"success"}')
+        self.supervisor_log.write_text("START 13ab264\nQ2 COMPLETE\n")
         (self.output / "parity.json").write_text(json.dumps({
             "direct": {key: 0.0 for key in self.keys},
             "correction": {"replay_nested": closeout.CORRECTION_LIMIT + 1e-6,

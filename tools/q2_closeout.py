@@ -44,15 +44,36 @@ def max_abs(left, right):
     return float(np.max(np.abs(left.astype(np.float64) - right.astype(np.float64))))
 
 
-def verify(reference_dir, output_dir, supervisor_status):
+def supervisor_result(supervisor_log):
+    if not supervisor_log.exists():
+        return "pending", "supervisor terminal marker absent"
+    try:
+        lines = supervisor_log.read_text().splitlines()
+    except OSError as exc:
+        raise VerificationError("cannot read supervisor log") from exc
+    if not lines or lines[0] != "START 13ab264":
+        return "failed", "supervisor log has wrong or missing revision marker"
+
+    complete = [index for index, line in enumerate(lines) if line == "Q2 COMPLETE"]
+    failed = [index for index, line in enumerate(lines) if line == "Q2 FAILED"]
+    if complete and failed:
+        return "failed", "supervisor log has contradictory terminal markers"
+    if len(complete) > 1 or len(failed) > 1:
+        return "failed", "supervisor log has repeated terminal markers"
+    if complete:
+        return "success", None
+    if failed:
+        if not any(line.strip() for line in lines[failed[0] + 1:]):
+            return "failed", "supervisor failure marker lacks traceback"
+        return "failed", "supervisor reported failure"
+    return "pending", "supervisor terminal marker absent"
+
+
+def verify(reference_dir, output_dir, supervisor_log):
     result = {"schema": "nanochat.q2-closeout.v1", "status": "pending", "credit": False}
-    if not supervisor_status.exists():
-        result["reason"] = "supervisor terminal marker absent"
-        return result
-    status = load_json(supervisor_status)
-    if status.get("status") != "success":
-        result.update(status="failed", reason="supervisor did not report success",
-                      supervisor_status=status.get("status", "invalid"))
+    status, reason = supervisor_result(supervisor_log)
+    if status != "success":
+        result.update(status=status, reason=reason)
         return result
 
     hashes = {}
@@ -121,11 +142,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference", type=Path, required=True, help="archived reference directory")
     parser.add_argument("--output", type=Path, required=True, help="completed q2_replay output directory")
-    parser.add_argument("--supervisor-status", type=Path, required=True,
-                        help="terminal JSON marker; absent means pending, status=success enables checks")
+    parser.add_argument("--supervisor-log", type=Path, required=True,
+                        help="frozen supervisor plain-text log; standalone Q2 COMPLETE enables checks")
     args = parser.parse_args()
     try:
-        decision = verify(args.reference, args.output, args.supervisor_status)
+        decision = verify(args.reference, args.output, args.supervisor_log)
     except VerificationError as exc:
         decision = {"schema": "nanochat.q2-closeout.v1", "status": "failed", "credit": False,
                     "reason": str(exc)}
