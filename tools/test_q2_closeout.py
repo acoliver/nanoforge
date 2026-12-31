@@ -22,6 +22,17 @@ class CloseoutTests(unittest.TestCase):
             "calibration": [f"c{i}" for i in range(1024)],
             "evaluation": [f"e{i}" for i in range(512)],
         }))
+        (self.output / "document-hashes.json").write_text(
+            (self.reference / "document-hashes.json").read_text())
+        leakage = {
+            "intersection_counts": {"training": 0, "gram": 0, "calibration": 0},
+            "calibration_evaluation": 0,
+            "unique_evaluation": 512,
+            "eligible_source_documents": 2048,
+        }
+        (self.reference / "leakage-checks.json").write_text(json.dumps(leakage))
+        (self.output / "leakage-checks.json").write_text(json.dumps(leakage))
+        (self.output / "heads.npz").write_bytes(b"synthetic heads fingerprint")
         self.keys = [f"loss_{i}" for i in range(6)] + [closeout.REQUIRED_CONTROL]
         arrays = {key: np.zeros((512, 64), dtype=np.float32) for key in self.keys}
         np.savez(self.reference / "nll-arrays.npz", **arrays)
@@ -77,6 +88,31 @@ class CloseoutTests(unittest.TestCase):
         self.assertEqual(result["status"], "pass")
         self.assertIn("not exported", result["scope"])
         self.assertEqual(len(result["direct_loss_max_abs"]), 7)
+        self.assertEqual(result["heads_sha256_fingerprint"],
+                         hashlib.sha256((self.output / "heads.npz").read_bytes()).hexdigest())
+
+    def test_replay_evaluation_order_mismatch_is_rejected(self):
+        replay_ids = json.loads((self.output / "document-hashes.json").read_text())
+        replay_ids["evaluation"][0], replay_ids["evaluation"][1] = (
+            replay_ids["evaluation"][1], replay_ids["evaluation"][0])
+        (self.output / "document-hashes.json").write_text(json.dumps(replay_ids))
+        self.supervisor_log.write_text("START 13ab264\nQ2 COMPLETE\n")
+        with self.assertRaisesRegex(closeout.VerificationError, "ordered split"):
+            self.verify()
+
+    def test_replay_exclusion_mismatch_is_rejected(self):
+        replay_leakage = json.loads((self.output / "leakage-checks.json").read_text())
+        replay_leakage["intersection_counts"]["gram"] = 1
+        (self.output / "leakage-checks.json").write_text(json.dumps(replay_leakage))
+        self.supervisor_log.write_text("START 13ab264\nQ2 COMPLETE\n")
+        with self.assertRaisesRegex(closeout.VerificationError, "exclusion checks"):
+            self.verify()
+
+    def test_missing_heads_is_rejected(self):
+        (self.output / "heads.npz").unlink()
+        self.supervisor_log.write_text("START 13ab264\nQ2 COMPLETE\n")
+        with self.assertRaisesRegex(closeout.VerificationError, "heads fingerprint"):
+            self.verify()
 
     def test_direct_array_mismatch_is_rejected(self):
         changed = np.ones((512, 64), dtype=np.float32)

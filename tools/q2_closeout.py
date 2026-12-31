@@ -91,6 +91,23 @@ def verify(reference_dir, output_dir, supervisor_log):
             or len(set(calibration + evaluation)) != 1536):
         raise VerificationError("reference ordered split is invalid")
 
+    replay_ids = load_json(output_dir / "document-hashes.json")
+    if replay_ids.get("calibration") != calibration or replay_ids.get("evaluation") != evaluation:
+        raise VerificationError("replay ordered split differs from reference")
+
+    exclusion_fields = ("intersection_counts", "calibration_evaluation",
+                        "unique_evaluation", "eligible_source_documents")
+    reference_leakage = load_json(reference_dir / "leakage-checks.json")
+    replay_leakage = load_json(output_dir / "leakage-checks.json")
+    if any(field not in reference_leakage or replay_leakage.get(field) != reference_leakage[field]
+           for field in exclusion_fields):
+        raise VerificationError("replay exclusion checks differ from reference")
+
+    heads_path = output_dir / "heads.npz"
+    if not heads_path.is_file():
+        raise VerificationError("missing replay heads fingerprint")
+    heads_fingerprint = sha256(heads_path)
+
     reference_path = reference_dir / "nll-arrays.npz"
     output_path = output_dir / "nll-arrays.npz"
     try:
@@ -127,8 +144,12 @@ def verify(reference_dir, output_dir, supervisor_log):
                 raise VerificationError(f"pair tolerance failed: {pair}")
 
     result.update(status="pass", credit=True, reference_sha256=hashes,
-                  output_sha256={name: sha256(output_dir / name) for name in ("nll-arrays.npz", "parity.json")},
+                  output_sha256={name: sha256(output_dir / name)
+                                 for name in ("nll-arrays.npz", "parity.json")},
+                  heads_sha256_fingerprint=heads_fingerprint,
                   ordered_split={"calibration": 1024, "evaluation": 512},
+                  exclusion_checks={field: reference_leakage[field]
+                                    for field in exclusion_fields},
                   direct_loss_max_abs=direct,
                   limits={"direct_nll": LOSS_LIMIT, "pair_nll": LOSS_LIMIT,
                           "correction_logits": CORRECTION_LIMIT},
