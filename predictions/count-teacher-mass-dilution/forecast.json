@@ -1,0 +1,10 @@
+{
+  "id": "count-teacher-mass-dilution",
+  "prior_commit": "6035002fccac3bc425f0f098b51162f4ff418100",
+  "forecast_value": 0.0002,
+  "measurement": "Mean paired permuted-minus-single-total teacher-free heldout BPB across seeds 76031-76033. A positive value favors the correctly associated conditional continuation; authorization additionally requires the paired document-bootstrap 95% lower endpoint above zero and a causal count teacher heldout log-score gain over an earlier-batch unigram.",
+  "lean": "studies/count-mass/CountMass.lean#old_empirical_share_at_most_one_third",
+  "lean_sha256": "3eb3236ccb30701b82b893733627fa7edf4e3c5428c35e1dac91937a81cc6615",
+  "scope": "This is one pinned d4 width-256 Apple MPS, 64-update-per-arm screen using only shard_00001 row-group 29 and three stated seeds. The mass theorem is an arithmetic bound only. It does not establish model transfer, heldout gain, or speed.",
+  "assumptions": "The measured per-class additive 0.5 remains the intended old rule. The single-total alternative uses total pseudocount 0.5 spread uniformly over vocabulary IDs. The permutation is a frozen bijection preserving each q-row's multiset but breaking continuation identity. Exact-text-hash partitioning yields disjoint train and heldout document sets. The primary gate is not met by a positive point alone."
+}

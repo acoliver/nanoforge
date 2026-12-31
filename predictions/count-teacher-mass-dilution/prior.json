@@ -1,0 +1,9 @@
+{
+  "id": "count-teacher-mass-dilution",
+  "empirical_prior": "The matched uniform child on fresh text found uniform-minus-add-0.5 count = +0.0001990881 BPB, while the count teacher was 0.0107758047 BPB worse than ordinary. Earlier past-only permutation data reported permuted-minus-count = +0.00032834244 BPB. These measurements do not isolate pseudocount mass, use different data/seeds, and do not establish training transfer. The baseline target puts 16,384 pseudocount units per conditional row against at most 8,192 observed pairs in this 64-update budget; a single total pseudocount changes this ratio by orders of magnitude.",
+  "prior_value": 0.0002,
+  "metric": "mean paired permuted-minus-single-total teacher-free heldout BPB over seeds 76031-76033; positive favors correct continuation identity",
+  "threshold": 0.0,
+  "expected_side": "above",
+  "control": "Forecast is a bounded screen prior set near the independent +0.0001990881 BPB uniform-vs-count contrast, not an estimate from the assigned shard. Permutation preserves q-row entropy but changes token semantics. The ordinary arm and earlier-batch unigram teacher-score comparison are separate controls. Require a bootstrap lower bound above zero and causal q log-score gain over unigram before authorizing another conditional study."
+}

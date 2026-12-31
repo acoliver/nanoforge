@@ -1,0 +1,51 @@
+{
+  "source": "Post-hoc analysis of the single frozen Forge run; no training or seed was rerun.",
+  "document_bootstrap": {
+    "draws": 2000,
+    "seed": 880031,
+    "joint_document_resampling_across_arms_and_seeds": true,
+    "paired_95_bpb": {
+      "permuted_minus_single_total": [0.02050863, 0.02460908],
+      "ordinary_minus_single_total": [0.01145945, 0.01362184],
+      "per_class_minus_single_total": [0.02024687, 0.02430813]
+    }
+  },
+  "coverage": {
+    "training_pair_observations": 8192,
+    "training_distinct_prefixes": 3182,
+    "training_distinct_prefix_fraction": 0.38842773,
+    "heldout_targets": 16384,
+    "heldout_unseen_prefix_rate": 0.32781982,
+    "heldout_unseen_continuation_given_prefix_rate": 0.84051514,
+    "heldout_seen_prefix_rate": 0.67218018
+  },
+  "conditional_teacher_score_vs_train_only_unigram_bits_per_token": {
+    "per_class_add_0.5": {
+      "conditional": 14.55778018,
+      "unigram": 12.07296415,
+      "unigram_minus_conditional": -2.48481603
+    },
+    "single_total_0.5": {
+      "conditional": 15.68987323,
+      "unigram": 15.46989443,
+      "unigram_minus_conditional": -0.21997880
+    }
+  },
+  "coverage_method": "Counts use only the 128 training documents from row-group 29, first 64 pairs per document, with document boundaries respected. Heldout rates and log scores use the next 256 unique hash-disjoint documents, first 64 targets each. Both count and unigram use their stated smoothing rule; no heldout labels enter counts.",
+  "decision_gate": {
+    "primary_point_gate_bpb": 0.0002,
+    "primary_observed_mean_bpb": 0.02259203,
+    "bootstrap_lower_endpoint_bpb": 0.02050863,
+    "primary_pass": true,
+    "conditional_teacher_must_beat_unigram": true,
+    "observed_single_total_unigram_minus_conditional_bits_per_token": -0.21997880,
+    "conditional_gate_pass": false,
+    "authorize_conditional_study": false
+  },
+  "source_fingerprints_verified_after_run": {
+    "gpt.py": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+    "tokenizer.pkl": "600f65d38c0e5df0bc32e192d6936a84b8309a0f9fa5361d8849a0e059c986b9",
+    "token_bytes.pt": "06cde32ebf11307d4265dfaa164e596597bdbc552c7845686ca81b29d8a89baf"
+  },
+  "scope": "One row-group, three seeds and one bounded model screen. Bootstrap is document-sampling uncertainty for the observed runs, not seed-population uncertainty. The heldout conditional log-score diagnostic is a distributional test, not model BPB and not proof of the source of model improvement."
+}
