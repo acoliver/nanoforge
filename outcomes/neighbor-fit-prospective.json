@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "6e133f4e9f9bfeda4fdd2a934f3c2300db9e42926beffeb1f228aa24c9ed8776",
+  "revision": "49349a06c14ded3caf2faba782f197bf2c64f111",
+  "observations": "The prospective update-256 prior is retired without a BPB observation. The failed update-160 harness read and tokenized its reserved heldout group 50 before failing on a gradient-enabled tensor-to-NumPy conversion during calibration. It produced no model probabilities, BPB values, or fit-versus-control contrast. Group 50 is therefore not an untouched holdout for a prospective score.",
+  "mechanism": "Not measured. No update-256 comparison or scoring result is claimed.",
+  "quality": "Unavailable. This is not a zero effect and does not adjudicate the +0.005 BPB claim.",
+  "cost": "One failed earlier harness reached heldout group 50 tokenization but failed before model scoring. No new comparison was launched.",
+  "decision": "inconclusive",
+  "limits": "This retirement changes no historical measurements; none existed for this prior. The selected fresh child candidate is update-256 with training groups 43/44 and heldout group 47, but it still requires a mechanism-faithful executable and complete pre-freeze solver/parser controls. The current inherited neighbor-fit harness does not implement the stated frozen-head mapping, so it cannot be used to score this claim as written.",
+  "next": "Open a fresh child on group 47 and training groups 43/44 only after implementing and testing the planned embedding reconstruction plus frozen-head probability mapping. Preserve +0.005 BPB, expected side below, and stop rules. Verify the full input fingerprints and exact-text exclusion before freeze; then publish the prior, plan and executable/forecast before any comparison.",
+  "evidence": ["studies/neighbor-fit-160-checkpoint/measurement.json", "plans/neighbor-fit-prospective.json"]
+}
