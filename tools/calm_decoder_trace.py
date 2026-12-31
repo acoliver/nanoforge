@@ -169,6 +169,9 @@ def run_speculative(filename, function_name, scenario, max_tokens):
     namespace = {
         "mx": MX,
         "time": time,
+        "LlamaModel": object,
+        "Autoencoder": object,
+        "DraftHead": object,
         "PATCH_SIZE": 4,
         "make_prompt_cache": lambda _model: Cache(),
         "_trim_cache": lambda cache, count: cache.trim(count),
