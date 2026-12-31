@@ -1,10 +1,10 @@
 {
   "id": "count-teacher-mass-dilution",
   "forecast_commit": "959e82b1de31074dfbff91ffe8bf4e89a53b1c4b",
-  "research_decision": "inconclusive",
-  "control_valid": false,
-  "observation": "Raw mean permuted-minus-single BPB was +0.022592 across seeds 76031-76033, but the planned bootstrap and causal count-versus-unigram gate were not run. Numeric placeholder is unavailable, not an observed zero.",
-  "value": 0,
-  "evidence": "studies/count-teacher-mass-dilution/evidence.json",
-  "evidence_sha256": "2c12f582a0b1c661ccaed3b39cd36ba01f0bb49962c3fcc29b564d5c4381ea00"
+  "research_decision": "stop",
+  "control_valid": true,
+  "observation": "Raw mean permuted-minus-single BPB +0.022592 across seeds, with paired document-bootstrap 95% interval [+0.020509,+0.024609]. The point forecast side was hit. The separate conditional log-score gate failed: single-total q was 0.220 bits/token worse than train-only unigram.",
+  "value": 0.0225920323,
+  "evidence": "studies/count-teacher-mass-dilution/diagnostics.json",
+  "evidence_sha256": "4f66bf6905800713df6b4fb57c451f2191c3dbe7253bf7d2b560dfd6a90c0183"
 }
