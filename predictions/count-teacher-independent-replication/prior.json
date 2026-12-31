@@ -1,0 +1,9 @@
+{
+  "id": "count-teacher-independent-replication",
+  "empirical_prior": "Parent study count-teacher-normalized-training measured +0.00710309259 BPB for ordinary-minus-teacher on seed 713021 and 2477 token-bytes, then explicitly requested fresh seeds and a shuffled-prefix control. This single paired result is directionally positive but too small and too selected to estimate replication effect reliably.",
+  "prior_value": 0.001,
+  "metric": "Mean paired ordinary-minus-count BPB over fresh seeds 713022, 713023, 713024 with shared heldout docs and teacher-free evaluation.",
+  "threshold": 0,
+  "expected_side": "above",
+  "control": "Count-minus-shuffled contrast expected +0.0005 BPB. If count fails to beat shuffled, prefix-specific association is not supported, regardless of ordinary contrast."
+}
