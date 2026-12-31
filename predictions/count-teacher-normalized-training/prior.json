@@ -1,0 +1,9 @@
+{
+  "id": "count-teacher-normalized-training",
+  "empirical_prior": "The parent count-teacher register reports an offline normalized-scoring improvement of 0.0047–0.0058 BPB, midpoint 0.00525, but explicitly contains no teacher-training result. This midpoint is the numerical prior transported from scoring to training; transport is uncertain and will be tested rather than treated as evidence.",
+  "prior_value": 0.00525,
+  "metric": "Model-only held-out validation BPB improvement at equal optimizer updates, defined as ordinary dense objective BPB minus count-teacher training BPB; positive favors the teacher.",
+  "threshold": 0,
+  "expected_side": "above",
+  "control": "A full adapter synthetic control must establish equal batch/order, fixed update count and schedule, finite gradients, normalized teacher rows, exact dense validation path, and measurable positive-control training response before touching real-data training or held-out evaluation."
+}
