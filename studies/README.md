@@ -303,3 +303,15 @@ No model or optimizer ran. Zero transitions are confirmed eliminated. No speed, 
 **Next.** Only consider a new child for a specified memory-residency target, with fresh data and a pre-run digest; include reactivation, flush, transfer and dense head cost.
 
 [measurement.json](actual-batch-row-trace-series/measurement.json) · [notes.md](actual-batch-row-trace-series/notes.md) · [active_idle_active_replay_is_dense](actual-batch-row-trace-series/RowTraceSeries.lean#L26) · [actual-batch-row-trace-series.json](../outcomes/actual-batch-row-trace-series.json) · [forecast.json](../predictions/actual-batch-row-trace-series/forecast.json) · [result.json](../predictions/actual-batch-row-trace-series/result.json) · [actual-batch-row-trace-series.md](../reports/actual-batch-row-trace-series.md) · [actual-batch-row-trace-series.md](../retrospectives/actual-batch-row-trace-series.md)
+
+## count-teacher-replication · audit
+
+**A previous-token count teacher improves d4 training BPB beyond ordinary training and a shuffled-key control.**
+
+Raw M4 Max paired results across three fresh seeds were +0.01030638 ordinary-minus-count and +0.01998633 shuffled-minus-count BPB on 66,624 heldout targets. The primary point estimate exceeded forecast; the shuffled contrast had the wrong forecast sign. Registered gate gaps make the formal score inconclusive.
+
+One shard. No full toy adapter fixture, frozen expected token-byte digest, strict online past-only table, or complete other-study document exclusion. Timing excludes per-arm table construction; memory was read after teardown. No time-to-quality claim.
+
+**Next.** Use a new child on a different shard with the missing preflight, toy-adapter, document-exclusion and strict causality gates before any comparison.
+
+[count-teacher-independent-replication.json](../plans/count-teacher-independent-replication.json) · [forecast.json](../predictions/count-teacher-independent-replication/forecast.json) · [result.json](../predictions/count-teacher-independent-replication/result.json) · [evidence.json](count-teacher-independent-replication/evidence.json) · [prefixKey_causal](count-teacher-independent-replication/CountTeacherReplication.lean#L17) · [count-teacher-prefix-counts.md](../models/count-teacher-prefix-counts.md) · [count-teacher-independent-replication.md](../reports/count-teacher-independent-replication.md) · [count-teacher-independent-replication.md](../retrospectives/count-teacher-independent-replication.md)

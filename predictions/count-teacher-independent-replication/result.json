@@ -1,0 +1,10 @@
+{
+  "id": "count-teacher-independent-replication",
+  "forecast_commit": "c8768c82ed0092fd753753282eda299dc4696c47",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "Raw, unscored result: ordinary-minus-count BPB +0.01030638283, seeds 713022/713023/713024 all positive (+0.01073549/+0.01099649/+0.00918717); shuffled-minus-count +0.0199863310 mean. Paired document bootstrap 95% intervals [0.00972608,0.01087388] and [0.01938332,0.02058562]. Gates missing: full toy adapter fixture, independent expected token-byte hash, strict no-future-information, and complete other-study doc exclusion. Number retained in raw evidence; numeric Forge score suppressed.",
+  "value": 0,
+  "evidence": "studies/count-teacher-independent-replication/evidence.json",
+  "evidence_sha256": "0ea30e73f919995840f28deda1837fa990b47301fbff0d5ae3dc782cf45abe60"
+}

@@ -1,0 +1,20 @@
+{
+  "plan_sha256": "48e26aefeb3d5cf7b544b48919c34327ceb2d4af2d10223f0097a7be725bfa54",
+  "revision": "c8768c82ed0092fd753753282eda299dc4696c47",
+  "observations": "Three seeds completed 64 updates in ordinary, count-teacher and shuffled-key arms. Raw mean ordinary-minus-count was +0.01030638283 BPB with seed contrasts +0.01073549, +0.01099649 and +0.00918717. Raw mean shuffled-minus-count was +0.0199863310. 66,624 heldout targets over 1,041 windows. Paired document-bootstrap 95% intervals were [0.00972608,0.01087388] and [0.01938332,0.02058562]. These measurements are preserved but formally unscored.",
+  "mechanism": "Observed count arm outperformed ordinary and shuffled controls on the sampled heldout set. The shuffled contrast forecast had the wrong sign. Count lookup was previous-token indexed and training-only, but counts used the full training split rather than strictly past-only corpus observations.",
+  "quality": "Raw d4 teacher-free heldout BPB means were ordinary 2.53088782, count 2.52058144 and shuffled 2.54056777. Numeric forecast scoring is inconclusive because registered controls were not all met.",
+  "cost": "Per-arm recorded training/evaluation time: ordinary 6.55 s, count 17.24 s, shuffled 15.45 s. Total elapsed including common construction and preflight 58.48 s. The post-teardown 327,164,416-byte allocation is not a peak-memory measurement; no time-to-quality claim is supported.",
+  "decision": "inconclusive",
+  "limits": "The full toy-model adapter fixture was not run before comparisons. Token-byte digest was recorded without an independently frozen expected value. Other-study documents could not all be enumerated. The count table was not strictly online past-only. The Lean file proves abstract prefix-key causality but not data alignment or numeric normalization. One shard and three seeds do not establish cross-shard repeatability. Document bootstrap does not replace seed uncertainty.",
+  "next": "A new child should freeze a different shard and expected tokenizer/token-byte digests, enumerate and exclude prior-study documents, prove and test true past-only count construction if required, run the full adapter on toy data, and freeze a context-frequency-aware entropy control before comparisons.",
+  "evidence": [
+    "studies/count-teacher-independent-replication/evidence.json",
+    "runs/loop/count-teacher-independent-replication.json",
+    "predictions/count-teacher-independent-replication/result.json",
+    "reports/count-teacher-independent-replication.md",
+    "models/count-teacher-prefix-counts.md",
+    "retrospectives/count-teacher-independent-replication.md",
+    "studies/count-teacher-independent-replication/CountTeacherReplication.lean#prefixKey_causal"
+  ]
+}
