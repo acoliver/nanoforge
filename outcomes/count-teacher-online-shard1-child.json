@@ -1,0 +1,21 @@
+{
+  "plan_sha256": "291eafc1197098397267eeb15d5551a03045e764e5bf806a69c7ffedae5d934b",
+  "revision": "6e4dc293c3c270a0a546ad0246a4ea1a3ebe63f4",
+  "observations": "The single approved Forge launch completed seeds 713044-713046, three arms per seed, 64 updates per arm, and teacher-free evaluation on the same 512 selected documents. Paired ordinary-minus-count BPB was -0.01186372025, -0.01222245933 and -0.01169802333 by seed; mean -0.01192806764. Pooled BPB was ordinary 2.66562748295, count 2.67755555059 and permuted 2.67788389303. Paired permuted-minus-count was +0.00032328827, +0.00032411854 and +0.00033762052; mean +0.00032834244. Paired document-bootstrap 95% intervals were [-0.01277432125,-0.01114147995] and [0.00030555765,0.00035064959]. The primary frozen threshold was -0.005, expected side below; numeric score is hit.",
+  "mechanism": "Online count-teacher training had worse teacher-free BPB than ordinary training on all three fresh seeds. The permutation arm was a further 0.0003233-0.0003376 BPB worse than count, suggesting a small continuation-column identity contribution in this setup. The comparison does not identify why the teacher worsened quality, and the Lean counterexample does not explain the observed magnitude.",
+  "quality": "The numerical forecast hit: mean ordinary-minus-count was -0.01192807 BPB, 0.00692807 BPB past the -0.005 threshold on the expected side. Each seed was below zero, spanning -0.01222246 to -0.01169802. The document-bootstrap interval is descriptive across the selected documents pooled over registered seeds and does not estimate seed-population uncertainty. Zero-byte special-token labels were excluded from both BPB bits and bytes by the validated model-only scorer.",
+  "cost": "Accumulated training plus evaluation time was ordinary 19.1849 s, count 20.7705 s and permuted 20.9562 s. Count took 1.5855 s (8.3%) longer than ordinary; permuted took 1.7713 s (9.2%) longer. The Forge child elapsed time was 64.249 s. These are descriptive costs for this local three-seed run, not time-to-quality or speedup measurements.",
+  "decision": "stop",
+  "limits": "One pinned d4 width-256 model, one training row-group, one heldout row-group, 512 selected validation documents, 64 updates per arm, and three fresh paired seeds on Apple MPS. This does not establish convergence, time-to-quality, another shard or seed-population precision. Document resampling does not substitute for more seeds. The 991 eligible training documents are drawn only from shard_00001 row-group 20; selected validation documents are only from shard_06542 row-group 82. No forecast threshold or control changed after observation.",
+  "next": "Do not spend more equal-budget d4 updates on this count-teacher variant. A materially changed teacher or broader claim requires a new child, fresh selectors and seeds, and a forecast frozen before measurement.",
+  "evidence": [
+    "plans/count-teacher-online-shard1-child.json",
+    "predictions/count-teacher-online-shard1-child/prior.json",
+    "predictions/count-teacher-online-shard1-child/forecast.json",
+    "predictions/count-teacher-online-shard1-child/result.json",
+    "studies/count-teacher-online-shard1-child/preflight.json",
+    "studies/count-teacher-online-shard1-child/evidence.json",
+    "runs/loop/count-teacher-online-shard1-child.json",
+    "studies/scale/Counts.lean#no_training_implication"
+  ]
+}

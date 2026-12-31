@@ -11,6 +11,7 @@ A retrospective explains prediction quality and process choices after the outcom
 - [Stride-four spectrum forecast](stride-four-spectrum.md): reviews the unscored raw gap, wrong 9r-control expectation, and the decision not to retry.
 
 - [Past-only count-teacher child](count-teacher-past-only-child.md): reviews the +0.005 BPB forecast as untested after a token-byte preflight failure and sets a no-rerun next action.
+- [Online count-teacher fresh-shard child](count-teacher-online-shard1-child.md): reviews the numerical hit, corrected data-digest transcription, quality loss and charged arm timing.
 - [Special-byte count-teacher child](count-teacher-special-byte-child.md): reviews the raw reverse-direction contrast, Forge's adapter rejection, and the split-locator reporting defect.
 - [Count-teacher replay erratum](../reports/count-teacher-replay-erratum.md): removes false prospective credit from the reused seed and split comparison.
 ## Retrospective convention

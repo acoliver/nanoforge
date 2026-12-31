@@ -1,0 +1,10 @@
+{
+  "id": "count-teacher-online-shard1-child",
+  "forecast_commit": "6e4dc293c3c270a0a546ad0246a4ea1a3ebe63f4",
+  "research_decision": "stop",
+  "control_valid": true,
+  "observation": "One Forge launch completed all three fresh seeds and all three arms for 64 updates each. Mean paired ordinary-minus-count teacher-free model-only heldout BPB was -0.011928067638110829, below the frozen -0.005 threshold, so the numerical forecast is a hit. All per-seed ordinary-minus-count contrasts were negative.",
+  "value": -0.011928067638110829,
+  "evidence": "studies/count-teacher-online-shard1-child/evidence.json",
+  "evidence_sha256": "758da720bd6c767446a089d2e78d9e90ff0e29447b2cbbfaf504a23c2e08d0d0"
+}
