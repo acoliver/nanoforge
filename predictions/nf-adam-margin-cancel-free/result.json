@@ -1,0 +1,10 @@
+{
+  "id": "nf-adam-margin-cancel-free",
+  "forecast_commit": "2aee9079fa3cebb8185cc8f13dddd630e322de12",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "The one bounded launch failed before imports because pin() received a revision string instead of the explicit pinned checkout path. No scalar/backend measurements or real tensor coverage were observed; numeric value 0 is an unavailable placeholder.",
+  "value": 0,
+  "evidence": "studies/nf-adam-margin-cancel-free/evidence.json",
+  "evidence_sha256": "f49b198c0b13589a9e35da81ffd37dc2749deba1f399e6a52cbc6ade06729311"
+}

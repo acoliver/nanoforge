@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "1a7707710129138b7dd4753c4cdacda65a5c05cd138aa2b5d1c306c5d37c4975",
+  "revision": "96f688bf220a33e005c81344547e69c4aa41528d",
+  "observations": "The only bounded Forge launch failed before imports with FileNotFoundError because the frozen test passed a revision string where pin() requires a checkout directory. No model initialization, scalar backend measurement, real gradient coverage, or update comparison occurred.",
+  "mechanism": "The controls were not reached. The failure concerns the local pin invocation, not the positive-epsilon AdamW identity or the conditional bound.",
+  "quality": "Inconclusive. Direct-from-zero backend error, near-unit negative-control error, and coverage for seeds 76101-76103 are all unavailable.",
+  "cost": "One bounded local CPU launch stopped during pin setup in 0.527 seconds; no training or optimizer step ran.",
+  "decision": "inconclusive",
+  "limits": "Coverage was not established, so no update values were inspected and the real applicability stage provides no result. No retry was performed under the frozen no-retry rule.",
+  "next": "A new child may correct the pin argument to the explicit local checkout path, then freeze its controls and forecast before any measurement. This child must remain inconclusive.",
+  "evidence": ["studies/nf-adam-margin-cancel-free/evidence.json", "studies/nf-adam-margin-cancel-free/notes.md"]
+}
