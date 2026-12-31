@@ -1,0 +1,17 @@
+{
+  "parent": "row-staging-adamw-replay",
+  "boundary": "Runner-only child of the frozen row replay study. No change to theorem, seeds 1729/2718, widths 1/7, schedules, controls, tolerance, metric or stop rule. The parent runner rejected a non-argv command before launch; no comparison was measured.",
+  "claim": "For the unchanged frozen cases, exact lazy replay will match dense pinned AdamW state within 2e-6 FP32 absolute error and exactly match clocks, while the clock-only skip will exceed tolerance.",
+  "regime": "Pinned nanochat revision 92d63d4e8bb4df75c3b71618f31ddde2378b2bcd, CPU FP32, deterministic synthetic schedules, seeds 1729 and 2718, widths 1 and 7. No training.",
+  "baseline": "Same dense-versus-exact-lazy comparison and clock-only negative control as row-staging-adamw-replay. Output-head updates remain dense.",
+  "mechanism": "The Lean source proves ordered replay equality for the exact missed schedule list, while idle zero-gradient steps still update moments and decoupled decay. This child only makes the frozen command executable by forge's local argv runner.",
+  "controls": "Identical to row-staging-adamw-replay: positive replay, wrong clock-only skip, schedule variation, nonzero starting moments, decoupled decay, reactivation, duplicate input IDs and dense output-head update. All original controls must pass.",
+  "metric": "Same primary metric: maximum absolute weight/moment discrepancy for correct replay, exact clocks, and separate wrong-control discrepancy. FP32 threshold 2e-6.",
+  "forecast": "0.0 abstract recurrence discrepancy; pinned screen expected below 2e-6. The forecast remains the parent forecast and does not change its threshold or mechanism claim.",
+  "stop": "Same parent stop rule. Run only the same two seeds and widths once. No retries, tuning, profiling, or additional cases.",
+  "holdout": "Seeds 1729 and 2718, widths 1 and 7, unchanged from the parent. The parent runner was rejected before process launch, so no reserved row was consumed.",
+  "budget": "Same parent budget: two seeds, two widths, at most four AdamW transitions per case; CPU only and no training or profiling. Caches under /Volumes/ext3/nanoforge-cache.",
+  "command": "[\"python3\",\"tools/row_staging_replay.py\"]",
+  "priority_before": "High: the parent runner was rejected before launch because its command field was prose rather than a JSON argv list.",
+  "priority_after": "Unchanged. This child tests only the frozen replay conformance question and adds no speed or model-quality claim."
+}

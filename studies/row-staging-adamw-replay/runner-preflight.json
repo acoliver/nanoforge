@@ -1,0 +1,9 @@
+{
+  "status": "prelaunch-rejected",
+  "command_attempted": "python3 forge.py loop --run --seconds 1800 --max-studies 1",
+  "failure": "forge rejected the frozen plan before creating a loop marker because plan.command was prose rather than the required JSON argv array.",
+  "measurement_started": false,
+  "reserved_seed_rows": 0,
+  "criteria_changed": false,
+  "next": "A child plan copies the same frozen recurrence, thresholds, seeds, shapes and controls. Its only protocol correction is command=[python3, tools/row_staging_replay.py]."
+}

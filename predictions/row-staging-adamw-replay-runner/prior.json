@@ -1,0 +1,9 @@
+{
+  "id": "row-staging-adamw-replay-runner",
+  "empirical_prior": "Copied unchanged from the parent because its execution command was rejected before launch: nearest available measured pinned AdamW comparison was 1.9371509552001953e-6 for one first-update value_embeds.0.weight comparison. This is not row-replay evidence.",
+  "prior_value": 1.9371509552001953e-6,
+  "metric": "Maximum absolute discrepancy in materialized weight and Adam moments for exact lazy replay versus dense across the frozen schedules, with exact clock equality; FP32 units.",
+  "threshold": 2e-6,
+  "expected_side": "below",
+  "control": "Parent runner did not start and consumed no seeds. Reuse the identical threshold, seed labels, widths and controls."
+}
