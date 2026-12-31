@@ -1,0 +1,40 @@
+{
+  "status": "inconclusive",
+  "controls_valid": false,
+  "launch": {
+    "command": ["python3", "forge.py", "loop", "--run", "--seconds", "86400", "--max-studies", "1"],
+    "child_argv": ["python3", "tools/count_teacher_past_only.py"],
+    "loop_elapsed_seconds": 2.484,
+    "launches": 1,
+    "retries": 0
+  },
+  "preflight": {
+    "frozen_sha256_match": true,
+    "sha256": {
+      "gpt.py": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+      "optim.py": "7c9b714c6f76e3a9d50fc530044b2767d0cd89391237e609548f1cd730afed8f",
+      "dataloader.py": "5cc72d7207931f112d685ba8e04c112e1a4ab7756dbbb29b95bdb4908a21864d",
+      "tokenizer.pkl": "600f65d38c0e5df0bc32e192d6936a84b8309a0f9fa5361d8849a0e059c986b9",
+      "token_bytes.pt": "06cde32ebf11307d4265dfaa164e596597bdbc552c7845686ca81b29d8a89baf",
+      "data_shard": "054ddbd98abf30d773c54de578fc9d579bafeb6c14e04e97bd36aa90e825bf9b",
+      "validation_shard": "769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94"
+    },
+    "synthetic_adapter_pilot": "passed all three arms, finite losses and gradients, online causality/update-order checks, permutation checks, invalid-distribution rejection, zero-weight ordinary equivalence and dense evaluation",
+    "failure": "The first real launch loaded the frozen token-byte table and stopped at its positivity check: at least one entry is nonpositive. No model was initialized, no optimizer updates ran, and no heldout BPB rows or paired contrasts were produced. The harness exited status 1."
+  },
+  "measurement": {
+    "metric": "mean_paired_ordinary_minus_count_teacher_free_heldout_bpb",
+    "value": null,
+    "unit": "BPB",
+    "status": "not observed"
+  },
+  "paired_seed_contrasts": null,
+  "paired_document_bootstrap_95": null,
+  "cost": {
+    "arm_training_seconds": null,
+    "total_loop_elapsed_seconds": 2.484,
+    "device": "Apple MPS was not reached"
+  },
+  "decision": "inconclusive",
+  "next": "Do not rerun this frozen study. Inspect the pinned token-byte table's documented special-token semantics and define a separately frozen child protocol that handles legitimate zero-byte tokens without changing the BPB denominator for ordinary labeled text."
+}
