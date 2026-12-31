@@ -1,0 +1,9 @@
+{
+  "id": "nf-adam-margin-epsilon",
+  "empirical_prior": "Prior optimizer-sensitivity-measured used epsilon=1e-10 and did not report margin-stratified discrepancy ratios; use neutral no-reduction prior.",
+  "prior_value": 1.0,
+  "metric": "Exact conditional bound ratio B(eps)/B(9*eps) for fixed lr and gradient difference, dimensionless",
+  "threshold": 1.0,
+  "expected_side": "above",
+  "control": "The prior is neutral because no prior margin-stratified estimate exists. Ratio >1 means the derived conditional bound decreases at the larger minimum margin; it is not an empirical tensor discrepancy ratio."
+}
