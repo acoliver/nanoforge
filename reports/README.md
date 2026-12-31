@@ -14,6 +14,7 @@ Reports summarize observed work and link to its immutable machine records. Do no
 - [Stride-four centered-spectrum experiment](stride-four-spectrum.md): frozen synthetic forecast, raw gap, failed 9r control, and unscored inconclusive disposition.
 - [Independent signed-direction study](motion-direction-signed-independent.md): adverse raw gate values with an inconclusive adjudication after a pre-score fixture gap.
 - [Idle-row AdamW replay](row-staging-adamw-replay.md): exact lazy replay proof, two pinned CPU cases, wrong-control discrepancy, and the cost boundary at final flush.
+- [Signed-motion fresh-shard child](motion-direction-signed-fresh-shard.md): matched-horizon fresh cohort, valid Forge execution, and all three signed-projection gates failed.
 - [Actual batch row trace series](actual-batch-row-trace-series.md): 64 local ClimbMix batches, activation gaps, replay and flush counts, with an inconclusive provenance disposition.
 
 The older [study register](../studies/README.md) indexes prior work, exclusions, proofs, and source evidence. The prospective process and current scorecard live in [the operator loop](../docs/loop.md) and `python3 forge.py score`.

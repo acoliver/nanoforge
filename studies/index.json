@@ -86,6 +86,19 @@
     ]
   },
   {
+    "id": "motion-direction-signed-fresh-result",
+    "state": "stop",
+    "claim": "A fit-only signed projection reduces held-out JS(160,256) MSE by at least 5% on fresh row-groups 40/41 with matched fit/test horizons.",
+    "finding": "The signed arm had -7.18665% relative reduction, negative bootstrap lower endpoints and higher MSE than the frequency-matched shuffle in all three analysis seeds. Persistence error was higher. The valid controls support stopping this mechanism in this setup.",
+    "limits": "One d4/w256 training trajectory and one fresh document cohort. No causal, model-quality, speed or broader generalization inference.",
+    "next": "Do not retune on groups 40/41. Reopen only with a materially changed mechanism and new prospective child.",
+    "evidence": [
+      "studies/motion-direction-signed-fresh-shard/result.json",
+      "studies/motion-direction-signed-fresh-shard/preflight.json",
+      "studies/motion-direction-signed-independent/SignedAxis.lean#fixed_axis_projection_changes_sign"
+    ]
+  },
+  {
     "id": "neighbor-fit",
     "state": "open",
     "claim": "Reconstruct embeddings from neighbors.",

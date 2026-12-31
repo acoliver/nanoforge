@@ -10,6 +10,7 @@ A retrospective explains prediction quality and process choices after the outcom
 - [Actual batch row trace series](actual-batch-row-trace-series.md): reviews the weak count forecast, large observed replay total, and unscored data-digest protocol miss.
 - [Stride-four spectrum forecast](stride-four-spectrum.md): reviews the unscored raw gap, wrong 9r-control expectation, and the decision not to retry.
 - [Independent signed-direction forecast](motion-direction-signed-independent.md): reviews the adverse held-out MSE, failed per-seed gates, and the decision to stop without retuning.
+- [Signed-motion fresh-shard child](motion-direction-signed-fresh-shard.md): reviews the valid matched-horizon measurement, forecast miss, and decision to stop this mechanism.
 
 - [Past-only count-teacher child](count-teacher-past-only-child.md): reviews the +0.005 BPB forecast as untested after a token-byte preflight failure and sets a no-rerun next action.
 - [Online count-teacher fresh-shard child](count-teacher-online-shard1-child.md): reviews the numerical hit, corrected data-digest transcription, quality loss and charged arm timing.

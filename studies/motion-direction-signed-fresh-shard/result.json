@@ -1,0 +1,115 @@
+{
+  "artifact_sha256": {
+    "/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/base_data_climbmix/shard_00000.parquet": "054ddbd98abf30d773c54de578fc9d579bafeb6c14e04e97bd36aa90e825bf9b",
+    "/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/base_data_climbmix/shard_06542.parquet": "769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94",
+    "/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/runs/m4-d4-w256/manifest.json": "83bd7a6c5326bda432f462f7317916b0ac294b211aa9a6c12688e767063e87e7",
+    "/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/runs/m4-d4-w256/model_040.pt": "ba235a19ad0989f42c88a1c16424e79c0ed0e60ff4812a6e41c47743e38642aa",
+    "/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/runs/m4-d4-w256/model_080.pt": "c669d49b627a3bce29d54d122b2629283af3a5836c4152b04627becda8d992a4",
+    "/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/runs/m4-d4-w256/model_120.pt": "3cffbf6f597d096abf2aaf2b0ea8194b591aea57e7de9fa4913c17dfa4727108",
+    "/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/runs/m4-d4-w256/model_160.pt": "18f402a1f0d2ac960f6453643f5606ff8e8e20e68bf15a0da9dbf165c12f4fd2",
+    "/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/runs/m4-d4-w256/model_200.pt": "de8dd9f0b11de221e20d75cac96efadec99209c6128dbdd8191d33480bab1d51",
+    "/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/runs/m4-d4-w256/model_256.pt": "bf8f1accd566a71e3e90ea2f4bbb22c53876b00cb77d63896644313b36a41de9",
+    "/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/runs/m4-d4-w256/prefix_pairs.npz": "ab6e48642c84f6de636bae34e1a1f436a9b7c770968bb2cc4ffc4ed5df6d1884",
+    "/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/tokenizer/token_bytes.pt": "06cde32ebf11307d4265dfaa164e596597bdbc552c7845686ca81b29d8a89baf",
+    "/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/tokenizer/tokenizer.pkl": "600f65d38c0e5df0bc32e192d6936a84b8309a0f9fa5361d8849a0e059c986b9",
+    "/Volumes/ext3/acoliver/projects/nanochat/branch-1/nanochat/nanochat/dataloader.py": "5cc72d7207931f112d685ba8e04c112e1a4ab7756dbbb29b95bdb4908a21864d",
+    "/Volumes/ext3/acoliver/projects/nanochat/branch-1/nanochat/nanochat/gpt.py": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+    "/Volumes/ext3/acoliver/projects/nanochat/branch-1/nanochat/nanochat/tokenizer.py": "e6f12cb88fead3e6d0d45a7dd2af4192280712d92bfde83e2399cc4b3a0860fb",
+    "/Volumes/ext3/acoliver/projects/nanochat/branch-1/nanochat/scripts/trajectory_forecast.py": "2663831f30411592c35d7a71e4f21f5769f6ab457c09258143d288afacb587c6",
+    "/Volumes/ext3/acoliver/projects/nanochat/branch-1/nanochat/scripts/trajectory_two.py": "ef3d865dd5483bbbb0ede6bff4b78cd81456040a9aefa1c76adfb8d971f7978e",
+    "/Volumes/ext3/acoliver/projects/nanochat/branch-1/nf-signed-motion/tools/motion_direction_signed_fresh_shard.py": "a65a538725b633ed6f6d768fd8750a8df88444a45d2f7ec28f99204903dc9b19",
+    "/Volumes/ext3/nanoforge-cache/holdout/shard_00001.parquet": "d4cfe1de19f4fd976022a9047458655968bc5583582ec5fa714801ec2be2c93c"
+  },
+  "decision": "stop",
+  "descriptive_160_to_200": {
+    "control_mse": 0.00222790216562592,
+    "signed_mse": 0.0023764730250235484
+  },
+  "limitations": [
+    "one existing training run and one independent shard cohort",
+    "source-token means do not represent within-token context variation",
+    "analysis seeds vary bootstrap and shuffled null, not training",
+    "no causal, training-quality or speedup inference"
+  ],
+  "outcomes_by_analysis_seed": [
+    {
+      "actual_last_js_persistence_mse": 0.0034724523194605743,
+      "analysis_seed": 76021,
+      "control_mse": 0.0014500189595735469,
+      "frequency_matched_shuffle_mse": 0.0014504645690148305,
+      "gates": {
+        "beats_actual_last_js_persistence": true,
+        "beats_frequency_matched_shuffle": false,
+        "bootstrap_lower95_positive": false,
+        "reduction_at_least_5_percent": false
+      },
+      "paired_source_token_bootstrap_95": {
+        "lower": -0.09455779998045044,
+        "median": -0.07175503678005019,
+        "upper": -0.050678033382916286
+      },
+      "relative_reduction": -0.0718664819039553,
+      "signed_mse": 0.0015542267208921313
+    },
+    {
+      "actual_last_js_persistence_mse": 0.0034724523194605743,
+      "analysis_seed": 76022,
+      "control_mse": 0.0014500189595735469,
+      "frequency_matched_shuffle_mse": 0.0014530963970178844,
+      "gates": {
+        "beats_actual_last_js_persistence": true,
+        "beats_frequency_matched_shuffle": false,
+        "bootstrap_lower95_positive": false,
+        "reduction_at_least_5_percent": false
+      },
+      "paired_source_token_bootstrap_95": {
+        "lower": -0.09342456633969597,
+        "median": -0.07194278783269739,
+        "upper": -0.04994598202917878
+      },
+      "relative_reduction": -0.0718664819039553,
+      "signed_mse": 0.0015542267208921313
+    },
+    {
+      "actual_last_js_persistence_mse": 0.0034724523194605743,
+      "analysis_seed": 76023,
+      "control_mse": 0.0014500189595735469,
+      "frequency_matched_shuffle_mse": 0.0014501248716592933,
+      "gates": {
+        "beats_actual_last_js_persistence": true,
+        "beats_frequency_matched_shuffle": false,
+        "bootstrap_lower95_positive": false,
+        "reduction_at_least_5_percent": false
+      },
+      "paired_source_token_bootstrap_95": {
+        "lower": -0.09585233389648691,
+        "median": -0.07169597122015328,
+        "upper": -0.050378387466048925
+      },
+      "relative_reduction": -0.0718664819039553,
+      "signed_mse": 0.0015542267208921313
+    }
+  ],
+  "protocol": {
+    "bootstrap_draws": 2000,
+    "descriptive_test_target": "JS(160,200)",
+    "document_sets_disjoint": true,
+    "fit_contexts": 16384,
+    "fit_row_group": 40,
+    "fit_target": "JS(160,256)",
+    "max_contexts_per_side": 16384,
+    "primary_test_target": "JS(160,256)",
+    "ridge_alpha": 10.0,
+    "source_token_sets_disjoint": true,
+    "source_token_types_fit": 3255,
+    "source_token_types_test": 3221,
+    "test_contexts": 16384,
+    "test_row_group": 41
+  },
+  "runtime": {
+    "device": "cpu",
+    "python": "3.10.19",
+    "torch": "2.9.1",
+    "wall_seconds": 65.56339266599389
+  }
+}

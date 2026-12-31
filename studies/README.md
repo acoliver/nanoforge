@@ -88,6 +88,18 @@ One d4/w256 training run and one independent cohort. Analysis seeds vary bootstr
 
 [result.json](motion-direction-signed-independent/result.json) · [preflight.json](motion-direction-signed-independent/preflight.json) · [fixed_axis_projection_changes_sign](motion-direction-signed-independent/SignedAxis.lean#L20)
 
+## motion-direction-signed-fresh-result · stop
+
+**A fit-only signed projection reduces held-out JS(160,256) MSE by at least 5% on fresh row-groups 40/41 with matched fit/test horizons.**
+
+The signed arm had -7.18665% relative reduction, negative bootstrap lower endpoints and higher MSE than the frequency-matched shuffle in all three analysis seeds. Persistence error was higher. The valid controls support stopping this mechanism in this setup.
+
+One d4/w256 training trajectory and one fresh document cohort. No causal, model-quality, speed or broader generalization inference.
+
+**Next.** Do not retune on groups 40/41. Reopen only with a materially changed mechanism and new prospective child.
+
+[result.json](motion-direction-signed-fresh-shard/result.json) · [preflight.json](motion-direction-signed-fresh-shard/preflight.json) · [fixed_axis_projection_changes_sign](motion-direction-signed-independent/SignedAxis.lean#L20)
+
 ## neighbor-fit · open
 
 **Reconstruct embeddings from neighbors.**
