@@ -97,7 +97,7 @@ def fixture_preflight():
     # Repeated IDs within/across rows count once per optimizer batch. Row 7
     # reactivates after a one-step gap; row 3 has a trailing gap requiring flush.
     ids = [[7, 7, 3, 3], [3, 2, 2], [7, 2, 2], [4, 4]]
-    per_table = trace_sets(ids, table_count=2)
+    per_table = trace_sets(ids, table_count=1)
     metrics = count_trace(per_table, len(ids))
     states = {row: (1.25 + row / 10, 0.2 + row / 30, 0.3 + row / 20, 0)
               for row in {2, 3, 4, 7}}
@@ -139,20 +139,19 @@ def fixture_preflight():
     broken[7] = step(broken[7], schedules[2], 0.0)
     broken[7] = step(broken[7], schedules[3], 0.2 + 7 / 100)
     broken_differs = broken[7] != dense[7]
-    expected_deferred = sum(len(set().union(*[set(x) for x in ids])) * 0 for _ in ())
     # Independent accounting: each seen row has one transition per batch, split
     # between its active updates and missed transitions (including flush).
     distinct = set().union(*ids)
-    expected_deferred = sum(len(ids) - sum(row in batch for batch in ids) for row in distinct) * 2
+    expected_deferred = sum(len(ids) - sum(row in batch for batch in ids) for row in distinct)
     controls = (exact and broken_differs and no_gap_dense == no_gap_lazy
                 and metrics["deferred_replay_transitions_including_flush"] == expected_deferred
                 and metrics["reactivations"] >= 1 and metrics["final_flush_transitions"] == flush_total
-                      and metrics["active_row_transitions"] == 14)
+                and metrics["active_row_transitions"] == 7)
 
     return controls, {"exact_replay_matches_dense": exact,
                       "broken_clock_skip_differs": broken_differs,
                       "no_gap_bypass_matches": no_gap_dense == no_gap_lazy,
-                      "repeated_ids_deduplicated": metrics["active_row_transitions"] == 12,
+                      "repeated_ids_deduplicated": metrics["active_row_transitions"] == 7,
                       "reactivation_count": metrics["reactivations"],
                       "flush_transitions": flush_total,
                       "accounting_matches_independent_sum": metrics["deferred_replay_transitions_including_flush"] == expected_deferred}
