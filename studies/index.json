@@ -196,16 +196,18 @@
     "id": "row-staging-replay-screen",
     "state": "test",
     "claim": "Exact delayed AdamW replay preserves staged input/value row state through idle gaps and reactivation.",
-    "finding": "The final pinned CPU FP32 child matched exactly in two fresh cases, including no-gap bypass. Clock-only skip differed by up to 0.04790809750556946. Earlier runner/control failures remain inconclusive and unscored.",
-    "limits": "Two synthetic scalar widths and seeds. No model, local batch activity, memory traffic, speed or quality measurement. Output head stays dense.",
-    "next": "Trace actual local input/value-row activity and flush policy before proposing a storage or timing test.",
+    "finding": "The final pinned CPU FP32 child matched exactly in two fresh cases, including no-gap bypass. Clock-only skip differed by up to 0.04790809750556946. Earlier runner/control failures remain inconclusive and unscored. A follow-up 64-batch local ClimbMix trace measured 4,499,628 raw deferred row-step transitions including flush, but is unscored because its frozen protocol omitted a local data digest.",
+    "limits": "Two synthetic scalar widths and seeds. No model, local batch activity, memory traffic, speed or quality measurement. Output head stays dense. The one-shot trace cannot be repeated; no speed or memory result was measured.",
+    "next": "Do not retry the unscored trace. Consider a new child only for a specified memory-residency target, with fresh data fingerprinted before access and complete transfer/flush accounting.",
     "evidence": [
       "NanoForge/RowReplay.lean#reactivate_matches_dense",
       "studies/row-staging-adamw-replay/RowReplayStudy.lean#naive_clock_skip_is_wrong",
       "studies/row-staging-adamw-replay/verified-cpu.json",
       "outcomes/row-staging-adamw-replay-verified.json",
       "reports/row-staging-adamw-replay.md",
-      "retrospectives/row-staging-adamw-replay.md"
+      "retrospectives/row-staging-adamw-replay.md",
+      "studies/actual-batch-row-trace-series/measurement.json",
+      "outcomes/actual-batch-row-trace-series.json"
     ]
   },
   {
@@ -296,6 +298,37 @@
       "models/stride-four-centered-spectrum.md",
       "reports/stride-four-spectrum.md",
       "retrospectives/stride-four-spectrum.md"
+    ]
+  },
+  {
+    "id": "actual-batch-row-trace-parent-audit",
+    "state": "audit",
+    "claim": "One pinned local 8192-token batch contains repeated input/value row activity after idle gaps.",
+    "finding": "The original single-batch plan was not run and consumed no data. Its outcome is inconclusive/unrun; the 64-batch child is separate.",
+    "limits": "No single-batch activity, gap, replay, flush, optimizer or speed measurement belongs to this plan.",
+    "next": "Do not run or retry the parent. Any new work needs its own child and a precommitted local data digest.",
+    "evidence": [
+      "plans/actual-batch-row-trace.json",
+      "outcomes/actual-batch-row-trace.json",
+      "studies/actual-batch-row-trace-series/notes.md"
+    ]
+  },
+  {
+    "id": "actual-batch-row-trace-series-audit",
+    "state": "audit",
+    "claim": "A 64-batch local ClimbMix trace has positive deferred input/value row transitions under exact lazy replay.",
+    "finding": "Raw unscored count: 4,499,628 deferred transitions including flush across 64 x 8192 tokens; 26,103 distinct rows per table, 262,884 gaps, and worst replay burst 72,402. The result is inconclusive because the frozen local data/shard digest was omitted.",
+    "limits": "No model or optimizer ran. Zero transitions are confirmed eliminated. No speed, memory, traffic or quality result. Do not retry the consumed sequence.",
+    "next": "Only consider a new child for a specified memory-residency target, with fresh data and a pre-run digest; include reactivation, flush, transfer and dense head cost.",
+    "evidence": [
+      "studies/actual-batch-row-trace-series/measurement.json",
+      "studies/actual-batch-row-trace-series/notes.md",
+      "studies/actual-batch-row-trace-series/RowTraceSeries.lean#active_idle_active_replay_is_dense",
+      "outcomes/actual-batch-row-trace-series.json",
+      "predictions/actual-batch-row-trace-series/forecast.json",
+      "predictions/actual-batch-row-trace-series/result.json",
+      "reports/actual-batch-row-trace-series.md",
+      "retrospectives/actual-batch-row-trace-series.md"
     ]
   }
 ]

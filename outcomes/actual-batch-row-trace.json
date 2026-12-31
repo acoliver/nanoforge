@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "f5e6056ae32c057163848bca7022da1ca5011b766203440ae09ccb6612ef3897",
+  "revision": "cb17da67d01276442fcbd71d3aad37c8d49154f6",
+  "observations": "The original one-batch 8192-token trace was not run and consumed no real data. The authorized child used a separate 64-batch series; it does not replace or retroactively measure this plan.",
+  "mechanism": "No observation for the single-batch activity or replay mechanism was collected. Existing abstract replay proofs and synthetic controls do not supply batch evidence.",
+  "quality": "Not measured; no training or model evaluation occurred.",
+  "cost": "Not measured; the parent batch was not loaded or traced.",
+  "decision": "inconclusive",
+  "limits": "This disposition records the original plan as unrun. The child series is a separate scope correction and its evidence is not attributed to this parent.",
+  "next": "Do not run or retry this single-batch plan. Any follow-up must use a new child and a precommitted data fingerprint.",
+  "evidence": ["studies/actual-batch-row-trace-series/notes.md"]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "actual-batch-row-trace-series",
+  "forecast_commit": "baeed791c1d3b6f3e05dc6b3756183c4d76b4a60",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "The one-shot local trace raw count was 4499628 deferred row-step transitions including final flush. Synthetic preflight passed, but the frozen plan required a local data/shard digest and locator that the harness did not record. Preserve the count as unscored; do not rerun the consumed sequence.",
+  "value": 4499628,
+  "evidence": "studies/actual-batch-row-trace-series/measurement.json",
+  "evidence_sha256": "914c0ca15c91ba6c7515a8da7d131a276a660bf5767d013896f7515491a64da8"
+}

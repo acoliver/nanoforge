@@ -200,13 +200,13 @@ Active buffers exclude other allocations. Dense optimizer clocks and decay remai
 
 **Exact delayed AdamW replay preserves staged input/value row state through idle gaps and reactivation.**
 
-The final pinned CPU FP32 child matched exactly in two fresh cases, including no-gap bypass. Clock-only skip differed by up to 0.04790809750556946. Earlier runner/control failures remain inconclusive and unscored.
+The final pinned CPU FP32 child matched exactly in two fresh cases, including no-gap bypass. Clock-only skip differed by up to 0.04790809750556946. Earlier runner/control failures remain inconclusive and unscored. A follow-up 64-batch local ClimbMix trace measured 4,499,628 raw deferred row-step transitions including flush, but is unscored because its frozen protocol omitted a local data digest.
 
-Two synthetic scalar widths and seeds. No model, local batch activity, memory traffic, speed or quality measurement. Output head stays dense.
+Two synthetic scalar widths and seeds. No model, local batch activity, memory traffic, speed or quality measurement. Output head stays dense. The one-shot trace cannot be repeated; no speed or memory result was measured.
 
-**Next.** Trace actual local input/value-row activity and flush policy before proposing a storage or timing test.
+**Next.** Do not retry the unscored trace. Consider a new child only for a specified memory-residency target, with fresh data fingerprinted before access and complete transfer/flush accounting.
 
-[reactivate_matches_dense](../NanoForge/RowReplay.lean#L61) · [naive_clock_skip_is_wrong](row-staging-adamw-replay/RowReplayStudy.lean#L48) · [verified-cpu.json](row-staging-adamw-replay/verified-cpu.json) · [row-staging-adamw-replay-verified.json](../outcomes/row-staging-adamw-replay-verified.json) · [row-staging-adamw-replay.md](../reports/row-staging-adamw-replay.md) · [row-staging-adamw-replay.md](../retrospectives/row-staging-adamw-replay.md)
+[reactivate_matches_dense](../NanoForge/RowReplay.lean#L61) · [naive_clock_skip_is_wrong](row-staging-adamw-replay/RowReplayStudy.lean#L48) · [verified-cpu.json](row-staging-adamw-replay/verified-cpu.json) · [row-staging-adamw-replay-verified.json](../outcomes/row-staging-adamw-replay-verified.json) · [row-staging-adamw-replay.md](../reports/row-staging-adamw-replay.md) · [row-staging-adamw-replay.md](../retrospectives/row-staging-adamw-replay.md) · [measurement.json](actual-batch-row-trace-series/measurement.json) · [actual-batch-row-trace-series.json](../outcomes/actual-batch-row-trace-series.json)
 
 ## sparse-objective · stop
 
@@ -279,3 +279,27 @@ Designed spectrum only. No natural checkpoint, trained decoder, model quality, t
 **Next.** Do not retry. Confirm availability of a suitable width-384 checkpoint before a new child; if unavailable, stop. Any next protocol must parameterize the wrong-cap expectation at its actual width.
 
 [measurement.json](stride-four-spectrum/measurement.json) · [notes.md](stride-four-spectrum/notes.md) · [stride-four-spectrum.json](../plans/stride-four-spectrum.json) · [forecast.json](../predictions/stride-four-spectrum/forecast.json) · [stride-four-spectrum.json](../outcomes/stride-four-spectrum.json) · [stride-four-centered-spectrum.md](../models/stride-four-centered-spectrum.md) · [stride-four-spectrum.md](../reports/stride-four-spectrum.md) · [stride-four-spectrum.md](../retrospectives/stride-four-spectrum.md)
+
+## actual-batch-row-trace-parent-audit · audit
+
+**One pinned local 8192-token batch contains repeated input/value row activity after idle gaps.**
+
+The original single-batch plan was not run and consumed no data. Its outcome is inconclusive/unrun; the 64-batch child is separate.
+
+No single-batch activity, gap, replay, flush, optimizer or speed measurement belongs to this plan.
+
+**Next.** Do not run or retry the parent. Any new work needs its own child and a precommitted local data digest.
+
+[actual-batch-row-trace.json](../plans/actual-batch-row-trace.json) · [actual-batch-row-trace.json](../outcomes/actual-batch-row-trace.json) · [notes.md](actual-batch-row-trace-series/notes.md)
+
+## actual-batch-row-trace-series-audit · audit
+
+**A 64-batch local ClimbMix trace has positive deferred input/value row transitions under exact lazy replay.**
+
+Raw unscored count: 4,499,628 deferred transitions including flush across 64 x 8192 tokens; 26,103 distinct rows per table, 262,884 gaps, and worst replay burst 72,402. The result is inconclusive because the frozen local data/shard digest was omitted.
+
+No model or optimizer ran. Zero transitions are confirmed eliminated. No speed, memory, traffic or quality result. Do not retry the consumed sequence.
+
+**Next.** Only consider a new child for a specified memory-residency target, with fresh data and a pre-run digest; include reactivation, flush, transfer and dense head cost.
+
+[measurement.json](actual-batch-row-trace-series/measurement.json) · [notes.md](actual-batch-row-trace-series/notes.md) · [active_idle_active_replay_is_dense](actual-batch-row-trace-series/RowTraceSeries.lean#L26) · [actual-batch-row-trace-series.json](../outcomes/actual-batch-row-trace-series.json) · [forecast.json](../predictions/actual-batch-row-trace-series/forecast.json) · [result.json](../predictions/actual-batch-row-trace-series/result.json) · [actual-batch-row-trace-series.md](../reports/actual-batch-row-trace-series.md) · [actual-batch-row-trace-series.md](../retrospectives/actual-batch-row-trace-series.md)

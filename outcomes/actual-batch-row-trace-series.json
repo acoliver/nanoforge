@@ -1,0 +1,17 @@
+{
+  "plan_sha256": "3aabaedb42c712f5242d0aa2510ab0d6a1954b885f1fef9f329c7193dd6cc5f1",
+  "revision": "cb17da67d01276442fcbd71d3aad37c8d49154f6",
+  "observations": "The one-shot 64-batch CPU trace reported 26,103 distinct rows in each of three input/value tables, 512,148 active row-batch transitions, 262,884 reactivation gaps, 4,499,628 deferred row-step transitions including 1,334,805 final-flush transitions, and a worst batch replay burst of 72,402 at batch 49. The full dense output head remained separate at 2,097,152 transitions. Values are preserved as raw unscored observations because the required local data/shard digest was not recorded.",
+  "mechanism": "Synthetic exact-replay, no-gap, repeated-ID, reactivation, broken clock-skip and flush controls passed before local data access. Lean establishes ordered replay equality conditionally. The trace observed gaps and calculated logical transition counts; it did not run an optimizer.",
+  "quality": "Not measured. No model forward, training, update or evaluation ran.",
+  "cost": "Logical accounting only. Dense input/value baseline 6,291,456; observed-row full-lifecycle work 5,011,776; dense output head 2,097,152. No device traffic, memory residency, elapsed time or speed measurement was made. Zero transitions are confirmed eliminated.",
+  "decision": "inconclusive",
+  "limits": "The frozen protocol required a local data/shard digest and locator, which the harness omitted. The reserved sequence has already been consumed and must not be retried. No corpus text, token IDs or private paths are committed. The 0.0 empirical prior was a different synthetic state-error metric and cannot calibrate this count.",
+  "next": "Do not retry this trace. A new child is justified only for a stated memory-residency target, with a fresh local data range and a data digest frozen before access; charge all reactivation, flush, transfer and dense output-head work.",
+  "evidence": [
+    "studies/actual-batch-row-trace-series/measurement.json",
+    "studies/actual-batch-row-trace-series/notes.md",
+    "NanoForge/RowReplay.lean#reactivate_matches_dense",
+    "studies/actual-batch-row-trace-series/RowTraceSeries.lean#active_idle_active_replay_is_dense"
+  ]
+}
