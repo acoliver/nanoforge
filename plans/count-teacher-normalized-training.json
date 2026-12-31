@@ -11,7 +11,7 @@
   "stop": "Stop before measurement on failed normalization/bypass/invalid control, changed pinned hashes, MPS absence, insufficient local docs, nonfinite loss, or heldout byte count zero. Run exactly one 64-update pair; no tuning, retries, downloads, extra seeds or follow-up arms. Record any execution failure as inconclusive.",
   "holdout": "Heldout windows are row-group 1, never used to construct counts or update either model. No separate untouched source or seed claim; later validation requires a new child plan.",
   "budget": "One local Apple MPS device; 2 arms x 64 optimizer steps, batch 2 x 64 tokens, d4 width 256; no download, no checkpoint persistence, no tuning. Wall limit 7200 seconds, one launch. Stop at 64 updates per arm.",
-  "command": "["python3", "tools/count_teacher_screen.py"]",
+  "command": "[\"python3\",\"tools/count_teacher_screen.py\"]",
   "priority_before": "medium, offline scorer gain exists but no teacher-training result",
   "priority_after": "pending real paired model-only BPB screen"
 }
