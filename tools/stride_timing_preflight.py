@@ -5,6 +5,7 @@ import json
 import math
 import platform
 import re
+import shlex
 import subprocess
 
 LOAD_RE = re.compile(r"load averages?:\s*([0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
@@ -13,6 +14,42 @@ HEAVY_PROCESS_CPU = 80.0
 
 class PreflightError(ValueError):
     pass
+
+
+def _invoked_programs(command):
+    """Extract executable and interpreter-script names, not ordinary argv text."""
+    try:
+        argv = shlex.split(command)
+    except ValueError as exc:
+        raise PreflightError("uncertain process command line") from exc
+    if not argv:
+        return []
+
+    programs = [argv[0]]
+    executable = argv[0].rsplit("/", 1)[-1].lower()
+    if executable in {"python", "python2", "python3", "pypy", "pypy3"} or re.fullmatch(
+            r"python3?\.\d+", executable):
+        for arg in argv[1:]:
+            if arg in {"-c", "-m"}:
+                break
+            if not arg.startswith("-"):
+                programs.append(arg)
+                break
+    if executable in {"sh", "bash", "zsh", "fish"}:
+        for index, arg in enumerate(argv[1:-1], start=1):
+            if arg == "-c":
+                for segment in re.split(r"(?:&&|\|\||[;|])", argv[index + 1]):
+                    words = shlex.split(segment)
+                    if words:
+                        programs.extend(_invoked_programs(
+                            " ".join(shlex.quote(word) for word in words)))
+                break
+    return programs
+
+
+def _is_named_invocation(command, names):
+    return any(program.rsplit("/", 1)[-1].lower() in names
+               for program in _invoked_programs(command))
 
 
 def assess_snapshot(cpu_count, load_line, process_lines, repo_marker="nf-stride-step"):
@@ -33,6 +70,8 @@ def assess_snapshot(cpu_count, load_line, process_lines, repo_marker="nf-stride-
 
     parsed = []
     own_scoring = []
+    if not process_lines:
+        raise PreflightError("uncertain empty process snapshot")
     for line in process_lines:
         fields = line.strip().split(None, 2)
         if not fields:
@@ -49,16 +88,22 @@ def assess_snapshot(cpu_count, load_line, process_lines, repo_marker="nf-stride-
         command = fields[2]
         parsed.append({"pid": pid, "cpu_percent": cpu, "command": command})
         lowered = command.lower()
-        if repo_marker.lower() in lowered and any(
-                marker in lowered for marker in
-                ("stride_complete.py", "stride_complete_corrected.py", "forge.py loop", "forge.py score")):
+        invoked = {program.rsplit("/", 1)[-1].lower()
+                   for program in _invoked_programs(command)}
+        if repo_marker.lower() in lowered and invoked.intersection({
+                "stride_complete.py", "stride_complete_corrected.py"}):
+            own_scoring.append(pid)
+        if repo_marker.lower() in lowered and "forge.py" in invoked and any(
+                word in lowered for word in (" loop", " score")):
             own_scoring.append(pid)
 
+    if not parsed:
+        raise PreflightError("uncertain empty process snapshot")
     if own_scoring:
         raise PreflightError(f"own live scoring job detected (pid {own_scoring[0]})")
 
-    timing = [proc for proc in parsed if any(
-        marker in proc["command"].lower() for marker in ("benchmark", "timing", "profiler"))]
+    timing_names = {"benchmark", "benchmark.py", "timing", "timing.py", "profiler", "profiler.py"}
+    timing = [proc for proc in parsed if _is_named_invocation(proc["command"], timing_names)]
     if timing:
         raise PreflightError(f"active timing conflict detected (pid {timing[0]['pid']})")
 
