@@ -339,3 +339,15 @@ One MPS device, three seeds, d4 and one shard. Forge marked the adapter invalid,
 **Next.** A future child needs exact adapter-schema output and verified evidence locators before freeze. Do not rerun this child.
 
 [count-teacher-special-byte-child.json](../plans/count-teacher-special-byte-child.json) · [prior.json](../predictions/count-teacher-special-byte-child/prior.json) · [forecast.json](../predictions/count-teacher-special-byte-child/forecast.json) · [result.json](../predictions/count-teacher-special-byte-child/result.json) · [count-teacher-special-byte-child.json](../outcomes/count-teacher-special-byte-child.json) · [preflight.json](count-teacher-special-byte-child/preflight.json) · [evidence.json](count-teacher-special-byte-child/evidence.json) · [execution-review.json](count-teacher-special-byte-child/execution-review.json) · [count-teacher-special-byte-child.md](../models/count-teacher-special-byte-child.md) · [count-teacher-special-byte-child.md](../reports/count-teacher-special-byte-child.md) · [count-teacher-special-byte-child.md](../retrospectives/count-teacher-special-byte-child.md)
+
+## count-teacher-special-byte-valid-child-result · stop
+
+**With the corrected adapter and fresh split, ordinary d4 training has at least 0.005 BPB lower teacher-free heldout BPB than online count-teacher training after 64 equal-budget updates.**
+
+Three MPS seeds completed. Mean ordinary-minus-count was -0.01043226 BPB, document-bootstrap 95% interval [-0.01094047,-0.00988438]. All three seed contrasts were negative. The exact Forge adapter passed and the forecast scored hit.
+
+One d4 width-256 configuration, one train row-group, one heldout block and three seeds. Bootstrap intervals do not estimate seed-population uncertainty. The Lean theorem does not sharpen the numerical forecast. No time-to-quality claim.
+
+**Next.** Stop this d4 teacher variant. Reopen only with a changed mechanism, fresh data split and a frozen forecast that addresses quality and overhead.
+
+[count-teacher-special-byte-valid-child.json](../plans/count-teacher-special-byte-valid-child.json) · [forecast.json](../predictions/count-teacher-special-byte-valid-child/forecast.json) · [result.json](../predictions/count-teacher-special-byte-valid-child/result.json) · [preflight.json](count-teacher-special-byte-valid-child/preflight.json) · [evidence.json](count-teacher-special-byte-valid-child/evidence.json) · [count-teacher-special-byte-valid-child.json](../outcomes/count-teacher-special-byte-valid-child.json) · [count-teacher-special-byte-valid-child.md](../reports/count-teacher-special-byte-valid-child.md) · [count-teacher-special-byte-valid-child.md](../retrospectives/count-teacher-special-byte-valid-child.md)

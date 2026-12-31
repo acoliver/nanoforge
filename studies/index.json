@@ -31,7 +31,7 @@
     "id": "count-teacher",
     "state": "test",
     "claim": "Transfer a normalized count signal into training.",
-    "finding": "Offline normalized scoring improved by 0.0047–0.0058 BPB overall and hurt unseen pairs. An exact binary counterexample separates scoring from learning.",
+    "finding": "Offline normalized scoring improved by 0.0047\u20130.0058 BPB overall and hurt unseen pairs. An exact binary counterexample separates scoring from learning.",
     "limits": "Reported aggregate only. No teacher training result.",
     "next": "Use past-only counts, include shuffled and ordinary smoothing controls, then remove the teacher at evaluation. Stratify seen vs unseen.",
     "evidence": [
@@ -54,7 +54,7 @@
     "id": "motion-size",
     "state": "stop",
     "claim": "Embedding movement magnitude predicts later changes.",
-    "finding": "Study 04. Removing frequency leakage reduced reported gain from 0.73% to 0.02–0.04%, below the 5% gate.",
+    "finding": "Study 04. Removing frequency leakage reduced reported gain from 0.73% to 0.02\u20130.04%, below the 5% gate.",
     "limits": "Specific proxy and split. Direction is a separate hypothesis.",
     "next": "Reopen only with an independent prediction beyond token frequency and magnitude.",
     "evidence": [
@@ -88,7 +88,7 @@
     "state": "stop",
     "claim": "Rank-32 fixed history retains useful late predictions.",
     "finding": "Frozen d4 checkpoint 256. Retained 92.26% logit energy but recovered 70.21% overall and 30.52% late. Eight-token replay plus remote reached 86.29% and 46.82%.",
-    "limits": "Late means positions 17–32. Replay exploratory. Energy is a proxy.",
+    "limits": "Late means positions 17\u201332. Replay exploratory. Energy is a proxy.",
     "next": "Keep replay as control. Demand lower bounds of 80% overall and 50% late.",
     "evidence": [
       "studies/history/PBFHistory.lean#printed_gates"
@@ -145,7 +145,7 @@
   {
     "id": "attention-ceiling",
     "state": "excluded",
-    "claim": "Cut 5% of counted forward products by removing attention mixing alone at length ≤512.",
+    "claim": "Cut 5% of counted forward products by removing attention mixing alone at length \u2264512.",
     "finding": "Even deleting all modeled score and weighted-value products misses this target.",
     "limits": "Fixed scale family, unchanged projections, MLP and head. No wall-clock bound.",
     "next": "Check measured bandwidth and kernel time before proposing a hardware optimization.",
@@ -243,7 +243,7 @@
     "claim": "A first-update tiled-loss comparison stays below the frozen discrepancy threshold on the named AdamW tensor.",
     "finding": "Seed 3121 passed controls. Tile 64 measured 1.341104507446289e-6 and tile 257 measured 1.9371509552001953e-6; the max across completed arms is below 0.0002. Four earlier attempts were inconclusive before measurement.",
     "limits": "One synthetic CPU seed, one update, one parameter tensor. No durability, quality or runtime result; Lean does not attribute the measured discrepancy.",
-    "next": "The queued labels 3111–3113 were reused, so the separate durability disposition is inconclusive. Do not profile. A corrected cycle requires a new child, fresh labels and controls validated before measurement.",
+    "next": "The queued labels 3111\u20133113 were reused, so the separate durability disposition is inconclusive. Do not profile. A corrected cycle requires a new child, fresh labels and controls validated before measurement.",
     "evidence": [
       "studies/optimizer-sensitivity-measured/cpu.json",
       "outcomes/optimizer-sensitivity-measured.json",
@@ -253,7 +253,7 @@
   {
     "id": "head-tail-fresh-control-failure",
     "state": "audit",
-    "claim": "A fresh durability comparison on unused seeds 4111–4113 was forecast to exceed a normalized gate-violation ratio of 1.0.",
+    "claim": "A fresh durability comparison on unused seeds 4111\u20134113 was forecast to exceed a normalized gate-violation ratio of 1.0.",
     "finding": "The committed harness stopped in pre-comparison controls with KeyError: 0 for a string-keyed ModuleDict. It recorded zero reserved-seed rows. This is inconclusive, not a forecast miss.",
     "limits": "No fresh comparison, durability result, quality, timing or memory result. The Lean witness is a scalar first-step example and does not bound this model. The frozen forecast remains unobserved empirically.",
     "next": "Use a new child and fresh seed labels after correcting the ModuleDict lookup and validating every control. Do not retry this study or profile.",
@@ -267,7 +267,7 @@
   {
     "id": "head-tail-fresh-module-map-result",
     "state": "stop",
-    "claim": "For fresh synthetic seeds 5111–5113, dense versus tiled training will first exceed a frozen numerical gate by update 16, or finish with maximum normalized gate ratio above 1.0.",
+    "claim": "For fresh synthetic seeds 5111\u20135113, dense versus tiled training will first exceed a frozen numerical gate by update 16, or finish with maximum normalized gate ratio above 1.0.",
     "finding": "After all controls passed, seed 5111/tile 64/update 1 first crossed the parameter gate on lm_head.weight: 0.002288034651428461 against 0.0002, ratio 11.440173257142305. The second-input-logit gate also failed. The strict stop ran; no later tile or seed was measured. The empirical forecast 1.25 scored hit, while the research decision is stop.",
     "limits": "One new seed, one tile width and the first checkpoint only. No later updates, other seeds, training quality, timing or memory result. A nonstudy throwaway pilot was only harness validation. Lean's scalar witness does not explain or bound the observed model result.",
     "next": "Do not continue this frozen plan or profile. Any further durability question needs a new child, unused seeds and a corrected frozen output path.",
@@ -385,6 +385,24 @@
       "models/count-teacher-special-byte-child.md",
       "reports/count-teacher-special-byte-child.md",
       "retrospectives/count-teacher-special-byte-child.md"
+    ]
+  },
+  {
+    "id": "count-teacher-special-byte-valid-child-result",
+    "state": "stop",
+    "claim": "With the corrected adapter and fresh split, ordinary d4 training has at least 0.005 BPB lower teacher-free heldout BPB than online count-teacher training after 64 equal-budget updates.",
+    "finding": "Three MPS seeds completed. Mean ordinary-minus-count was -0.01043226 BPB, document-bootstrap 95% interval [-0.01094047,-0.00988438]. All three seed contrasts were negative. The exact Forge adapter passed and the forecast scored hit.",
+    "limits": "One d4 width-256 configuration, one train row-group, one heldout block and three seeds. Bootstrap intervals do not estimate seed-population uncertainty. The Lean theorem does not sharpen the numerical forecast. No time-to-quality claim.",
+    "next": "Stop this d4 teacher variant. Reopen only with a changed mechanism, fresh data split and a frozen forecast that addresses quality and overhead.",
+    "evidence": [
+      "plans/count-teacher-special-byte-valid-child.json",
+      "predictions/count-teacher-special-byte-valid-child/forecast.json",
+      "predictions/count-teacher-special-byte-valid-child/result.json",
+      "studies/count-teacher-special-byte-valid-child/preflight.json",
+      "studies/count-teacher-special-byte-valid-child/evidence.json",
+      "outcomes/count-teacher-special-byte-valid-child.json",
+      "reports/count-teacher-special-byte-valid-child.md",
+      "retrospectives/count-teacher-special-byte-valid-child.md"
     ]
   }
 ]

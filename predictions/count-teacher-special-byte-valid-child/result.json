@@ -1,0 +1,10 @@
+{
+  "id": "count-teacher-special-byte-valid-child",
+  "forecast_commit": "b2326bd2e7afaa8a86debcc0449594072b92997c",
+  "research_decision": "stop",
+  "control_valid": true,
+  "observation": "All three seeds completed 64 updates per arm and scored 1,024 heldout documents. Pooled BPB was ordinary 2.64018424266, count 2.65061650358, and permuted 2.65087758701. Mean ordinary-minus-count was -0.01043226092 BPB; mean permuted-minus-count was +0.00026108343. Paired document-bootstrap 95% intervals were [-0.01094047353,-0.00988438353] and [+0.00024103685,+0.00027837334]. The frozen threshold was -0.005 with expected side below, so the primary forecast is a hit. All three seed contrasts were negative. Forge accepted the exact adapter output.",
+  "value": -0.010432260918964728,
+  "evidence": "studies/count-teacher-special-byte-valid-child/evidence.json",
+  "evidence_sha256": "62e619fd40f84d6414b7de5fca20f466bc6bf8539557b01751db1b7ef59463d1"
+}

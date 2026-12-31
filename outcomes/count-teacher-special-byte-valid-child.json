@@ -1,0 +1,24 @@
+{
+  "plan_sha256": "945897f14f98c9611591c0bd632e7e7609de66e8fa249e73c6ba1523016e164a",
+  "revision": "b2326bd2e7afaa8a86debcc0449594072b92997c",
+  "observations": "The single Forge loop launch completed three seeds x three arms x 64 updates on MPS. On 1,024 heldout documents, pooled teacher-free BPB was ordinary 2.64018424266, count 2.65061650358, and permuted 2.65087758701. Per-seed ordinary-minus-count: 713041 -0.01043341598, 713042 -0.01008418757, 713043 -0.01077917920 BPB. Mean -0.01043226092; paired document-bootstrap 95% interval [-0.01094047353,-0.00988438353]. Permuted-minus-count by seed: +0.00026894733, +0.00027249940, +0.00024180355; mean +0.00026108343; interval [+0.00024103685,+0.00027837334]. The primary threshold was -0.005, expected side below, and scored hit.",
+  "mechanism": "The online count arm had worse heldout BPB than ordinary in every seed. Permuted count was slightly worse than the unpermuted count arm in every seed, consistent with a small continuation-identity contribution but not proof of a language-specific mechanism. The Lean counterexample does not predict this sign or sharpen the forecast.",
+  "quality": "Primary numerical forecast hit with valid controls. Document-level intervals are narrow but do not estimate seed-population uncertainty. Three seed contrasts span -0.01077918 to -0.01008419 BPB, sample SD 0.00034750; the seed count is too small for a precise population interval. Special-token labels were excluded from both BPB bits and bytes.",
+  "cost": "Accumulated per-arm train plus evaluation time: ordinary 32.5770 s, count 34.5328 s, permuted 34.7866 s. The count arm took 1.9558 s (6.0%) longer than ordinary; permuted took 2.2096 s (6.8%) longer. Forge loop elapsed 106.264 s. These timings are descriptive for this local run, not a speed-to-quality claim.",
+  "decision": "stop",
+  "limits": "One d4 width-256 configuration, one training row-group and one heldout block on Apple M4 Max MPS. No convergence or time-to-quality result. The paired document bootstrap pools the registered seeds and resamples documents, so it does not measure seed-population variation. Similarity of the prior and current result is not independent replication because protocol and data source are closely related.",
+  "next": "Do not spend more equal-budget d4 updates on this count-teacher variant. A materially changed teacher or broader claim requires a new child, fresh split and frozen forecast. Keep the existing outcome and do not rerun this comparison.",
+  "evidence": [
+    "plans/count-teacher-special-byte-valid-child.json",
+    "predictions/count-teacher-special-byte-valid-child/prior.json",
+    "predictions/count-teacher-special-byte-valid-child/forecast.json",
+    "predictions/count-teacher-special-byte-valid-child/result.json",
+    "studies/count-teacher-special-byte-valid-child/preflight.json",
+    "studies/count-teacher-special-byte-valid-child/evidence.json",
+    "runs/loop/count-teacher-special-byte-valid-child.json",
+    "models/count-teacher-special-byte-valid-child.md",
+    "reports/count-teacher-special-byte-valid-child.md",
+    "retrospectives/count-teacher-special-byte-valid-child.md",
+    "studies/scale/Counts.lean#no_training_implication"
+  ]
+}
