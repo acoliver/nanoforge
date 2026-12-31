@@ -1,0 +1,62 @@
+{
+  "status": "ok",
+  "controls_valid": true,
+  "measurement": {
+    "metric": "maximum absolute direct-vs-folded nested correction-logit error",
+    "value": 0.0,
+    "unit": "logit"
+  },
+  "fixture": {
+    "seed": 20261231,
+    "rows": 64,
+    "vocabulary": 50304,
+    "projected_features": {"remote": 32, "local": 8},
+    "buckets": 9,
+    "dtypes": {
+      "raw_features": "float32",
+      "standardized_projected_features": "float64",
+      "coefficients": "float64",
+      "baseline_logits": "float32",
+      "scored_logits": "float32",
+      "nll": "float32"
+    }
+  },
+  "errors": {
+    "nested_correction_max_abs": 0.0,
+    "nested_nll_max_abs": 0.0,
+    "static_correction_max_abs": 0.0,
+    "static_nll_max_abs": 0.0,
+    "illegal_local_major_correction_max_abs": 0.5045216977596283
+  },
+  "controls": {
+    "all_nine_buckets": true,
+    "finite_full_vocab_outputs": true,
+    "nested_correction_within_tolerance": true,
+    "nested_nll_within_tolerance": true,
+    "static_correction_within_tolerance": true,
+    "static_nll_within_tolerance": true,
+    "illegal_order_control_fails_tolerance": true,
+    "error_paths_reject": true
+  },
+  "error_paths": {"bad_bucket": "rejected", "bad_dimensions": "rejected", "bad_scale": "rejected"},
+  "real_fitted_parity": {
+    "verified": false,
+    "reason": "No matching fitted coefficient, intercept, mean/scale, or PCA-basis artifact was found. Synthetic fixture coefficients are newly generated and cannot verify stored N08 losses.",
+    "matching_archived_source": {
+      "nested_script_sha256": "60bac6a4770f38133f29a9c144969b8f88c3fd4a669566b5eff075e24091e979",
+      "archived_nested_script_sha256": "60bac6a4770f38133f29a9c144969b8f88c3fd4a669566b5eff075e24091e979",
+      "original_readout_script_sha256": "8dba5b14bd7d6ee935373fda65116746f323c062b6839e0e26ca0f69aa3dc2aa",
+      "archived_original_readout_script_sha256": "8dba5b14bd7d6ee935373fda65116746f323c062b6839e0e26ca0f69aa3dc2aa"
+    },
+    "available_replay_inputs": [
+      "frozen model_256.pt checkpoint",
+      "tokenizer.pkl and token_bytes.pt",
+      "base_data_climbmix/shard_00000.parquet and shard_06542.parquet",
+      "original readout and nested readout ordered document-hashes.json files",
+      "stored original and nested nll-arrays.npz files",
+      "matching archived scorer sources"
+    ],
+    "reproduction_status": "The original calibration can be re-fit locally without backbone training or new documents: use the archived source, exact 1,024 ordered calibration IDs, frozen checkpoint, tokenizer and source shards. A faithful check must regenerate and freeze remote/local means, scales and PCA bases (512-to-32 and 256-to-8), signs/order, the nested 305-column coefficients and bias, and each of nine bucket-conditioned static coefficient matrices and biases using the original residual targets and ridge rules. Then compare direct and folded outputs and scores on the exact saved rows and compare archived nll-arrays.npz. Refit output cannot be called the original tensors unless the regenerated transforms/heads match saved tensors, which are currently absent. This replay was not launched; it is separate from the completed synthetic fixture and from any training or rank sweep."
+  },
+  "execution": {"command": "python3 tools/readout_folded_fixture.py --measure", "environment": "configured Q2 toolchain and external scratch", "output_sha256": "e5e8cdcc3b520bd998bd17467a6183b90c5214da776d789529f81c8724bf4d86"}
+}
