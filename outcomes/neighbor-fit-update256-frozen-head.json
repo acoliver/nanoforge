@@ -1,0 +1,14 @@
+{
+  "plan_sha256": "dbb58552c920206ead67e44e756b17d35449e379ae5356489fa2e4939b218939",
+  "revision": "79fd21211d401eca29416095b2fc7f5d5626ea6f",
+  "observations": "The committed launch exited before producing probabilities or any calibration/heldout statistic. The actual checkpoint adapter raised its full-support normalization ValueError in frozen_head_probabilities. The normalization stop criterion applies. The group-47 comparison did not run.",
+  "mechanism": "Not measured. FP32-softmax row-sum validation error versus an actual full-support probability defect is not distinguished by this receipt.",
+  "quality": "No BPB values, comparison, or quality claim were produced.",
+  "cost": "One failed local adapter launch; no completed scoring or bootstrap.",
+  "decision": "inconclusive",
+  "limits": "No accepted adapter preflight and no statistical controls. Do not retry this launch. No group-47 result, BPB contrast, bootstrap, model-quality claim, or runtime claim.",
+  "next": "Diagnose only with artificial nonreserved logits. If that establishes a specific numeric validation defect, freeze a separate child plan and forecast before any new split read; otherwise close this question inconclusively with the unresolved normalization failure as blocker.",
+  "evidence": [
+    "runs/loop/neighbor-fit-update256-frozen-head.json"
+  ]
+}

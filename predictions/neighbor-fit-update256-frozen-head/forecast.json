@@ -1,0 +1,10 @@
+{
+  "id": "neighbor-fit-update256-frozen-head",
+  "prior_commit": "89b79b4fe98f10412962187f1a494add5f8a87aa",
+  "forecast_value": -0.005,
+  "measurement": "Group-47 pooled BPB gain, strongest valid dense/direct-count/ridge/similarity/shuffle control minus source-conditioned frozen-head fit; positive favors fit. Report all arms and three paired document-bootstrap 95% intervals.",
+  "lean": "studies/neighbor-fit-prospective/NeighborFit.lean#convexMixturePreservesMass",
+  "lean_sha256": "c9e791ef7839696c717f5607d0de742474b1ecdc3676c1829487b7241e9ed0cc",
+  "scope": "One frozen update-256 d4 width-256 checkpoint; calibration groups 43/44; heldout group 47; top-64 simplex reconstructions; ridge 0.01; no training, speed or runtime claim. Forecast interval [-0.015, +0.005] BPB, practical threshold +0.005 BPB, expected side below.",
+  "assumptions": "The latest valid update-160 transfer was -0.034683738 BPB against counts. Strong shrinkage allows for a later checkpoint and a different, mechanism-faithful frozen-head source-embedding map. Group 43/44 and group 47 exact-text sets are hash-disjoint; all candidate and dense distributions use the same full vocabulary, target labels and positive-byte denominator. One checkpoint's document bootstrap does not represent checkpoint or training-seed uncertainty."
+}

@@ -1,0 +1,13 @@
+{
+  "study": "neighbor-fit-update256-fp64-child",
+  "head": "4054e9934337bccf354366b6139f146b152b7887",
+  "status": "timeout",
+  "detail": "The sole reserved child launch exceeded the shell tool's configured 900-second ceiling. The command returned no stdout or stderr, and no measurement.json was written. Do not retry. The run emitted no progress marker, so this receipt cannot identify whether the split-read/exclusion phase had completed.",
+  "elapsed_seconds": 900,
+  "argv": [
+    "/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/venv/bin/python3",
+    "tools/neighbor_fit_update256_fp64_child.py"
+  ],
+  "stdout": "",
+  "stderr": ""
+}

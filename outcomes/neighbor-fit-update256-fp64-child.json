@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "748364769cc4a2bd40f059a628afcabe0a9afcf8adf6dff68e027086838fc48e",
+  "revision": "b3c8dc6915bd0b6455ceab54746dd606f700cbb0",
+  "observations": "The frozen child adapter passed the actual checkpoint's disposable full-shape synthetic run: 64 input vectors by model width produced 64 by tokenizer vocabulary FP64 probabilities, all finite and strictly positive, with row sums accepted at the unchanged 2e-6 tolerance. Its stdout was accepted as complete by Forge measurement_status. The sole reserved child launch then exceeded the shell tool's 900-second ceiling, returned no output, and wrote no measurement.json. No BPB or control contrast exists. The receipt does not establish whether group selectors had been read before timeout.",
+  "mechanism": "The artificial 256-by-32768 full-vocabulary logit test confirms the suspected validation defect is plausible: FP32 softmax rows all exceeded the 2e-6 row-sum tolerance (maximum absolute error 9.655952453613281e-6), while FP64 softmax rows had maximum error 7.993605777301127e-15 and minimum probability 2.4975785283729343e-14. FP64 therefore preserves numerical full support for this bounded synthetic case and passes the original tolerance. This does not prove the parent's particular checkpoint rows caused its failure.",
+  "quality": "No heldout BPB, calibration comparison, bootstrap, or scoring-quality result was produced. Forecast unscored.",
+  "cost": "One disposable actual-checkpoint adapter/parser preflight passed. One reserved child launch consumed the 900-second tool ceiling and stopped without a measurement artifact.",
+  "decision": "inconclusive",
+  "limits": "The parent failure is consistent with FP32 full-vocabulary accumulation error but the actual failed row sums were not captured. The child timed out without progress output, so the exact phase and whether group 44 was read cannot be established. No retry. No model-quality or runtime conclusion.",
+  "next": "Close this child without further launch. A future study requires an explicitly changed execution budget or a measured smaller predeclared source/split regime, new plan and forecast, and fresh untouched evaluation data; do not reuse this child as a score.",
+  "evidence": ["runs/loop/neighbor-fit-update256-fp64-child.json", "studies/neighbor-fit-update256-fp64-child/notes.md"]
+}

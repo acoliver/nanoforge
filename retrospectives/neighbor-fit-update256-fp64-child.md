@@ -1,0 +1,5 @@
+# Retrospective: update-256 FP64 child
+
+The forecast assigned -0.005 BPB to the neighbor-fit contrast, but the result is unscored. The complete-shape disposable checkpoint adapter and Forge parser controls passed before launch. The artificial logits isolated a plausible arithmetic defect: at vocabulary size 32,768, FP32 row-sum validation crossed 2e-6 while FP64 passed with the same threshold and retained positive probabilities. This justifies the adapter precision change as a correction to the validator path. It does not prove the parent's exact failed rows or provide evidence about heldout scoring.
+
+The only reserved child launch timed out at the shell tool's 900-second ceiling, with no output and no evidence artifact. The runner did not report progress, so the phase and exclusion completion are unknown. The planned comparison cannot be scored and will not be retried. The next legitimate attempt needs a new frozen child with a changed execution arrangement or a separately justified bounded regime, plus untouched evaluation data.

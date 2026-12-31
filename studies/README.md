@@ -411,3 +411,27 @@ One local CPU/PyTorch version, three fresh seeds, two tile widths, one named ten
 **Next.** Do not inspect the model-update values from this run. Any new coverage threshold or gradient regime requires a distinct child, prior and forecast before measurement.
 
 [nf-adam-margin-pinned-child.json](../plans/nf-adam-margin-pinned-child.json) · [prior.json](../predictions/nf-adam-margin-pinned-child/prior.json) · [forecast.json](../predictions/nf-adam-margin-pinned-child/forecast.json) · [result.json](../predictions/nf-adam-margin-pinned-child/result.json) · [evidence.json](nf-adam-margin-pinned-child/evidence.json) · [notes.md](nf-adam-margin-pinned-child/notes.md) · [nf-adam-margin-pinned-child.json](../outcomes/nf-adam-margin-pinned-child.json)
+
+## neighbor-fit-update256-frozen-head-result · audit
+
+**The update-256 frozen-head neighbor reconstruction mixture improves group-47 model-only BPB by at least 0.005 over matched controls.**
+
+The sole committed launch stopped at the adapter's full-support normalization check before producing any probabilities or score. The result is unscored and is not retried.
+
+FP32 versus FP64 synthetic diagnostics came later; the failed checkpoint row sums were not captured. No heldout comparison or model-quality result.
+
+**Next.** Use only a separately forecast child if a specific adapter fix is justified; otherwise close the question inconclusively.
+
+[neighbor-fit-update256-frozen-head.json](../plans/neighbor-fit-update256-frozen-head.json) · [result.json](../predictions/neighbor-fit-update256-frozen-head/result.json) · [neighbor-fit-update256-frozen-head.json](../outcomes/neighbor-fit-update256-frozen-head.json) · [neighbor-fit-update256-frozen-head.json](../runs/loop/neighbor-fit-update256-frozen-head.json) · [neighbor-fit-update256-frozen-head.md](../reports/neighbor-fit-update256-frozen-head.md)
+
+## neighbor-fit-update256-fp64-child-result · audit
+
+**With the frozen-head mapping computed in FP64, neighbor reconstruction improves group-44 heldout BPB by at least 0.005 over matched controls.**
+
+Synthetic FP32 row sums exceeded 2e-6 on all 256 rows; FP64 passed with maximum error 7.993605777301127e-15 and positive full support. The actual checkpoint disposable full-shape adapter and Forge parser passed. The only reserved launch timed out at 900 seconds without a measurement artifact, so the forecast is unscored.
+
+The artificial arithmetic does not establish the parent checkpoint's failed row sums. Timeout phase and group-exclusion completion are unknown. No BPB result or retry.
+
+**Next.** Close without another launch. Any new comparison requires a changed frozen plan and forecast and untouched evaluation data.
+
+[neighbor-fit-update256-fp64-child.json](../plans/neighbor-fit-update256-fp64-child.json) · [forecast.json](../predictions/neighbor-fit-update256-fp64-child/forecast.json) · [neighbor-fit-update256-fp64-child.json](../outcomes/neighbor-fit-update256-fp64-child.json) · [neighbor-fit-update256-fp64-child.json](../runs/loop/neighbor-fit-update256-fp64-child.json) · [notes.md](neighbor-fit-update256-fp64-child/notes.md) · [neighbor-fit-update256-fp64-child.md](../reports/neighbor-fit-update256-fp64-child.md) · [neighbor-fit-update256-fp64-child.md](../retrospectives/neighbor-fit-update256-fp64-child.md)
