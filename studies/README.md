@@ -1,6 +1,6 @@
 # Research register
 
-Historical studies and open leads. Browse [mathematical models](../models/README.md), [experiment reports](../reports/README.md), and [retrospectives](../retrospectives/README.md) for linked human-readable destinations. Run `python3 forge.py list` for new plans and outcomes too.
+Historical studies and open leads. Run `python3 forge.py list` for new plans and outcomes too.
 
 Each stop applies to its stated regime. An exclusion requires the stated assumptions. An audit can only check recorded evidence.
 
@@ -254,4 +254,4 @@ One new seed, one tile width and the first checkpoint only. No later updates, ot
 
 **Next.** Do not continue this frozen plan or profile. Any further durability question needs a new child, unused seeds and a corrected frozen output path.
 
-[cpu.json](head-tail-fresh-module-map/cpu.json) · [pilot.json](head-tail-fresh-module-map/pilot.json) · [notes.md](head-tail-fresh-module-map/notes.md) · [report](../reports/head-tail-fresh-module-map.md) · [retrospective](../retrospectives/head-tail-predictiveness.md) · [head-tail-fresh-module-map.json](../outcomes/head-tail-fresh-module-map.json) · [head-tail-fresh-module-map.json](../plans/head-tail-fresh-module-map.json) · [forecast.json](../predictions/head-tail-fresh-module-map/forecast.json)
+[cpu.json](head-tail-fresh-module-map/cpu.json) · [pilot.json](head-tail-fresh-module-map/pilot.json) · [notes.md](head-tail-fresh-module-map/notes.md) · [head-tail-fresh-module-map.json](../outcomes/head-tail-fresh-module-map.json) · [head-tail-fresh-module-map.json](../plans/head-tail-fresh-module-map.json) · [forecast.json](../predictions/head-tail-fresh-module-map/forecast.json) · [head-tail-fresh-module-map.md](../reports/head-tail-fresh-module-map.md) · [head-tail-predictiveness.md](../retrospectives/head-tail-predictiveness.md)

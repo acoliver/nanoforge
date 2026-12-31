@@ -15,7 +15,7 @@ Can we get a useful language model to a fixed quality sooner on one local machin
 | Define a credible prediction and a kill test | [Method and worked stride example](docs/method.md) |
 | Replace a kernel or a block | [Model map and proof obligations](docs/model.md) |
 | Assign a local LLxprt session | [Agent instructions](AGENTS.md) · [First assignments](LLXPRT.md) |
-| See the full-support head forecasts and results | [One-step plan and outcome](plans/head-parity.json) · [head-tail plan and outcome](plans/head-tail.json) · [head-tail test](tools/head_tail.py) · [observations](studies/head-tail/cpu-observations.json) · [Lean boundary](studies/head-tail/HeadTail.lean) |
+| See the full-support head forecasts and results | [One-step plan and outcome](plans/head-parity.json) · [head-tail plan and outcome](plans/head-tail.json) · [head-tail test](tools/head_tail.py) · [observations](studies/head-tail/cpu.json) · [Lean boundary](studies/head-tail/HeadTail.lean) |
 | Freeze and score a new prediction prospectively | [Bounded prediction loop and exact JSON example](docs/loop.md) |
 
 ```mermaid

@@ -259,7 +259,9 @@
       "studies/head-tail-fresh-module-map/notes.md",
       "outcomes/head-tail-fresh-module-map.json",
       "plans/head-tail-fresh-module-map.json",
-      "predictions/head-tail-fresh-module-map/forecast.json"
+      "predictions/head-tail-fresh-module-map/forecast.json",
+      "reports/head-tail-fresh-module-map.md",
+      "retrospectives/head-tail-predictiveness.md"
     ]
   }
 ]
