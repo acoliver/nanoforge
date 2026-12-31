@@ -1,0 +1,10 @@
+{
+  "id": "motion-direction-signed-fresh-shard",
+  "prior_commit": "bd6588fc75412902fd8b9975063b18d4792872c9",
+  "forecast_value": 0.0,
+  "measurement": "Mean per-seed relative JS(160,256) source-token MSE reduction over D05 plus movement controls on fresh row-groups 40/41; advance gate remains 5% plus all frozen per-seed controls.",
+  "lean": "studies/motion-direction-signed-independent/SignedAxis.lean#fixed_axis_projection_changes_sign",
+  "lean_sha256": "ea11b4b8944eda05d9cd72be567ca90c5fb42dfb8f79e2665ccfbd0b190758eb",
+  "scope": "One existing d4/w256 training run and one fresh disjoint document cohort. Fit and test target the same JS(160,256) interval. No causal, quality, speed or broader generalization inference.",
+  "assumptions": "Full-shard duplicate census and fresh cohort checks pass; controls and Forge adapter preflight pass before the one bounded comparison; no test labels enter fit transforms or axis estimation."
+}
