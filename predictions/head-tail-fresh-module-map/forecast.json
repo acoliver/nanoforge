@@ -1,0 +1,10 @@
+{
+  "id": "head-tail-fresh-module-map",
+  "prior_commit": "5f5aab917d773501b69dc948ab558ea04deed447",
+  "forecast_value": 1.25,
+  "measurement": "For fresh seeds 5111–5113 and tile widths 64/257, record the maximum category discrepancy divided by its frozen gate at the first gate miss, stopping globally immediately; if no miss occurs, record the maximum across all completed checkpoints. Gates: mean CE 2e-6, gradients 2e-5, parameters 2e-4, optimizer-state tensors 2e-4, and second-input logits 2e-3; optimizer clocks must match exactly. Threshold is normalized ratio 1.0, expected above.",
+  "lean": "studies/optimizer-sensitivity/OptimizerSensitivity.lean#zero_to_small_gradient_witness",
+  "lean_sha256": "1414115b156b9f7482aed73f1975348ffcb5a5dafa40019d66265e4a20d68e4d",
+  "scope": "Lean proves the exact scalar witness 0/(0+1)=0 and 1/(1+1)=1/2 under its abstract first-step assumptions. This shows that the stated scalar perturbation can change a normalized direction near zero moments. It is not evidence about the pinned network's gradients, optimizer implementation, fresh-seed prevalence, sign or size, later updates, speed, or training quality. The forecast remains 1.25 based on the empirical reused-seed first-miss prior. The nonstudy pilot validated the harness and is not part of the forecast score.",
+  "assumptions": "Dense and tiled arms use identical parameters, inputs and labels; pinned source and CPU arithmetic remain unchanged; complete controls pass. The comparison is only a synthetic numerical durability screen. Labels 3111–3113 and 4111–4113 are excluded; throwaway pilot label 990731 is excluded. Stop on first valid miss, failed control or nonfinite value. No quality or runtime inference."
+}
