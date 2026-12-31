@@ -25,7 +25,7 @@ BASE = Path(os.environ.get('NANOCHAT_BASE_DIR', REPO.parent.parent / 'nanochat-e
 TRAIN_SHARD = Path(os.environ['NANOFORGE_HOLDOUT_DIR']) / 'shard_00001.parquet'
 VALID = BASE / 'base_data_climbmix/shard_06542.parquet'
 TOKDIR = BASE / 'tokenizer'
-STUDY_ID = 'count-teacher-online-shard1-child'
+STUDY_ID = 'count-teacher-uniform-control'
 OUT = Path(__file__).resolve().parents[1] / f'studies/{STUDY_ID}/evidence.json'
 CONFIG = {
     'seeds': (713051, 713052, 713053),

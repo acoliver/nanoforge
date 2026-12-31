@@ -59,6 +59,9 @@ class OnlineShardOneChildTests(unittest.TestCase):
         self.assertEqual(harness.CONFIG['validation_row_group'], 57)
         self.assertEqual(harness.CONFIG['heldout_documents'], 512)
         self.assertEqual(harness.HELDOUT_ROW_GROUPS, (57,))
+        registered = {seed for design in harness.known_count_designs()
+                      for seed in design['seeds']}
+        self.assertTrue(set(harness.SEEDS).isdisjoint(registered))
 
     def test_uniform_control_has_all_vocabulary_support(self):
         import torch
