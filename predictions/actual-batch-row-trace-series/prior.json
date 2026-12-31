@@ -1,0 +1,9 @@
+{
+  "id": "actual-batch-row-trace-series",
+  "empirical_prior": "The closest measured numerical predecessor is the pinned CPU exact-replay screen: maximum state discrepancy 0.0 in two synthetic cases (widths 1 and 7, four scheduled transitions each). This is an empirical conformance prior only; it is not a frequency or deferred-transition-count estimate for real data. No genuine batch activity has been observed. The original single-batch question remains inconclusive and unrun.",
+  "prior_value": 0.0,
+  "metric": "Reference empirical prior: maximum absolute dense-versus-exact-replay state discrepancy from the prior synthetic pinned CPU study, in FP32 state units. This is reported as a non-comparable historical reference; the child outcome metric is a distinct real trace count of deferred row-state transitions.",
+  "threshold": 0,
+  "expected_side": "above",
+  "control": "Before reserved data, complete synthetic sequence fixture must show exact replay equals dense, no-gap bypass equals dense, deliberately broken clock-only skip differs, repeated IDs count once per row per optimizer batch, multi-gap reactivation replays every missed schedule, and final flush drains all pending transitions. Full forge adapter must emit exactly one valid JSON object. Any failed control stops the reserved trace; no retry."
+}
