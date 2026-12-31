@@ -1,0 +1,21 @@
+{
+  "source": "sanitized summary of the ignored local Forge run record",
+  "source_sha256": "81cd696f626b5c7fdffe41b58642aca846ea4ce222c89409b5527e77a623c628",
+  "study": "count-teacher-online-shard1-child",
+  "head": "6e4dc293c3c270a0a546ad0246a4ea1a3ebe63f4",
+  "status": "complete",
+  "detail": "valid measurement; adjudication remains manual",
+  "elapsed_seconds": 64.249,
+  "command": [
+    "python3",
+    "tools/count_teacher_online_shard1_child.py"
+  ],
+  "result": {
+    "controls_valid": true,
+    "status": "ok",
+    "metric": "mean_paired_ordinary_minus_count_teacher_free_heldout_bpb",
+    "unit": "BPB",
+    "value": -0.011928067638110829
+  },
+  "stderr": "empty"
+}
