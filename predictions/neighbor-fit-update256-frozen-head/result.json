@@ -1,0 +1,10 @@
+{
+  "id": "neighbor-fit-update256-frozen-head",
+  "status": "inconclusive",
+  "forecast_score": "unscored",
+  "observation": "The sole committed Forge launch at 79fd212 exited before any heldout comparison. The actual frozen-head adapter raised ValueError: frozen-head distributions failed full-support normalization at tools/neighbor_head.py:100 while constructing candidate probability tables. No probabilities, calibration, heldout BPB, bootstrap interval, or fit-versus-control contrast was produced. This launch is not retried.",
+  "mechanism": "Not measured. The adapter's FP32 softmax row-sum check failed; whether this reflects harmless accumulation error in validating an otherwise full-support distribution or a real probability-mass defect is unresolved until synthetic nonreserved logits isolate the arithmetic.",
+  "decision": "Inconclusive; the predeclared normalization stop criterion fired. The prospective forecast remains unscored.",
+  "evidence": "runs/loop/neighbor-fit-update256-frozen-head.json",
+  "limits": "No claim about update-256 scoring quality. Reserved group 47 was not read or scored by this run. Do not retry this record or alter its observations."
+}
