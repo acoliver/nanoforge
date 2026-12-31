@@ -1,0 +1,9 @@
+{
+  "id": "row-staging-adamw-replay-verified",
+  "empirical_prior": "Nearest available measured pinned AdamW reference is 1.9371509552001953e-6 from a first-update value_embeds.0.weight comparison. The preceding row replay attempt produced exact-match diagnostics but is excluded because its planned bypass and adapter controls were incomplete.",
+  "prior_value": 1.9371509552001953e-6,
+  "metric": "Maximum absolute materialized weight and Adam moment discrepancy for exact lazy replay versus dense, with exact clocks; FP32 units.",
+  "threshold": 2e-6,
+  "expected_side": "below",
+  "control": "All frozen controls must pass, including no-gap bypass, clock-only negative control, duplicate ID gather, dense output-head update, and exact forge adapter output."
+}
