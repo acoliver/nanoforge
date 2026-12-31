@@ -1,0 +1,10 @@
+{
+  "id": "count-teacher-online-shard1-child",
+  "prior_commit": "92dee8fe08e22d0cdae9f4d847e2e0806f678acc",
+  "forecast_value": -0.01043226092,
+  "measurement": "Primary: mean paired ordinary-minus-count teacher-free heldout model-only BPB over seeds 713044, 713045 and 713046, 64 updates per arm; negative favors ordinary. Threshold -0.005 BPB, expected side below. Secondary: per-seed and mean permuted-minus-count BPB; report pooled BPB per arm, paired document-bootstrap 95% intervals over the 512 same document identities, and accumulated train-plus-evaluation seconds per arm.",
+  "lean": "studies/scale/Counts.lean#no_training_implication",
+  "lean_sha256": "4c044c395fe4c797f9645bd3477d03d773733ea2460c3cad5cc554fadcc2eac9",
+  "scope": "The forecast transports the closest prior unchanged and predicts an ordinary-favoring mean contrast below -0.005 BPB on the independently selected shard and seeds. The Lean counterexample establishes that an offline count-scoring gain does not entail a training improvement; it does not establish this direction or numeric magnitude. This 3-seed d4 screen cannot establish convergence, time-to-quality, another shard, or seed-population precision.",
+  "assumptions": "The pinned model, optimizer, tokenizer, token-byte table, and data hashes match the frozen values. The official Hugging Face LFS digest and both local byte-stream hash implementations agree for shard_00001. Seeds 713044-713046, train shard_00001 row-group 20 and validation shard_06542 row-group 82 are fresh and disjoint from registered count-teacher selector sets; selected text hashes are disjoint from the prior count-study data and across new splits. Zero-byte IDs match exactly the nine tokenizer special IDs and are excluded by model_only_bpb. All arms copy a common seed initialization, use identical training windows and optimizer budgets, and reset count state per seed. Count targets use only completed earlier batches, and evaluation is teacher-free. Metadata and synthetic controls passed, including the real Forge measurement parser."
+}
