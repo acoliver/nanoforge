@@ -1,0 +1,10 @@
+{
+  "id": "count-unigram-objective",
+  "prior_commit": "742ae3e513a91cbcfb0655bbbc68b9b412a1d071",
+  "forecast_value": 0.006,
+  "measurement": "Mean paired heldout model BPB ordinary-minus-train-only-past-unigram across seeds 76801–76803. A positive result favors unigram training. The 95% interval resamples heldout document IDs jointly across all arms; it is not seed-population uncertainty.",
+  "lean": "studies/count-mass/CountMass.lean#old_empirical_share_at_most_one_third",
+  "lean_sha256": "3eb3236ccb30701b82b893733627fa7edf4e3c5428c35e1dac91937a81cc6615",
+  "scope": "One pinned nanochat d4 width-256 Apple MPS screen with 64 updates per arm, only shard_00001 row-group 45 for training and shard_06542 row-group 46 for heldout, seeds 76801–76803, and four matched arms. No claim beyond this screen and no conditional-teacher promotion.",
+  "assumptions": "The model initialization, ordered windows, optimizer, update count and teacher-free heldout scoring are paired across arms. Unigram and conditional distributions use completed earlier training batches only. Conditional smoothing uses one total pseudocount 0.5 spread across vocabulary IDs. The continuation permutation uses that same q rule and fixes special-token IDs. Exact text hashes and pinned input fingerprints are verified before measurement. The +0.006 BPB point is a forecast, not implied by the arithmetic mass bound."
+}

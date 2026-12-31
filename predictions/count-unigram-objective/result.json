@@ -1,0 +1,10 @@
+{
+  "id": "count-unigram-objective",
+  "forecast_commit": "f25312a15bf23a9d5545e5fe39fb0ce00466fcec",
+  "research_decision": "advance",
+  "control_valid": true,
+  "observation": "Ordinary-minus-unigram mean was +0.028500469601136984 BPB across seeds 76801-76803; all three paired seed contrasts were positive and the paired-document 95% interval was [+0.026584316045045853,+0.03051264025270939]. Four matched 64-update arms completed with equal 75,621 evaluation bytes per seed. The continuation-permuted conditional arm scored 0.0967 BPB worse than count in each seed. Evidence does not authorize conditional-teacher promotion or a population-level claim.",
+  "value": 0.028500469601136984,
+  "evidence": "studies/count-unigram-objective/evidence.json",
+  "evidence_sha256": "6e90ae07ea03c79d8b3f10f5c29da40652ef92313d6df696ad21e2c6142dc4e1"
+}
