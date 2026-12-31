@@ -240,8 +240,12 @@ def prior_text_hashes(pq):
     for group in range(previous.num_row_groups):
         texts = previous.read_row_group(group, columns=['text']).column('text').to_pylist()
         prior.update(hashlib.sha256(text.encode('utf-8')).hexdigest() for text in texts if text)
+    training = pq.ParquetFile(DATA)
+    for group in (20, 21, 29):
+        texts = training.read_row_group(group, columns=['text']).column('text').to_pylist()
+        prior.update(hashlib.sha256(text.encode('utf-8')).hexdigest() for text in texts if text)
     heldout = pq.ParquetFile(VALID)
-    for group in range(58, 82):
+    for group in (*range(58, 83), 57):
         texts = heldout.read_row_group(group, columns=['text']).column('text').to_pylist()
         prior.update(hashlib.sha256(text.encode('utf-8')).hexdigest() for text in texts if text)
     return prior
