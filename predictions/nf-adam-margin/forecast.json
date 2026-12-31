@@ -1,0 +1,10 @@
+{
+  "id": "nf-adam-margin",
+  "prior_commit": "206508182f41849b0026e3683be0a4259886cb6c",
+  "forecast_value": 25.0,
+  "measurement": "High-precision scalar conditional-bound ratio B(epsilon)/B(9 epsilon), for fixed positive epsilon, fixed positive gradient difference, fixed learning rate, equal starting parameters and same-sign gradients. Forecast 25.0, strictly above prior threshold 1.0. Independent Decimal updates must agree with the formula, and pinned FP32 scalar differences must be within the fixed rounding budget. Real applicability is separately reported as 9-epsilon covered fraction before any update values; below 0.80 stops the applicability check.",
+  "lean": "studies/nf-adam-margin/AdamMargin.lean#marginNineBoundDrops25",
+  "lean_sha256": "e0e0d5b2ac8c4f2d36dbe7d1da652b14b65fb52bfacf6d05c85bfe2dcf5bacfa",
+  "scope": "Lean proves the concrete rational cross-product identity for 25x reduction and a zero-epsilon sign-crossing witness. The general scalar derivation is recorded in the frozen plan. The theorem assumes zero moments, positive epsilon, same-sign gradients, fixed gradient difference and equal decoupled decay; it does not prove backend operation ordering or the tensor coordinate coverage. Decimal and CPU FP32 checks are independent executable tests, not a proof about MPS or a complete model tensor.",
+  "assumptions": "The prior JSON was committed at 206508182f41849b0026e3683be0a4259886cb6c. The frozen Lean source is compiled with Lean 4.19.0. Decimal precision is 80 digits. Backend comparisons use the pinned local PyTorch environment and a predeclared rounding allowance of 16*float32 epsilon*max(lr, exact difference). Equal gradients must produce zero difference; zero epsilon and opposite-sign gradients are deliberately outside the bound. Real applicability, if run, uses only fresh disposable seeds 76001-76003, one value_embeds.0.weight tensor per seed, and must record coverage before inspecting updates. No covered-set result certifies uncovered coordinates."
+}
