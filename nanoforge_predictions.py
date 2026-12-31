@@ -147,6 +147,14 @@ def audit_exclusions():
     return exclusions
 
 
+def threshold_side(value, threshold):
+    if value < threshold:
+        return 'below'
+    if value > threshold:
+        return 'above'
+    return 'equal'
+
+
 def score():
     archived = validate_archive()
     if archived:
@@ -159,6 +167,8 @@ def score():
         print('No prospective studies')
         return
     adjudicated = 0
+    corrected_misses = 0
+    spoiled_hits = 0
     for prior_path in records:
         key = prior_path.parent.name
         forecast_path = prior_path.parent / 'forecast.json'
@@ -176,10 +186,8 @@ def score():
         forecast_commit = committed(forecast_path)
         forecast = read(forecast_path)
         require(forecast['id'] == key, 'Mismatched forecast id ' + key)
-        forecast_side = (forecast['forecast_value'] > prior['threshold']
-                         if prior['expected_side'] == 'above'
-                         else forecast['forecast_value'] < prior['threshold'])
-        require(forecast_side, 'Forecast conflicts with expected side or threshold ' + key)
+        require(forecast['forecast_value'] != prior['threshold'],
+                'Forecast is exactly on the frozen threshold ' + key)
         require(forecast['prior_commit'] == prior_commit and ancestor(prior_commit, forecast_commit),
                 'Invalid prior/forecast chronology ' + key)
         validate_lean(forecast, forecast_commit, key)
@@ -216,10 +224,26 @@ def score():
         before = abs(prior['prior_value'] - result['value'])
         after = abs(forecast['forecast_value'] - result['value'])
         no_change = prior['prior_value'] == forecast['forecast_value']
+        prior_side = threshold_side(prior['prior_value'], prior['threshold'])
+        forecast_side = threshold_side(forecast['forecast_value'], prior['threshold'])
+        observed_side = threshold_side(result['value'], prior['threshold'])
+        scoreable_direction = prior_side != 'equal' and observed_side != 'equal'
+        prior_direction = ('unscored' if not scoreable_direction
+                           else 'hit' if prior_side == observed_side else 'miss')
+        forecast_direction = ('unscored' if not scoreable_direction
+                              else 'hit' if forecast_side == observed_side else 'miss')
+        reversal = scoreable_direction and forecast_side != prior_side
+        if prior_direction != 'unscored' and forecast_direction != 'unscored':
+            if prior_direction == 'miss' and forecast_direction == 'hit':
+                corrected_misses += 1
+            elif prior_direction == 'hit' and forecast_direction == 'miss':
+                spoiled_hits += 1
         print(f'{key}: {status}; research={result["research_decision"]}; '
               f'before-error={before:g}; after-error={after:g}; no-change={str(no_change).lower()}')
         print(f'  {result["observation"]}; threshold={prior["threshold"]:g} {prior["expected_side"]}; '
-              f'actual={result["value"]:g}')
+              f'actual={result["value"]:g}; prior-direction={prior_direction}; '
+              f'forecast-direction={forecast_direction}; reversal={str(reversal).lower()}')
         adjudicated += 1
+    print(f'Directional changes: corrected misses={corrected_misses}; spoiled hits={spoiled_hits}')
     if adjudicated >= 5:
         print(f'Review due: {adjudicated} adjudicated studies; inspect forecast accuracy and controls.')

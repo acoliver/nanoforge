@@ -109,6 +109,14 @@ python3 stride_screen.py --target corrections.npy --rank 32 48
 
 The target is a real numerical NumPy array shaped [complete groups, 4, width]. The script has no model loader and runs no training. Keep the original position alignment and discard partial groups. The SVD calculation is a floating-point estimate of the mathematical lower bound.
 
-## 5. Test the screening process
+## 5. Score forecast direction without freezing the forecaster's answer
+
+Keep the research threshold and `expected_side` in the committed prior. A post-analysis numeric forecast may cross that threshold if the analysis changes the predicted direction. Require it to be strictly above or below the threshold; reject an exact-boundary point. Keep the existing headline hit/miss tied to the prior's `expected_side`, and retain absolute prior and forecast errors and the research decision.
+
+Separately classify the prior point, forecast point and observation relative to that one frozen threshold. Directional point scores compare each estimate's strict side with the observed strict side. An exact-boundary prior has no directional score. An observation equal to the threshold is neither above nor below, so neither estimate receives a directional score for that observation. For valid eligible cases with both directional scores, report corrected misses (prior miss, forecast hit) and spoiled hits (prior hit, forecast miss). Excluded studies and invalid controls receive no prospective directional credit. This directional accounting does not redefine the headline result.
+
+Some existing `prior_value` entries do not lie on the side named by `expected_side`. Preserve both fields: `expected_side` continues to drive the historical headline threshold result, while the point comparison uses the actual side of `prior_value`. Do not infer that Lean caused a changed forecast or its accuracy without an empirical comparison that isolates the contribution. Keep the review-01 cohort at its documented cutoff separate from later cohorts.
+
+## 6. Test the screening process
 
 For each feasible idea retain the priority before doing the math, the priority afterward, a frozen quantitative forecast and the eventual outcome. Periodically run a random sample of feasible low-ranked ideas alongside the favorites. Include a known gain and a no-op. Keep the audit sample out of future tuning. Compare replicated time savings per machine-hour and researcher-hour. Track false rejections and forecasts that changed sign. The screening process earns its place only if it improves real decisions.

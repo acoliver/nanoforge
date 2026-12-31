@@ -15,7 +15,7 @@
     "predictions/count-teacher-online-shard1-child/result.json",
     "studies/count-teacher-online-shard1-child/preflight.json",
     "studies/count-teacher-online-shard1-child/evidence.json",
-    "runs/loop/count-teacher-online-shard1-child.json",
+    "studies/count-teacher-online-shard1-child/run-summary.json",
     "studies/scale/Counts.lean#no_training_implication"
   ]
 }

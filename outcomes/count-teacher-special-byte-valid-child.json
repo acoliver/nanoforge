@@ -15,7 +15,7 @@
     "predictions/count-teacher-special-byte-valid-child/result.json",
     "studies/count-teacher-special-byte-valid-child/preflight.json",
     "studies/count-teacher-special-byte-valid-child/evidence.json",
-    "runs/loop/count-teacher-special-byte-valid-child.json",
+    "studies/count-teacher-special-byte-valid-child/run-summary.json",
     "models/count-teacher-special-byte-valid-child.md",
     "reports/count-teacher-special-byte-valid-child.md",
     "retrospectives/count-teacher-special-byte-valid-child.md",

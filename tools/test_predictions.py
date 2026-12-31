@@ -98,6 +98,12 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
     study('failed-control', 4, 6, 'above', 5, 7, control=False)
     study('no-change', 5, 5, 'above', 4, 6)
     study('known-replay', 5, 6, 'above', 4, 7)
+    study('reversal-above-to-below', 6, 4, 'above', 5, 3)
+    study('reversal-below-to-above', 4, 6, 'below', 5, 3)
+    study('spoiled-hit', 6, 4, 'above', 5, 7)
+    study('corrected-miss', 6, 4, 'above', 5, 3)
+    study('observed-equal', 4, 6, 'above', 5, 5)
+    study('boundary-prior', 5, 6, 'above', 5, 7)
     exclusions = root / 'audits/predictive-exclusions.json'
     exclusions.parent.mkdir(parents=True)
     exclusions.write_text(json.dumps([{
@@ -108,13 +114,23 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
     output = run(sys.executable, 'forge.py', 'score')
     assert 'positive-hit: hit; research=stop; before-error=3; after-error=1; no-change=false' in output
     assert 'negative-hit: hit' in output and 'negative-miss: miss' in output
+    assert 'threshold=5 below; actual=4; prior-direction=miss; forecast-direction=hit' in output
+    assert 'reversal-above-to-below: miss; research=advance' in output
+    assert 'prior-direction=miss; forecast-direction=hit; reversal=true' in output
+    assert 'reversal-below-to-above: hit; research=advance' in output
+    assert 'prior-direction=hit; forecast-direction=miss; reversal=true' in output
+    assert 'spoiled-hit: hit; research=advance' in output and 'prior-direction=hit; forecast-direction=hit' in output
+    assert 'corrected-miss: miss; research=advance' in output and 'prior-direction=miss; forecast-direction=hit' in output
+    assert 'observed-equal: miss; research=advance' in output and 'prior-direction=unscored; forecast-direction=unscored' in output
+    assert 'boundary-prior: hit; research=advance' in output and 'prior-direction=unscored; forecast-direction=unscored; reversal=false' in output
+    assert 'Directional changes: corrected misses=4; spoiled hits=3' in output
     assert 'failed-control: inconclusive; research=advance; numerical comparison suppressed because controls are invalid' in output
     assert 'failed-control:' not in output or 'before-error=' not in output.split('failed-control:', 1)[1].splitlines()[0]
     assert 'failed-control' in output and 'numeric status unavailable' in output
     assert 'no-change: hit; research=advance; before-error=1; after-error=1; no-change=true' in output
     assert 'known-replay: excluded from predictive credit; seed and split evidence already known; descriptive replay only' in output
     assert 'known-replay: hit' not in output
-    assert 'Review due: 5 adjudicated studies' in output
+    assert 'Review due: 11 adjudicated studies' in output
     assert 'Archived inconclusive attempts: 1 (excluded from score)' in output
     loop_output = run(sys.executable, 'forge.py', 'loop')
     assert 'NanoForge loop · read-only preflight' in loop_output
@@ -172,4 +188,11 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
     changed_result.write_text(json.dumps(changed_obj, indent=2) + '\n')
     commit('rewrite evidence')
     run(sys.executable, 'forge.py', 'score', fail='Changed evidence')
+    study('boundary-forecast', 4, 6, 'above', 5, 7)
+    boundary_forecast_path = root / 'predictions/boundary-forecast/forecast.json'
+    boundary_forecast = json.loads(boundary_forecast_path.read_text())
+    boundary_forecast['forecast_value'] = 5
+    boundary_forecast_path.write_text(json.dumps(boundary_forecast, indent=2) + '\n')
+    commit('exact threshold forecast fixture')
+    run(sys.executable, 'forge.py', 'score', fail='Forecast is exactly on the frozen threshold boundary-forecast')
     print('Prospective scorecard CLI checks passed')
