@@ -1,12 +1,12 @@
 {
   "plan_sha256": "871cbd8be1b85a560542d28c1d298342501d142c945a47070b7d5c68fbc16dc4",
   "revision": "68250dcc3922a79f422ebad4c7a5790841523595",
-  "observations": "The pinned CPU FP32 screen passed on seed 1729/width 1 and seed 2718/width 7. Exact lazy replay and dense matched weight, first moment and second moment at 0.0 max absolute difference. Naive clock-only skip produced max state errors 0.025807559490203857 and 0.058762937784194946. All clocks equaled 4. Duplicate-ID gather and dense output-head update controls passed. Evidence: studies/row-staging-adamw-replay/cpu.json.",
-  "mechanism": "Advance. Lean proves equality for exact ordered replay of every missed AdamW transition and the finite m-step clock law. Lean's scalar witness establishes that clock-only skipping can diverge with nonzero moments, decay, varying schedules and reactivation. Pinned numeric conformance matched exactly in both tested cases.",
-  "quality": "No model training, held-out evaluation or quality result.",
-  "cost": "No timing, allocation, traffic or speed result. Replay correctness does not establish savings.",
-  "decision": "advance",
-  "limits": "Two deterministic synthetic CPU cases, one scalar row state with widths 1 and 7, two idle steps, and four schedules. No actual local batch activity distribution or row-staging integration was measured. The forge loop adapter rejected extra output fields after the completed process, so its loop status says invalid-measurement. The preserved child output and controls were valid; this outcome uses that committed evidence and no rerun.",
-  "next": "Freeze a separate profiler study using actual local batch token/value-row activity and dense full-softmax output rows. Count idle-row dense transitions and replay operations, transfer bytes, and eventual flush work. Compare measured total costs before claiming savings.",
+  "observations": "The child process completed on seed 1729/width 1 and seed 2718/width 7. It reported exact replay error 0.0 and nonzero clock-only errors. The runner rejected its output because it contained extra adapter fields. Review then found the required no-gap bypass control was absent. Preserve all numeric rows as diagnostic evidence; protocol controls are incomplete, so no score is assigned.",
+  "mechanism": "The Lean proof remains valid for its abstract definitions. This attempted numerical study is inconclusive because its frozen control set and output protocol were not fully implemented.",
+  "quality": "No model or training run.",
+  "cost": "No timing, allocation, traffic or speed measurement.",
+  "decision": "inconclusive",
+  "limits": "Two synthetic cases ran, but the required bypass control was missing and forge rejected the output schema. The numerical values are not a valid forecast result. No rerun under this plan.",
+  "next": "Use a new child with fresh seed labels, the same threshold and mechanism criteria, an implemented no-gap bypass, and exact forge adapter output. Store diagnostics separately from stdout.",
   "evidence": ["studies/row-staging-adamw-replay/cpu.json"]
 }

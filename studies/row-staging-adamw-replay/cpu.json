@@ -12,7 +12,10 @@
   "idle_steps": 2,
   "reactivation_gradient_nonzero": true,
   "tolerance": 2e-6,
-  "controls_valid": true,
+  "controls_valid": false,
+  "script_reported_controls_valid": true,
+  "protocol_complete": false,
+  "missing_control": "The frozen plan required a no-gap bypass replay control. The script did not implement it. The forge adapter also rejected extra JSON fields, so the result is preserved as diagnostic evidence and is not scored.",
   "rows": [
     {
       "seed": 1729,

@@ -1,10 +1,10 @@
 {
   "id": "row-staging-adamw-replay-runner",
   "forecast_commit": "1d987576c49950f11be2735af47a7f11878963bf",
-  "research_decision": "advance",
-  "control_valid": true,
-  "observation": "Across seeds 1729/width 1 and 2718/width 7, exact lazy replay matched dense pinned AdamW weight, m and v exactly (max error 0.0) after two idle steps and reactivation; all clocks were 4. Clock-only skip max errors were 0.025807559490203857 and 0.058762937784194946. Duplicate-ID gather and dense output-head controls passed. The loop adapter rejected extra JSON fields, but the child exited 0 and its parseable output reported status=ok and controls_valid=true. No rerun was made.",
-  "value": 0.0,
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "The child process completed and its raw JSON reported 0.0 correct-replay error, nonzero clock-only errors, and controls_valid=true. The forge adapter rejected the extra diagnostic fields, so the required adapter protocol failed. Review also found that the frozen plan's no-gap bypass control was not implemented. Preserve the measurements as diagnostics, but suppress scoring; no rerun was made.",
+  "value": 0,
   "evidence": "studies/row-staging-adamw-replay/cpu.json",
-  "evidence_sha256": "7596fb53a6d368cec17891273c962567ccf077f8c0bec28a1f24deddd84d5328"
+  "evidence_sha256": "2625afae4a74ad2cdad33ee990c7f4a52727e4d8241bfc6a006f0717a62125f8"
 }
