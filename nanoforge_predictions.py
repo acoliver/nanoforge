@@ -175,6 +175,8 @@ def review_ledger(result_ids):
             require(isinstance(key, str) and key not in reviewed,
                     'Duplicate or invalid reviewed result ID')
             require(key in result_ids, 'Review references missing committed result ' + str(key))
+            result_path = Path('predictions') / key / 'result.json'
+            committed(result_path)
             reviewed.add(key)
     return reviewed
 
