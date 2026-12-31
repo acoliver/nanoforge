@@ -1,0 +1,10 @@
+{
+  "id": "count-teacher-normalized-training",
+  "prior_commit": "97bf6e570d67e6ffd8157abfe4b31a9afcb6574c",
+  "forecast_value": 0.001,
+  "measurement": "Pooled model-only heldout BPB difference, ordinary minus prefix-count teacher, measured after exactly 64 updates per arm on identical first eight windows from local heldout parquet row-group 1. Threshold 0, expected side above.",
+  "lean": "studies/scale/Counts.lean#no_training_implication",
+  "lean_sha256": "4c044c395fe4c797f9645bd3477d03d773733ea2460c3cad5cc554fadcc2eac9",
+  "scope": "Counts.lean provides an exact binary counterexample: a normalized count scorer can win while the count-enriched target produces the identical optimizer trajectory, and it can lose on unseen continuations. It therefore blocks transporting the 0.00525 offline scoring midpoint as a guaranteed training gain. It does not predict this language model's sign or magnitude. The +0.001 BPB point forecast is a discounted, falsifiable hypothesis, not a theorem.",
+  "assumptions": "Both fresh models share copied initialized tensors and same training windows/order/optimizer/update count; only the target distribution differs. Counts use training row-group 0 only and immediate preceding-token prefixes with additive 0.5 smoothing, normalized per row. Heldout row-group 1 is scored using ordinary dense cross-entropy and token-byte denominator, with no teacher. Source file SHA-256 values and local data/tokenizer locator are captured in compact evidence and rechecked before comparison. One seed and one screen do not support quality, convergence-speed, total-time or replication claims."
+}

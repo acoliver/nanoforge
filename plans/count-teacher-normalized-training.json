@@ -1,0 +1,17 @@
+{
+  "parent": "count-teacher",
+  "boundary": "Four-layer pinned nanochat GPT initialized identically and trained for 64 paired updates per arm on the same deterministic local document windows; dense next-token heldout BPB, with no teacher at evaluation.",
+  "claim": "The published offline normalized-count scoring gain of 0.00525 BPB may transfer weakly to training; forecast positive heldout model-only BPB improvement, but the binary Counts witness shows no guaranteed optimizer benefit and permits a sign reversal on unseen continuations.",
+  "regime": "Apple MPS; pinned nanochat 92d63d4e8bb4df75c3b71618f31ddde2378b2bcd; d4 width 256; sequence 64, batch 2, 64 updates per arm; AdamW 2e-4; seed 713021; 160 train and 32 heldout documents from local ClimbMix shard_00000.parquet row groups 0 and 1; pre-existing tokenizer.pkl/token_bytes.pt.",
+  "baseline": "Ordinary dense next-token cross-entropy. Candidate uses identical initialization, batches, update count and optimizer, with targets equal to 0.5 one-hot plus 0.5 normalized additive-0.5 previous-token conditional counts built from training docs only.",
+  "mechanism": "Train-only counts indexed by the immediately previous token. For each prefix p, q(v|p)=(count(p,v)+0.5)/(sum_v count(p,v)+0.5V); candidate target is 0.5 delta_y + 0.5 q. Teacher is absent at evaluation. No count crosses documents.",
+  "controls": "Before model/data scoring, generated 2x3 count rows test normalized smoothed q and mixed targets, exact bypass equality to ordinary CE, and a deliberately invalid doubled count row. Fail closed if any check fails. During scoring assert target rows sum to one; both arms use identical source, initialization and batches; heldout docs are identical and model-only.",
+  "metric": "Ordinary heldout model-only BPB minus teacher-trained model-only BPB on the first eight deterministic heldout windows, pooled by token bytes; positive favors teacher.",
+  "forecast": "Point forecast +0.001 BPB, direction above zero. The 0.00525 offline prior is discounted because scoring is not training and Counts.lean proves no implication. A nonpositive result rejects transfer for this screen; any positive result is only a d4 screen, not end-to-end quality or speed evidence.",
+  "stop": "Stop before measurement on failed normalization/bypass/invalid control, changed pinned hashes, MPS absence, insufficient local docs, nonfinite loss, or heldout byte count zero. Run exactly one 64-update pair; no tuning, retries, downloads, extra seeds or follow-up arms. Record any execution failure as inconclusive.",
+  "holdout": "Heldout windows are row-group 1, never used to construct counts or update either model. No separate untouched source or seed claim; later validation requires a new child plan.",
+  "budget": "One local Apple MPS device; 2 arms x 64 optimizer steps, batch 2 x 64 tokens, d4 width 256; no download, no checkpoint persistence, no tuning. Wall limit 7200 seconds, one launch. Stop at 64 updates per arm.",
+  "command": "python3 tools/count_teacher_screen.py",
+  "priority_before": "medium, offline scorer gain exists but no teacher-training result",
+  "priority_after": "pending real paired model-only BPB screen"
+}
