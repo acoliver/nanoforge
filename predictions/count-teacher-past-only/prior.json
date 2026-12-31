@@ -1,0 +1,9 @@
+{
+  "id": "count-teacher-past-only",
+  "empirical_prior": "The parent independent replication recorded mean ordinary-minus-count +0.010306382833717986 BPB and mean shuffled-minus-count +0.0199863310 BPB across three paired seeds, but was formally inconclusive because its count table used the full training split, the complete adapter pilot was missing, and expected byte digests were not independently frozen. The earlier normalized-training study observed +0.00710309259 BPB ordinary-minus-count on one seed and 2,477 token-bytes. For this strict past-only child, discount these noncomparable observations and assign a numerical primary prior of +0.005 BPB ordinary-minus-count; it is not a claim that the parent met protocol or that the effect is established.",
+  "prior_value": 0.005,
+  "metric": "Mean paired ordinary-minus-count model-only heldout BPB over fresh seeds, with identical evaluation documents and token-byte denominator in each arm.",
+  "threshold": 0,
+  "expected_side": "above",
+  "control": "Separately record count-minus-condition-shuffled BPB in the same units. Prefix-specific benefit requires count to beat the shuffled control; a positive ordinary-minus-count alone cannot support that mechanism."
+}
