@@ -1,0 +1,43 @@
+{
+  "study": "row-staging-adamw-replay-runner",
+  "pinned_revision": "92d63d4e8bb4df75c3b71618f31ddde2378b2bcd",
+  "device": "CPU",
+  "torch": "2.9.1",
+  "dtype": "FP32",
+  "seeds": [1729, 2718],
+  "widths": [1, 7],
+  "schedule_count": 4,
+  "schedule_varied": true,
+  "initial_moments_nonzero": true,
+  "idle_steps": 2,
+  "reactivation_gradient_nonzero": true,
+  "tolerance": 2e-6,
+  "controls_valid": true,
+  "rows": [
+    {
+      "seed": 1729,
+      "width": 1,
+      "correct_replay_errors_weight_m_v": [0.0, 0.0, 0.0],
+      "correct_replay_max_abs": 0.0,
+      "naive_clock_only_errors_weight_m_v": [0.016620218753814697, 0.025807559490203857, 0.009676970541477203],
+      "naive_clock_only_max_abs": 0.025807559490203857,
+      "dense_clock": 4,
+      "lazy_clock": 4,
+      "naive_clock": 4
+    },
+    {
+      "seed": 2718,
+      "width": 7,
+      "correct_replay_errors_weight_m_v": [0.0, 0.0, 0.0],
+      "correct_replay_max_abs": 0.0,
+      "naive_clock_only_errors_weight_m_v": [0.04660940170288086, 0.058762937784194946, 0.02283385396003723],
+      "naive_clock_only_max_abs": 0.058762937784194946,
+      "dense_clock": 4,
+      "lazy_clock": 4,
+      "naive_clock": 4
+    }
+  ],
+  "gather_duplicate_ids": true,
+  "output_head_dense_update": true,
+  "source_loop_status": "invalid-measurement due to extra fields in stdout adapter JSON; child process exited 0, emitted one parseable object with status=ok and controls_valid=true. The custom result retained here is the completed measurement. No rerun was made."
+}
