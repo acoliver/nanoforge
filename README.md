@@ -8,6 +8,9 @@ Can we get a useful language model to a fixed quality sooner on one local machin
 
 | Need | Entry point |
 |---|---|
+| Browse mathematical models and proof scope | [Models](models/README.md) · [model map](docs/model.md) |
+| Read experiment reports and source evidence | [Reports](reports/README.md) · [current head-tail report](reports/head-tail-fresh-module-map.md) |
+| Understand forecast misses and improve the method | [Retrospectives](retrospectives/README.md) · [head-tail review](retrospectives/head-tail-predictiveness.md) |
 | Find prior work, exclusions and conditions for reopening | [Research register](studies/README.md) · [Sparse audit](studies/sparse/README.md) |
 | Define a credible prediction and a kill test | [Method and worked stride example](docs/method.md) |
 | Replace a kernel or a block | [Model map and proof obligations](docs/model.md) |

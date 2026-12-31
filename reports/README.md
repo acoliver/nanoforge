@@ -1,0 +1,27 @@
+# Experiment reports
+
+Reports summarize observed work and link to its immutable machine records. Do not copy JSON measurements into a second machine-readable ledger. The plan and prediction files under `plans/` and `predictions/`, compact observations under `studies/`, and outcomes under `outcomes/` remain the source records.
+
+## Current reports
+
+- [Fresh head-tail module-map durability](head-tail-fresh-module-map.md): corrected controls, a fresh forecast, first valid miss at seed 5111, and the limits of the result.
+- [Optimizer sensitivity comparison](optimizer-sensitivity.md): the measured one-step scalar comparison, four invalid attempts, and why a score hit still led to a stop decision.
+
+The older [study register](../studies/README.md) indexes prior work, exclusions, proofs, and source evidence. The prospective process and current scorecard live in [the operator loop](../docs/loop.md) and `python3 forge.py score`.
+
+## Report convention
+
+Use a short narrative with links, not a replacement data dump. Include the claim and frozen threshold, regime and controls, observed values with units, chronology, decision, uncertainty, and next action. Link the formal model separately from evidence. Distinguish an invalid/inconclusive attempt from a valid miss and distinguish the numerical score from the research decision.
+
+```markdown
+# <Study> report
+
+**Claim and frozen forecast:** <link to plan and forecast>
+**Regime and controls:** <what actually ran>
+**Result:** <first/primary outcome and units; link raw compact evidence>
+**Decision:** <score and research decision>
+**Limits:** <unobserved arms, assumptions, generalization>
+**Next:** <smallest legitimate action>
+**Formal scope:** <proof link and what it does not establish>
+**Retrospective:** <link when one exists>
+```

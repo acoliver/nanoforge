@@ -1,0 +1,29 @@
+# Mathematical models
+
+This directory holds reusable mathematical statements and their scope. It does not replace the Lean source or the study register. Keep formal definitions and proofs in `NanoForge/` or a study-specific Lean file, then link to them here. Keep measured constants and historical inequalities in the study that produced them.
+
+## Current map
+
+- [Model map and proof obligations](../docs/model.md) describes the modeled nanochat computation, its contracts, and the boundary between theorem and implementation.
+- [Full-support tiled-loss model](full-support-tiled-loss.md) gives the equation, assumptions, Lean proof chain, evidence, and current boundary; source declarations are [`tiledCE_spec`](../NanoForge/Vocabulary.lean#L13) and [`tiled_training`](../NanoForge/Vocabulary.lean#L35).
+- [Head-tail sensitivity witness](../studies/optimizer-sensitivity/OptimizerSensitivity.lean#zero_to_small_gradient_witness) is a scalar example of epsilon-sensitive normalized updates. It does not predict the observed model's gradient, drift, or cause of failure. See the [measured comparison](../reports/optimizer-sensitivity.md).
+- [Head-tail study boundary](../studies/head-tail/HeadTail.lean) records its Lean boundary. The fresh module-map miss is reported in [the study report](../reports/head-tail-fresh-module-map.md) and [retrospective](../retrospectives/head-tail-predictiveness.md).
+
+## Model record convention
+
+For each proposed model, state: object and units; assumptions and quantifiers; equation or Lean declaration; what is derived versus conjectured; a boundary case or counterexample; observable prediction; and links to proof, frozen forecast, evidence, outcome, and retrospective. Identify exactly where abstract arithmetic, finite precision, optimizer state, data, and wall-clock behavior enter. Never present a theorem as an empirical cause unless the experiment identifies that link.
+
+Use this short skeleton when a new model needs a landing page:
+
+```markdown
+# Model: <name>
+
+**Claim and regime:** <one sentence>
+**Definition:** <equation, units, quantifiers>
+**Assumptions:** <list>
+**Formal source:** <path#declaration>
+**Prediction:** <observable and direction/magnitude>
+**Boundary or counterexample:** <case>
+**Evidence chain:** <plan> · <forecast> · <raw evidence> · <outcome>
+**Scope:** <what this does not establish>
+```

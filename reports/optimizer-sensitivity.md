@@ -1,0 +1,7 @@
+# Optimizer sensitivity comparison report
+
+The [frozen plan](../plans/optimizer-sensitivity-measured.json) asked whether a one-update full-support tiled-loss comparison stayed below a 0.0002 parameter-discrepancy threshold on one named tensor. The [measured evidence](../studies/optimizer-sensitivity-measured/cpu.json) records seed 3121 on the pinned CPU setup. Tile 64 measured 1.341104507446289e-6 and tile 257 measured 1.9371509552001953e-6; both were below threshold. The maximum is the reported metric. The [outcome](../outcomes/optimizer-sensitivity-measured.json) is a score hit with research decision stop.
+
+Four earlier attempts were inconclusive before a valid comparison: optimizer membership errored before measurements; a prior/forecast commit mismatch blocked validation; backward ran inside `torch.no_grad()`; and a cycle-two prior had invalid chronology. They are listed in the [attempt archive](../archive/predictions/optimizer-sensitivity-attempts.json) and excluded from the empirical score. The tested result is one synthetic seed, one update, and one tensor. It says nothing about durability, quality, or runtime.
+
+The [Lean witness](../studies/optimizer-sensitivity/OptimizerSensitivity.lean#zero_to_small_gradient_witness) makes the sensitivity mechanism mathematically possible under its assumptions. It does not explain the observed tiny discrepancy. A future study must use the durability protocol and fresh labels; this report does not authorize another run.

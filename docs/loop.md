@@ -8,7 +8,9 @@ python3 forge.py next
 python3 forge.py show head-tail-durability
 ```
 
-Run `loop` at the start of a work session and after each commit that changes plans, prediction records, outcomes or evidence. Run `lint`, `history` and `score` before committing an outcome; run `check` for the repository verification pass. Keep one active study per branch. For a planned item, inspect the plan, implement and validate controls, then commit the plan and test before measurement. If the active study fails a control, stop and record `inconclusive`. Do not let the loop retry or advance a failed study.
+Run `loop` at the start of a work session and after each commit that changes plans, prediction records, outcomes or evidence. Run `lint`, `history` and `score` before committing an outcome; run `check` for the repository verification pass. Keep one active study per branch. Browse [mathematical models](../models/README.md), [experiment reports](../reports/README.md), and [retrospectives](../retrospectives/README.md) for human-readable summaries linked to source records.
+
+For NanoForge work, publish the active review branch regularly to `origin` when authorized: after a prior or major milestone, at forecast freeze **before measurements**, and when outcomes and retrospectives are committed. Keep one stable, discoverable live review ref so other tools can inspect the same branch. Push normally, without force, and verify the remote ref. Do not add an automatic push hook. This cadence applies to authorized NanoForge work only; preserve explicit-request publishing rules elsewhere. For a planned item, inspect the plan, implement and validate controls, then commit the plan and test before measurement. If the active study fails a control, stop and record `inconclusive`. Do not let the loop retry or advance a failed study.
 
 ## Phase gates and chronology
 

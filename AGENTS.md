@@ -20,6 +20,10 @@ Read [README](README.md), [the method](docs/method.md) and [proof map](docs/mode
 - Reject data leakage, uncharged recovery, post-hoc seed removal and inappropriate denominators. Include a bypass, a known effect and a deliberately invalid implementation. Check dense evaluation on the same text. Untouched seeds on reused text are a new seed check only.
 - Stop at the stated failure criterion. Reopen with a specific changed premise. If there is no legal informative experiment within the budget, record why and identify the first regime where the alternatives differ.
 
-## Repository conventions
+## Reports and mathematical models
 
-`studies/index.json` is the curated historical register. Update `studies/README.md` with `python3 forge.py render`. New plans and outcomes are discovered automatically. Use meaningful project-relative evidence paths, optionally followed by `#theoremName`. Avoid personal data, private paths, entire checkpoints, credentials, raw corpora and agent session dumps. Commit small, reviewable changes locally. Push or open a PR only when requested.
+Use `models/` for a readable index of mathematical claims and links to Lean definitions; keep reusable proof source in `NanoForge/`, study-specific proof source and measured constants under `studies/`. Use `reports/` for concise narratives that link, rather than duplicate, plans, forecasts, evidence, outcomes and proofs. Use `retrospectives/` to assess forecast accuracy after outcomes, separate observations from explanations, and make a concrete next decision. Start from the directory conventions and examples in each index. Keep `studies/index.json` as the curated historical register and update `studies/README.md` with `python3 forge.py render`.
+
+## Repository conventions and publishing
+
+New plans and outcomes are discovered automatically. Use meaningful project-relative evidence paths, optionally followed by `#theoremName`. Avoid personal data, private paths, entire checkpoints, credentials, raw corpora and agent session dumps. Commit small, reviewable changes. For this NanoForge project, Andrew authorized regular pushes of the active review topic branch to `origin`: publish after prior or major milestones, at the committed forecast freeze before comparison, and after outcomes and retrospectives are committed. Keep one stable discoverable live review branch/ref; do not force-push, publish tags, or add an automatic push hook. This project-specific authorization does not change explicit-request rules for other repositories or work.

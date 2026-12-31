@@ -1,0 +1,11 @@
+# Retrospectives
+
+A retrospective explains prediction quality and process choices after the outcome is known. It should not rewrite a frozen forecast or claim the explanation was predicted. Anchor each explanation in the registered evidence, state alternatives, identify a test that can discriminate them, and record what would change the decision.
+
+## Current
+
+- [Why head-tail durability was not predictive in magnitude](head-tail-predictiveness.md): separates the invalid interrupted attempt from the valid fresh module-map miss, reviews scorecard before/after error, and sets a bounded next trigger.
+
+## Retrospective convention
+
+Cover: original prediction and priority; valid versus invalid attempts; numeric before/after accuracy with denominator and limits; likely explanations versus established facts; alternatives and controls; what could have been done earlier; changes to method; a concrete decision, test, and trigger. Do not turn post-outcome explanation into a successful forecast.
