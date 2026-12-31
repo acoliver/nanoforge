@@ -1,0 +1,271 @@
+{
+  "torch": "2.9.1",
+  "device": "cpu",
+  "threads": 1,
+  "rows": [
+    {
+      "seed": 3111,
+      "tile": 64,
+      "checkpoints": [
+        {
+          "step": 1,
+          "loss": 0.0,
+          "gradient": 1.4901161193847656e-08,
+          "gradient_tensor": "lm_head.weight",
+          "parameter": 2.8088688850402832e-05,
+          "parameter_tensor": "value_embeds.0.weight",
+          "optimizer_state": 8.149072527885437e-09,
+          "optimizer_tensor": "optimizer.state.11.second_momentum_buffer",
+          "logits_second_input": 1.4901161193847656e-07,
+          "finite": true
+        },
+        {
+          "step": 4,
+          "loss": 0.0,
+          "gradient": 1.4528632164001465e-07,
+          "gradient_tensor": "lm_head.weight",
+          "parameter": 0.0003102421760559082,
+          "parameter_tensor": "value_embeds.0.weight",
+          "optimizer_state": 2.3096799850463867e-07,
+          "optimizer_tensor": "optimizer.state.9.second_momentum_buffer",
+          "logits_second_input": 1.6689300537109375e-06,
+          "finite": true
+        },
+        {
+          "step": 16,
+          "loss": 7.62939453125e-06,
+          "gradient": 9.036064147949219e-05,
+          "gradient_tensor": "x0_lambdas",
+          "parameter": 0.059619903564453125,
+          "parameter_tensor": "value_embeds.2.weight",
+          "optimizer_state": 1.0851770639419556e-05,
+          "optimizer_tensor": "optimizer.state.4.exp_avg",
+          "logits_second_input": 0.0002149343490600586,
+          "finite": true
+        }
+      ],
+      "omission_gap": 0.003890514373779297,
+      "dense_repeat": 0.0
+    },
+    {
+      "seed": 3111,
+      "tile": 257,
+      "checkpoints": [
+        {
+          "step": 1,
+          "loss": 0.0,
+          "gradient": 7.450580596923828e-09,
+          "gradient_tensor": "lm_head.weight",
+          "parameter": 2.847611904144287e-05,
+          "parameter_tensor": "value_embeds.0.weight",
+          "optimizer_state": 1.30385160446167e-08,
+          "optimizer_tensor": "optimizer.state.11.second_momentum_buffer",
+          "logits_second_input": 1.4901161193847656e-07,
+          "finite": true
+        },
+        {
+          "step": 4,
+          "loss": 0.0,
+          "gradient": 1.7136335372924805e-07,
+          "gradient_tensor": "lm_head.weight",
+          "parameter": 0.0002871900796890259,
+          "parameter_tensor": "value_embeds.0.weight",
+          "optimizer_state": 8.754432201385498e-07,
+          "optimizer_tensor": "optimizer.state.9.second_momentum_buffer",
+          "logits_second_input": 8.940696716308594e-07,
+          "finite": true
+        },
+        {
+          "step": 16,
+          "loss": 5.7220458984375e-06,
+          "gradient": 9.880959987640381e-05,
+          "gradient_tensor": "x0_lambdas",
+          "parameter": 0.162447988986969,
+          "parameter_tensor": "value_embeds.2.weight",
+          "optimizer_state": 1.3768672943115234e-05,
+          "optimizer_tensor": "optimizer.state.4.exp_avg",
+          "logits_second_input": 0.0002624392509460449,
+          "finite": true
+        }
+      ],
+      "omission_gap": 0.003890514373779297,
+      "dense_repeat": 0.0
+    },
+    {
+      "seed": 3112,
+      "tile": 64,
+      "checkpoints": [
+        {
+          "step": 1,
+          "loss": 0.0,
+          "gradient": 7.450580596923828e-09,
+          "gradient_tensor": "lm_head.weight",
+          "parameter": 0.0003044605255126953,
+          "parameter_tensor": "value_embeds.2.weight",
+          "optimizer_state": 6.705522537231445e-08,
+          "optimizer_tensor": "optimizer.state.9.second_momentum_buffer",
+          "logits_second_input": 2.086162567138672e-07,
+          "finite": true
+        },
+        {
+          "step": 4,
+          "loss": 0.0,
+          "gradient": 2.8312206268310547e-07,
+          "gradient_tensor": "lm_head.weight",
+          "parameter": 0.0007342100143432617,
+          "parameter_tensor": "value_embeds.2.weight",
+          "optimizer_state": 1.6391277313232422e-07,
+          "optimizer_tensor": "optimizer.state.9.second_momentum_buffer",
+          "logits_second_input": 1.0132789611816406e-06,
+          "finite": true
+        },
+        {
+          "step": 16,
+          "loss": 4.1484832763671875e-05,
+          "gradient": 4.3392181396484375e-05,
+          "gradient_tensor": "x0_lambdas",
+          "parameter": 0.9935164451599121,
+          "parameter_tensor": "value_embeds.0.weight",
+          "optimizer_state": 1.625344157218933e-05,
+          "optimizer_tensor": "optimizer.state.9.second_momentum_buffer",
+          "logits_second_input": 0.0006154179573059082,
+          "finite": true
+        }
+      ],
+      "omission_gap": 0.0039043426513671875,
+      "dense_repeat": 0.0
+    },
+    {
+      "seed": 3112,
+      "tile": 257,
+      "checkpoints": [
+        {
+          "step": 1,
+          "loss": 0.0,
+          "gradient": 7.450580596923828e-09,
+          "gradient_tensor": "lm_head.weight",
+          "parameter": 0.00024697184562683105,
+          "parameter_tensor": "value_embeds.2.weight",
+          "optimizer_state": 3.725290298461914e-08,
+          "optimizer_tensor": "optimizer.state.9.second_momentum_buffer",
+          "logits_second_input": 1.7881393432617188e-07,
+          "finite": true
+        },
+        {
+          "step": 4,
+          "loss": 0.0,
+          "gradient": 2.384185791015625e-07,
+          "gradient_tensor": "lm_head.weight",
+          "parameter": 0.0005958676338195801,
+          "parameter_tensor": "value_embeds.2.weight",
+          "optimizer_state": 8.195638656616211e-08,
+          "optimizer_tensor": "optimizer.state.9.second_momentum_buffer",
+          "logits_second_input": 2.086162567138672e-06,
+          "finite": true
+        },
+        {
+          "step": 16,
+          "loss": 4.9591064453125e-05,
+          "gradient": 5.8978796005249023e-05,
+          "gradient_tensor": "x0_lambdas",
+          "parameter": 1.9433602094650269,
+          "parameter_tensor": "transformer.wte.weight",
+          "optimizer_state": 1.9729137420654297e-05,
+          "optimizer_tensor": "optimizer.state.9.second_momentum_buffer",
+          "logits_second_input": 0.0007469356060028076,
+          "finite": true
+        }
+      ],
+      "omission_gap": 0.0039043426513671875,
+      "dense_repeat": 0.0
+    },
+    {
+      "seed": 3113,
+      "tile": 64,
+      "checkpoints": [
+        {
+          "step": 1,
+          "loss": 0.0,
+          "gradient": 1.4901161193847656e-08,
+          "gradient_tensor": "lm_head.weight",
+          "parameter": 0.0001354813575744629,
+          "parameter_tensor": "transformer.wte.weight",
+          "optimizer_state": 4.842877388000488e-08,
+          "optimizer_tensor": "optimizer.state.9.second_momentum_buffer",
+          "logits_second_input": 2.0518898963928223e-05,
+          "finite": true
+        },
+        {
+          "step": 4,
+          "loss": 0.0,
+          "gradient": 1.30385160446167e-07,
+          "gradient_tensor": "lm_head.weight",
+          "parameter": 0.00043445825576782227,
+          "parameter_tensor": "transformer.wte.weight",
+          "optimizer_state": 3.427267074584961e-07,
+          "optimizer_tensor": "optimizer.state.9.second_momentum_buffer",
+          "logits_second_input": 1.864740625023842e-05,
+          "finite": true
+        },
+        {
+          "step": 16,
+          "loss": 1.0013580322265625e-05,
+          "gradient": 2.800673246383667e-05,
+          "gradient_tensor": "lm_head.weight",
+          "parameter": 0.008744299411773682,
+          "parameter_tensor": "value_embeds.0.weight",
+          "optimizer_state": 5.630310624837875e-06,
+          "optimizer_tensor": "optimizer.state.0.exp_avg",
+          "logits_second_input": 0.0002116858959197998,
+          "finite": true
+        }
+      ],
+      "omission_gap": 0.003910541534423828,
+      "dense_repeat": 0.0
+    },
+    {
+      "seed": 3113,
+      "tile": 257,
+      "checkpoints": [
+        {
+          "step": 1,
+          "loss": 0.0,
+          "gradient": 7.450580596923828e-09,
+          "gradient_tensor": "lm_head.weight",
+          "parameter": 0.00014603137969970703,
+          "parameter_tensor": "transformer.wte.weight",
+          "optimizer_state": 5.587935447692871e-08,
+          "optimizer_tensor": "optimizer.state.9.second_momentum_buffer",
+          "logits_second_input": 8.881092071533203e-06,
+          "finite": true
+        },
+        {
+          "step": 4,
+          "loss": 0.0,
+          "gradient": 1.043081283569336e-07,
+          "gradient_tensor": "lm_head.weight",
+          "parameter": 0.00046831369400024414,
+          "parameter_tensor": "transformer.wte.weight",
+          "optimizer_state": 2.868473529815674e-07,
+          "optimizer_tensor": "optimizer.state.9.second_momentum_buffer",
+          "logits_second_input": 1.6182661056518555e-05,
+          "finite": true
+        },
+        {
+          "step": 16,
+          "loss": 1.430511474609375e-06,
+          "gradient": 1.859944313764572e-05,
+          "gradient_tensor": "transformer.h.2.attn.c_proj.weight",
+          "parameter": 0.0010884404182434082,
+          "parameter_tensor": "value_embeds.2.weight",
+          "optimizer_state": 1.3718381524085999e-06,
+          "optimizer_tensor": "optimizer.state.0.exp_avg",
+          "logits_second_input": 3.331899642944336e-05,
+          "finite": true
+        }
+      ],
+      "omission_gap": 0.003910541534423828,
+      "dense_repeat": 0.0
+    }
+  ]
+}

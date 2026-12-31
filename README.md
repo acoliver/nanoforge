@@ -2,7 +2,7 @@
 
 Can we get a useful language model to a fixed quality sooner on one local machine? Start with [the pinned nanochat fork](https://github.com/acoliver/nanochat/tree/92d63d4e8bb4df75c3b71618f31ddde2378b2bcd). Measure time from initialization to held-out quality under a memory cap. A model that fits where the baseline cannot is a separate, useful result.
 
-**Current decision.** No end-to-end speed improvement is established. The [first prospective check](outcomes/head-parity.json) passed six CPU comparisons for a full-vocabulary tiled loss. Tiny gradient differences produced a much larger discrepancy in one updated embedding. Check multiple steps before optimizing a kernel. The [earlier restricted-vocabulary pilot](studies/README.md#sparse-objective--stop) lost to dense training in all 12 pairs.
+**Current decision.** No end-to-end speed improvement is established. The [first prospective check](outcomes/head-parity.json) passed six one-step CPU comparisons for a full-vocabulary tiled loss. The [head-tail follow-up](outcomes/head-tail.json) failed its frozen parameter limit by step 4, with much larger parameter drift by step 16. Do not promote this implementation to profiling. Lean proves ordered full-support objective identity under abstract operations, not floating-point or optimizer durability. The [earlier restricted-vocabulary pilot](studies/README.md#sparse-objective--stop) lost to dense training in all 12 pairs.
 
 ## Start here
 
@@ -12,7 +12,7 @@ Can we get a useful language model to a fixed quality sooner on one local machin
 | Define a credible prediction and a kill test | [Method and worked stride example](docs/method.md) |
 | Replace a kernel or a block | [Model map and proof obligations](docs/model.md) |
 | Assign a local LLxprt session | [Agent instructions](AGENTS.md) · [First assignments](LLXPRT.md) |
-| See a forecast frozen before a result | [Plan](plans/head-parity.json) · [test](tools/head.py) · [raw pairs](studies/head/cpu.json) · [decision](outcomes/head-parity.json) |
+| See the full-support head forecasts and results | [One-step plan and outcome](plans/head-parity.json) · [head-tail plan and outcome](plans/head-tail.json) · [head-tail test](tools/head_tail.py) · [observations](studies/head-tail/cpu-observations.json) · [Lean boundary](studies/head-tail/HeadTail.lean) |
 
 ```mermaid
 flowchart TD

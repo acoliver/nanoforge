@@ -1,0 +1,16 @@
+{
+  "plan_sha256": "5c3fdd5506e9f011a1ff98c0737bac5dc48b25be5fbca9e356a7f0b21a20e97e",
+  "revision": "aa7b95126e15341eacd8f86a2b81b0b997541dda",
+  "observations": "All six seed/tile pairs completed. Dense-repeat was exactly 0 and unused-class omission gaps ranged 0.00389051\u20130.00391054. All values were finite. The first forecast miss was seed 3111, tile 64, step 4: value_embeds.0.weight max parameter difference 0.000310242, above 0.0002. At step 16, maximum parameter difference reached 1.94336 (seed 3112, tile 257, transformer.wte.weight). Across all checkpoints: CE 0\u20134.95911e-5, gradient 7.45058e-9\u20139.88096e-5, optimizer-state tensor/scalar max 8.14907e-9\u20131.97291e-5, second-input logits 1.49012e-7\u20137.46936e-4. The run continued after the first miss because the committed harness did not enforce early stopping. The additional rows are retained and are not a changed forecast.",
+  "mechanism": "The support and omission controls worked, and the Lean theorem establishes exact objective identity for a complete ordered support under abstract operations. Empirically, arithmetic-order differences remained small in loss and optimizer state but accumulated into parameter discrepancies beyond the frozen limit by step 4 and much larger weight divergence by step 16. This does not establish which optimizer operation dominates the drift.",
+  "quality": "No language-data validation, learning-quality measurement or convergence claim. This is a synthetic numerical failure of the frozen durability forecast.",
+  "cost": "Local CPU only, one thread, three paired seeds, two tile widths, up to 16 updates. No timing or peak-memory claim was measured.",
+  "decision": "stop",
+  "limits": "PyTorch 2.9.1 CPU FP32 on one synthetic d64, three-layer setup. The first miss is at step 4 for seed 3111/tile 64. The observed continuation after that miss violates the plan's stop rule; later rows are retained as additional observations, not used to revise the decision. No mixed precision, accelerator, corpus, quality or speed result. Lean does not predict floating-point tolerances or optimizer sensitivity.",
+  "next": "Do not promote or tune this implementation. A child study may isolate optimizer amplification at the first failing seed/width using an independent, preregistered replay and compare loss/gradient operation-order effects against update sensitivity. Keep this result unchanged. Any device profile waits for a passing durability test.",
+  "evidence": [
+    "studies/head-tail/cpu.json",
+    "studies/head-tail/HeadTail.lean#tailSplitCE_eq_dense",
+    "tools/head_tail.py"
+  ]
+}
