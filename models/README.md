@@ -10,6 +10,7 @@ This directory holds reusable mathematical statements and their scope. It does n
 - [Normalized prefix-count training target](count-teacher-training-screen.md) links the `Counts.lean` scoring/training counterexample to the first frozen d4 screen.
 - [Independent prefix-count replication](count-teacher-prefix-counts.md) records the three-seed BPB contrasts, Lean lookup boundary, timing and incomplete control gates.
 - [AdamW lazy row replay](adamw-lazy-row-replay.md) proves ordered replay equality and the finite m-step clock law, with a pinned CPU screen and the cost of final flushes.
+- [Past-only count-teacher child](count-teacher-past-only-child.md) links the frozen online-count forecast to its token-byte preflight failure and unmeasured boundary.
 - [Actual batch row trace series](actual-batch-row-trace-series.md) defines logical row-step accounting over 64 local batches, links the conditional Lean replay theorem, and records the unscored trace boundary.
 - [Head-tail study boundary](../studies/head-tail/HeadTail.lean) records its Lean boundary. The fresh module-map miss is reported in [the study report](../reports/head-tail-fresh-module-map.md) and [retrospective](../retrospectives/head-tail-predictiveness.md).
 - [Synthetic centered-spectrum reconstruction](stride-four-centered-spectrum.md) states the stipulated spectrum arithmetic, Lean scope, unscored raw output, and boundary against real checkpoint claims.

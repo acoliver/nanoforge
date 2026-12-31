@@ -10,6 +10,7 @@ A retrospective explains prediction quality and process choices after the outcom
 - [Actual batch row trace series](actual-batch-row-trace-series.md): reviews the weak count forecast, large observed replay total, and unscored data-digest protocol miss.
 - [Stride-four spectrum forecast](stride-four-spectrum.md): reviews the unscored raw gap, wrong 9r-control expectation, and the decision not to retry.
 
+- [Past-only count-teacher child](count-teacher-past-only-child.md): reviews the +0.005 BPB forecast as untested after a token-byte preflight failure and sets a no-rerun next action.
 ## Retrospective convention
 
 Cover: original prediction and priority; valid versus invalid attempts; numeric before/after accuracy with denominator and limits; likely explanations versus established facts; alternatives and controls; what could have been done earlier; changes to method; a concrete decision, test, and trigger. Do not turn post-outcome explanation into a successful forecast.

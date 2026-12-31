@@ -315,3 +315,15 @@ One shard. No full toy adapter fixture, frozen expected token-byte digest, stric
 **Next.** Use a new child on a different shard with the missing preflight, toy-adapter, document-exclusion and strict causality gates before any comparison.
 
 [count-teacher-independent-replication.json](../plans/count-teacher-independent-replication.json) · [forecast.json](../predictions/count-teacher-independent-replication/forecast.json) · [result.json](../predictions/count-teacher-independent-replication/result.json) · [evidence.json](count-teacher-independent-replication/evidence.json) · [prefixKey_causal](count-teacher-independent-replication/CountTeacherReplication.lean#L17) · [count-teacher-prefix-counts.md](../models/count-teacher-prefix-counts.md) · [count-teacher-independent-replication.md](../reports/count-teacher-independent-replication.md) · [count-teacher-independent-replication.md](../retrospectives/count-teacher-independent-replication.md)
+
+## count-teacher-past-only-child-audit · audit
+
+**A genuinely online past-only count teacher improves d4 heldout model-only BPB over ordinary training and a continuation-ID permutation control.**
+
+The single authorized launch stopped during preflight because the pinned token-byte table contains a nonpositive entry. Fingerprints and the synthetic adapter pilot passed, but no model initialized and no BPB contrast was measured. The result is inconclusive, not a forecast miss.
+
+No paired BPBs, permutation contrast, statistical interval, model-arm cost, or memory measurement. The failure occurred before MPS model execution. Do not rerun this frozen study.
+
+**Next.** A new child must inspect token-byte special-token semantics, define BPB-consistent handling for zero-byte tokens, test the case, and freeze a new forecast before comparison.
+
+[count-teacher-past-only-child.json](../plans/count-teacher-past-only-child.json) · [forecast.json](../predictions/count-teacher-past-only-child/forecast.json) · [result.json](../predictions/count-teacher-past-only-child/result.json) · [evidence.json](count-teacher-past-only-child/evidence.json) · [count-teacher-past-only-child.md](../models/count-teacher-past-only-child.md) · [count-teacher-past-only-child.md](../reports/count-teacher-past-only-child.md) · [count-teacher-past-only-child.md](../retrospectives/count-teacher-past-only-child.md)

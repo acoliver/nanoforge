@@ -1,0 +1,20 @@
+{
+  "plan_sha256": "07ea320cf8821984150b2fdcb5c325ce3cf95fc4961364bd1c1219e49178b0e7",
+  "revision": "d6dd374f36f7177ffcb3117811447e2d385b4a4b",
+  "observations": "One bounded forge loop launch was attempted with the frozen command. The child exited status 1 at token-byte validation. Fingerprints matched and the synthetic adapter pilot passed, but the pinned token-byte table had at least one entry <= 0. The run stopped before model initialization, optimizer updates, or BPB evaluation. No seed or arm comparison was observed.",
+  "mechanism": "Unresolved. The run did not test whether causal past-only count targets improve over ordinary training or the continuation-ID permutation control.",
+  "quality": "No heldout BPB values or paired contrasts exist. The prediction result's numeric 0 is an unavailable-value placeholder because controls_valid is false.",
+  "cost": "The failed child consumed 2.484 seconds of loop wall time through preflight. No model-arm runtime, training cost, or peak memory was measured; Apple MPS execution was not reached.",
+  "decision": "inconclusive",
+  "limits": "The failure exposed an unverified assumption in the harness: it requires every token_bytes entry to be positive, although the pinned table contains a nonpositive entry. The frozen SHA-256 values did match. No real model comparison ran, so neither the +0.005 BPB forecast nor its contrast with permutation can be evaluated. The local loop record contains machine-specific traceback paths and is not included in committed evidence.",
+  "next": "Do not rerun this frozen study. Inspect pinned token-byte special-token semantics in a new child protocol, specify how zero-byte tokens are excluded or handled in a way consistent with BPB, add a fixture for that case, and freeze a new forecast before any comparison.",
+  "evidence": [
+    "plans/count-teacher-past-only-child.json",
+    "predictions/count-teacher-past-only-child/forecast.json",
+    "studies/count-teacher-past-only-child/data-fingerprints.json",
+    "studies/count-teacher-past-only-child/evidence.json",
+    "tools/count_teacher_past_only.py",
+    "tools/test_count_teacher_past_only.py",
+    "studies/scale/Counts.lean#no_training_implication"
+  ]
+}
