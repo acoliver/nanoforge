@@ -1,0 +1,10 @@
+{
+  "id": "nf-adam-margin-epsilon",
+  "prior_commit": "57ec21ec1e939b2bcfbc7a2a857e264ea767434c",
+  "forecast_value": 25.0,
+  "measurement": "Decimal scalar conditional-bound ratio B(eps)/B(9*eps), with eps=1e-8, fixed d and lr, independently checked against pinned torch CPU FP32 at eps and 9eps",
+  "lean": "studies/nf-adam-margin-epsilon/AdamMarginEpsilon.lean#positiveMarginCrossMultiply",
+  "lean_sha256": "043e4d53acce4cc71c321df1cd9e1cba8d96e80a5df3dad24e86850e2713df4e",
+  "scope": "Exact scalar mathematical bound ratio only. The numerical backend checks assess scalar implementation agreement; real model applicability is conditional on the pre-update coverage gate and cannot certify uncovered coordinates or training outcomes.",
+  "assumptions": "Positive epsilon; zero initial Adam moments; first step; same-sign gradients with magnitudes at least the stated margin; fixed gradient difference and learning rate; identical initial scalar parameter and decoupled weight decay. Factor 25 belongs to the bound, not measured update differences."
+}

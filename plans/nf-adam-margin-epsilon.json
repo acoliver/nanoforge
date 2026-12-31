@@ -11,7 +11,7 @@
   "stop": "Stop the scalar stage on failed Lean, Decimal, backend control, or parser adapter. Stop before any model post-step comparison if coverage is <80% on any seed. No seed replacement, tuning, retry, threshold/precision changes or post-hoc exclusions. Nonfinite data or missing control is inconclusive.",
   "holdout": "Disposable synthetic tokens only; fresh seeds 76001, 76002, 76003; pinned model source via /Volumes/ext3/acoliver/projects/nanochat/branch-1/nanochat-pinned; only value_embeds.0.weight; tile widths 64 and 257. Seeds support an applicability screen, not data or quality generalization.",
   "budget": "One local CPU launch, at most three seeds and two tile widths, one update per arm, no downloads or training. Keep raw logs under runs/nf-adam-margin-epsilon-cpu.log and compact evidence under studies/nf-adam-margin-epsilon/evidence.json. TMP/cache under /Volumes/ext3/nanoforge-cache.",
-  "command": "[\"python3\",\"tools/adam_margin_scalar.py\"]",
+  "command": "[\"python3\",\"tools/adam_margin_scalar_epsilon.py\"]",
   "priority_before": "Medium: prior conditional-coordinate bound excess was small on its measured subset, but 9,312 coordinates were outside the prior positive same-sign condition and no prior 9eps coverage was measured.",
   "priority_after": "Advance the conditional scalar claim if exact proof and both numerical checks pass. Advance empirical applicability only if all frozen coverage and controls pass; no tensor-wide claim either way."
 }
