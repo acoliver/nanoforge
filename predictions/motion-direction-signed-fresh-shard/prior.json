@@ -1,0 +1,9 @@
+{
+  "id": "motion-direction-signed-fresh-shard",
+  "empirical_prior": "The previous row-group 35/36 numerical result is not scoreable because the frozen fit-only axis-invariance control was absent and its later fixture was invalid. It supplies no signed estimate for this fresh cohort; use a neutral zero prior rather than its raw contrast.",
+  "prior_value": 0.0,
+  "metric": "Relative held-out source-token JS(160,256) MSE reduction from adding the fit-only signed projection over unchanged D05 and movement controls.",
+  "threshold": 0.05,
+  "expected_side": "above",
+  "control": "Independent row-groups 40 and 41; full exact UTF-8 duplicate exclusion against the complete training and earlier validation shards; validated Forge adapter preflight and test-label perturbation invariance fixture must pass before measurement."
+}
