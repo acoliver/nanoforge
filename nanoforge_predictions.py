@@ -106,7 +106,33 @@ def create_result(key):
                                 'evidence': 'TODO', 'evidence_sha256': 'TODO'}, indent=2) + '\n')
     print(path)
 
+def validate_archive():
+    path = Path('archive/predictions/optimizer-sensitivity-attempts.json')
+    if not path.exists():
+        return 0
+    attempts = read(path)
+    require(isinstance(attempts, list), 'Invalid archived prediction attempts')
+    for attempt in attempts:
+        require(set(attempt) == {'id', 'status', 'reason', 'prior_commit',
+                                 'forecast_commit', 'plan_commit', 'evidence'},
+                'Invalid archived prediction attempt fields')
+        require(slug.fullmatch(attempt['id']) and attempt['status'] == 'inconclusive'
+                and isinstance(attempt['reason'], str) and attempt['reason'].strip()
+                and isinstance(attempt['evidence'], str) and attempt['evidence'].strip(),
+                'Invalid archived prediction attempt ' + str(attempt.get('id')))
+        for key in ('prior_commit', 'forecast_commit', 'plan_commit'):
+            commit = attempt[key]
+            require(isinstance(commit, str) and re.fullmatch('[0-9a-f]{40}', commit)
+                    and sp.run(['git', 'cat-file', '-e', commit + '^{commit}'],
+                               stdout=sp.DEVNULL, stderr=sp.DEVNULL).returncode == 0,
+                    'Invalid archived commit link ' + str(attempt['id']) + ' / ' + key)
+    return len(attempts)
+
+
 def score():
+    archived = validate_archive()
+    if archived:
+        print(f'Archived inconclusive attempts: {archived} (excluded from score)')
     records = sorted(Path('predictions').glob('*/prior.json')) if Path('predictions').exists() else []
     if not records:
         print('No prospective studies')

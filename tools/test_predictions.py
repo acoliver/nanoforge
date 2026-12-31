@@ -24,6 +24,9 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
     }]))
     (root / 'studies/history.lean').write_text('theorem oldFinding : 1 = 1 := rfl\n')
     (root / 'predictions').mkdir()
+    archive = root / 'archive/predictions'
+    archive.mkdir(parents=True)
+    archive.joinpath('optimizer-sensitivity-attempts.json').write_text(json.dumps([]))
     (root / 'studies/README.md').write_text('')
     (root / '.gitignore').write_text('')
     def run(*args, fail=None):
@@ -40,6 +43,14 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
     run('git', 'add', '.')
     run('git', 'commit', '-qm', 'historical register fixture')
     assert 'historical' in run(sys.executable, 'forge.py', 'list')
+    base_commit = run('git', 'rev-parse', 'HEAD').strip()
+    archive.joinpath('optimizer-sensitivity-attempts.json').write_text(json.dumps([{
+        'id': 'invalid-attempt', 'status': 'inconclusive', 'reason': 'No measurement ran.',
+        'prior_commit': base_commit, 'forecast_commit': base_commit,
+        'plan_commit': base_commit, 'evidence': 'studies/history.lean'
+    }]))
+    run('git', 'add', '.')
+    run('git', 'commit', '-qm', 'archive an inconclusive attempt')
 
     def commit(message):
         run('git', 'add', '.')
@@ -88,6 +99,14 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
     assert 'failed-control: inconclusive' in output and 'research=stop' in output
     assert 'no-change: hit; research=advance; before-error=1; after-error=1; no-change=true' in output
     assert 'Review due: 5 adjudicated studies' in output
+    assert 'Archived inconclusive attempts: 1 (excluded from score)' in output
+    archive_path = archive / 'optimizer-sensitivity-attempts.json'
+    archive_data = json.loads(archive_path.read_text())
+    archive_data[0]['status'] = 'miss'
+    archive_path.write_text(json.dumps(archive_data))
+    run(sys.executable, 'forge.py', 'score', fail='Invalid archived prediction attempt')
+    archive_data[0]['status'] = 'inconclusive'
+    archive_path.write_text(json.dumps(archive_data))
 
     run(sys.executable, 'forge.py', 'prior', 'pending')
     pending_path = root / 'predictions/pending/prior.json'

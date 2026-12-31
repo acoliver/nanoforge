@@ -12,6 +12,8 @@ Use this scorecard for new studies only. Existing register entries and completed
 
 Use a new ID for each changed question or forecast. Do not edit a prior or forecast after its stage commit. The checker verifies committed content, commit ancestry, the cited Lean source and its hash, and the later evidence commit and digest. Missing, future-dated or changed source or evidence is rejected. A forecast without a result stays unobserved. Do not fill results from historical runs.
 
+Invalid frozen attempts stay intact under `archive/predictions/`, with an explicit `inconclusive` reason and links to their prior, forecast and plan commits in `archive/predictions/optimizer-sensitivity-attempts.json`. They are validated and reported as excluded from score. Do not archive an active record merely to avoid a validation failure; active records still fail the normal checks.
+
 At five adjudicated studies, `score` announces that review is due. Inspect hit/miss rates, inconclusive controls, before/after errors, threshold choices and whether the forecast changed the decision. Keep the review in the study discussion or research register; this scorecard does not mark a review complete. The count of proofs is not a prediction score, and a hit does not establish that Lean caused the accuracy.
 
 ## Exact new-study format

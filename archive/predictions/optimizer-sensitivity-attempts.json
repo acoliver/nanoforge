@@ -4,7 +4,7 @@
     "status": "inconclusive",
     "reason": "The frozen harness failed in optimizer parameter-group lookup before computing any compared loss, gradient, or parameter update.",
     "prior_commit": "350396c288b878a5803f1ed326dff07406a97180",
-    "forecast_commit": "0f9007e8a7d7c04fa8c27dcdf4f86b8f23010847",
+    "forecast_commit": "0f9007e1b5316816d4eb0feb6048e3806144917e",
     "plan_commit": "9c6a01584616ee6292aac1e3b3a4b41fec443fb7",
     "evidence": "runs/optimizer-sensitivity-cpu.log"
   },
@@ -12,9 +12,9 @@
     "id": "optimizer-sensitivity-retry",
     "status": "inconclusive",
     "reason": "Score validation rejected the frozen forecast because its prior_commit did not match the committed prior. No measurement was run.",
-    "prior_commit": "7ee6ddb7c0a3bb0a036131042d8e50a608454d31",
-    "forecast_commit": "e75fc577b861f9a9a317796d7d1bc8eef7a36320",
-    "plan_commit": "7ec3d6f23f3e0e3e134886ebedaf82ae39fcbb95",
+    "prior_commit": "7ee6ddbe25d9bf4cb8620caa73760b8a70550cf5",
+    "forecast_commit": "e75fc572c701dcedd381e4468ac738c610d0371f",
+    "plan_commit": "7ec3d6f3bbf64b6ea00685b459d75805df888992",
     "evidence": "plans/optimizer-sensitivity-retry.json"
   },
   {
@@ -25,5 +25,14 @@
     "forecast_commit": "2655e6d08ef8842759ac6a0635449787c6d9a964",
     "plan_commit": "677519a95c30a9403d67b0741f76dda4b3768663",
     "evidence": "archive/predictions/optimizer-sensitivity-final/forecast.json"
+  },
+  {
+    "id": "optimizer-sensitivity-cycle2",
+    "status": "inconclusive",
+    "reason": "The cycle-two forecast recorded an incorrect prior_commit hash and failed strict chronology validation before measurement. It remains unscored.",
+    "prior_commit": "bbad76766c1b0af446c5983f64b5b76550d165c2",
+    "forecast_commit": "0d0d30786190d8d1dfc73754a73739aee99b6a57",
+    "plan_commit": "d153a6c4c727132edec589a340bb98fd93185591",
+    "evidence": "archive/predictions/optimizer-sensitivity-cycle2/forecast.json"
   }
 ]
