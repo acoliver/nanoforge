@@ -16,7 +16,7 @@ Recorded per-arm training and evaluation time was 6.55 seconds ordinary, 17.24 s
 
 The training count table was built from the declared 256 training documents, with no validation text. The lookup key and label are adjacent tokens within the same document. Since the full training split's bigram counts are available to each training position, this is not an online table limited to past training examples. Other studies' exact document identifiers were not available for exclusion. Therefore this run does not establish strict online-causal counts or complete exclusion of every prior study document.
 
-The preflight checked pinned GPT, optimizer, data-loader, tokenizer and shard hashes. The token-byte-table hash was recorded but did not have an independently frozen expected digest. Runtime target masses passed, and the fixture detected an invalid distribution and checked the ordinary no-op path. The Lean file proves an abstract prefix-key property; it does not certify the loader or numeric target construction. See the raw evidence for the full per-window outcomes and fingerprints.
+The preflight checked pinned GPT, optimizer, data-loader, tokenizer and shard hashes. The token-byte-table hash was recorded but did not have an independently frozen expected digest. Runtime target masses passed, and the fixture detected an invalid distribution and checked the ordinary no-op path. The Lean file proves an abstract prefix-key property; it does not certify the loader or numeric target construction. The prior was committed after initial plan, Lean and fixture work, although before the quantitative forecast and model comparisons, so the requested chronology was not fully met. See the raw evidence for the full per-window outcomes and fingerprints.
 
 ## Decision
 
