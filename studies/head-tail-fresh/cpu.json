@@ -1,0 +1,13 @@
+{
+  "torch": "2.9.1",
+  "device": "cpu",
+  "threads": 1,
+  "status": "control_failure",
+  "seeds": [
+    4111,
+    4112,
+    4113
+  ],
+  "rows": [],
+  "failure": "KeyError: 0"
+}

@@ -225,11 +225,25 @@
     "claim": "A first-update tiled-loss comparison stays below the frozen discrepancy threshold on the named AdamW tensor.",
     "finding": "Seed 3121 passed controls. Tile 64 measured 1.341104507446289e-6 and tile 257 measured 1.9371509552001953e-6; the max across completed arms is below 0.0002. Four earlier attempts were inconclusive before measurement.",
     "limits": "One synthetic CPU seed, one update, one parameter tensor. No durability, quality or runtime result; Lean does not attribute the measured discrepancy.",
-    "next": "Run the predeclared fresh durability child with corrected controls at updates 1, 4 and 16 on seeds 3111–3113. Do not profile until it passes.",
+    "next": "The queued labels 3111–3113 were reused, so the separate durability disposition is inconclusive. Do not profile. A corrected cycle requires a new child, fresh labels and controls validated before measurement.",
     "evidence": [
       "studies/optimizer-sensitivity-measured/cpu.json",
       "outcomes/optimizer-sensitivity-measured.json",
       "archive/predictions/optimizer-sensitivity-attempts.json"
+    ]
+  },
+  {
+    "id": "head-tail-fresh-control-failure",
+    "state": "audit",
+    "claim": "A fresh durability comparison on unused seeds 4111–4113 was forecast to exceed a normalized gate-violation ratio of 1.0.",
+    "finding": "The committed harness stopped in pre-comparison controls with KeyError: 0 for a string-keyed ModuleDict. It recorded zero reserved-seed rows. This is inconclusive, not a forecast miss.",
+    "limits": "No fresh comparison, durability result, quality, timing or memory result. The Lean witness is a scalar first-step example and does not bound this model. The frozen forecast remains unobserved empirically.",
+    "next": "Use a new child and fresh seed labels after correcting the ModuleDict lookup and validating every control. Do not retry this study or profile.",
+    "evidence": [
+      "studies/head-tail-fresh/cpu.json",
+      "studies/head-tail-fresh/notes.md",
+      "plans/head-tail-fresh.json",
+      "predictions/head-tail-fresh/forecast.json"
     ]
   }
 ]

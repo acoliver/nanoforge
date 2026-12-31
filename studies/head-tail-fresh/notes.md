@@ -1,0 +1,13 @@
+# Separate reused seeds from the prospective durability test
+
+The queued `head-tail-durability` claim reserved labels 3111–3113, but the earlier `head-tail` screen had already measured all three. That queued plan was not run. Its claim and thresholds remain unchanged; its outcome is inconclusive because its proposed holdout was reused. The original observations remain in `studies/head-tail/cpu.json`.
+
+The new child `head-tail-fresh` branches from the current history and freezes new labels 4111–4113. Before additional mathematical work, its CLI prior recorded the reused screen's first miss: seed 3111, tile 64, step 4, parameter difference 0.0003102421760559082 against a 0.0002 gate, ratio 1.551210880279541. The old run later recorded 1.9433602094650269 at seed 3112/tile 257/step 16, but it kept running after its stop gate. That continuation is not part of the first-miss prior and is not a prospective replicate.
+
+The Lean witness `zero_to_small_gradient_witness` checks exact first-step scalar coordinates 0/(0+1)=0 and 1/(1+1)=1/2. It demonstrates a possible epsilon-scale Adam normalization sensitivity near zero moments. It does not establish that the network has such coordinates, give a bound on the pinned fused optimizer, determine the sign or frequency of fresh drift, or imply quality or runtime effects. The frozen empirical prediction remains 1.25 for a normalized gate-violation ratio above 1.0; Lean did not move the forecast.
+
+Before any reserved comparison, the harness and plan were committed. Its unrelated tiny fixture passed. The actual run then stopped in its pre-comparison controls with `KeyError: 0` while looking up an embedding stored in the pinned model's string-keyed `ModuleDict`. It emitted zero fresh-seed rows. This is a broken control, not a gate miss. No reserved comparison was attempted and no retry was made. The forecast is therefore inconclusive, not a miss.
+
+The intended controls were: one all-ignored sequence row alongside a valid row, labels 0/63/64/255/256 and repeats, dense repeat, tile-257 single-tile parity, separate omission of class 129, injected-gradient positive, identity-based parameter-group lookup, full finite/state checks, exact clocks and second-input logits. The tiny fixture checked ignored-row layout and identity lookup. The real-model control failure means the remaining controls were not validated together. A new cycle would need a new child, corrected controls and a newly committed prospective protocol; it must not recycle labels 4111–4113.
+
+No timing, memory, language-data quality or training result was measured. The smallest clean handoff is a new child that fixes the ModuleDict lookup and validates all controls before reserving fresh labels. Keep device profiling blocked.

@@ -47,9 +47,9 @@ The evidence is one synthetic seed, one update and one tensor on the pinned CPU 
 
 ## Next legitimate work
 
-`plans/head-tail-durability.json` is the active next plan. It reuses no optimizer seed: seeds 3111–3113 remain reserved from the earlier head-tail screen. With corrected controls, compare full logits, gradients, parameters, all optimizer state and clocks after updates 1, 4 and 16. Preserve the parent's frozen limits: CE 2e-6, gradients 2e-5, parameters 2e-4, optimizer-state tensors 2e-4, exact scalar clocks and second-input logits 2e-3. Stop at the first valid miss, invalid control or nonfinite result. Do not profile yet. Profiling requires a separate plan after durability passes.
+The queued `head-tail-durability` plan labels 3111–3113 were already measured by the earlier head-tail screen. That plan is recorded as unrun and inconclusive; its frozen claim was not edited. The fresh child `head-tail-fresh` froze labels 4111–4113, a Lean-backed forecast and a hard-stop harness before comparison. Its pre-comparison real-model control stopped with `KeyError: 0` on the pinned string-keyed `ModuleDict`, with zero reserved-seed rows. It is inconclusive, not a forecast miss, and must not be retried.
 
-The existing durability outcome is a useful warning: its early-stopping rule was not enforced by the committed harness, so later rows remain in the record and do not revise the first miss. The next harness must actually stop at the first miss.
+The smallest next action is a new child with corrected ModuleDict lookup and all controls validated before any fresh seed is assigned. It must use unused labels, a separate frozen forecast and a committed harness. Preserve the current gates: CE 2e-6, gradients 2e-5, parameters 2e-4, optimizer-state tensors 2e-4, exact scalar clocks and second-input logits 2e-3. No profiling until a new durability cycle passes.
 
 ## Local Mac bridge
 
