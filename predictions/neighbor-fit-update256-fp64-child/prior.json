@@ -1,0 +1,9 @@
+{
+  "id": "neighbor-fit-update256-fp64-child",
+  "empirical_prior": "The latest valid update-160 full-support comparison on group 48 measured -0.034683738 BPB for fitted-neighbor transfer versus counts. The parent update-256 launch produced no scored output and contributes no effect estimate. Shrink the earlier negative estimate to -0.005 BPB for the new update-256 frozen-head child; this is an uncertain empirical prior, not evidence that the FP64 adapter changes scoring quality.",
+  "prior_value": -0.005,
+  "metric": "Heldout BPB gain = strongest matched control BPB minus frozen-head neighbor-reconstruction BPB; positive favors reconstruction.",
+  "threshold": 0.005,
+  "expected_side": "below",
+  "control": "All full-support probability distributions pass the existing absolute row-sum tolerance 2e-6; matching exact-text exclusions and split selectors; actual adapter complete-shape disposable test accepted by Forge parser."
+}

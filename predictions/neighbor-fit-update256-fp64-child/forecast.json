@@ -1,0 +1,10 @@
+{
+  "id": "neighbor-fit-update256-fp64-child",
+  "prior_commit": "b81f0dd",
+  "forecast_value": -0.005,
+  "measurement": "Group-44 pooled BPB gain, strongest valid matched dense/direct-count/ridge/similarity/shuffle control minus source-conditioned frozen-head fit; positive favors fit. Report all arms and paired document-bootstrap 95% intervals for seeds 76901-76903.",
+  "scope": "One update-256 d4 width-256 checkpoint, calibration groups 52/53, heldout group 44 after exact-document exclusion, top-64 simplex reconstructions, ridge 0.01. Only the frozen-head softmax precision changes to FP64; full-support check retains atol=2e-6. No training, speed, or runtime claim.",
+  "forecast": "Point -0.005 BPB; interval [-0.015, +0.005] BPB; expected below +0.005 BPB. Based only on the shrunken update-160 empirical estimate; arithmetic diagnosis does not inform scoring effect.",
+  "assumptions": "The failed parent run did not score group 47. Exact document hashes for child train/calibration and evaluation selectors are checked against each other and the registered neighbor-fit history before reserved measurement. The real checkpoint adapter passes artificial logits and full-shape disposable vectors through the unchanged 2e-6 acceptance rule; Forge measurement_status accepts the exact preflight protocol. Document bootstrap does not estimate checkpoint or training-seed uncertainty.",
+  "failure_rule": "Any failed adapter, full-support mass, hash, byte, or exclusion control makes the child inconclusive before score; no retry. Advance only on >=0.005 BPB against all controls and three positive lower intervals; stop if all upper intervals are below +0.005; otherwise inconclusive."
+}
