@@ -1,0 +1,9 @@
+{
+  "id": "readout-folded-path",
+  "empirical_prior": "The archived tiny deterministic FP64 direct/folded check has maximum absolute difference 4.4408920985006262e-16 on 12 outputs. It does not exercise the full production scoring shape, nine buckets, production dtypes, static caching, or errors.",
+  "prior_value": 4.4408920985006262e-16,
+  "metric": "Maximum absolute full-vocabulary correction-logit error between direct and folded nested scoring on one deterministic realistic-shape fixture.",
+  "threshold": 0.0002,
+  "expected_side": "below",
+  "control": "Before freezing, audited exact archived source and input inventory only. No new fixture execution or score was observed. Prior is a tiny synthetic FP64 result, not a fitted N08 result."
+}
