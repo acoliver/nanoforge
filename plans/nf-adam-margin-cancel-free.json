@@ -1,0 +1,17 @@
+{
+  "parent": "nf-adam-margin",
+  "boundary": "TODO",
+  "claim": "TODO",
+  "regime": "TODO",
+  "baseline": "TODO",
+  "mechanism": "TODO",
+  "controls": "TODO",
+  "metric": "TODO",
+  "forecast": "TODO",
+  "stop": "TODO",
+  "holdout": "TODO",
+  "budget": "TODO",
+  "command": "TODO",
+  "priority_before": "TODO",
+  "priority_after": "TODO"
+}

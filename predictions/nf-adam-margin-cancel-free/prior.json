@@ -1,0 +1,9 @@
+{
+  "id": "nf-adam-margin-cancel-free",
+  "empirical_prior": "The prior AdamW studies did not measure this cancellation-free backend control or margin-stratified tensor coverage. Use a neutral backend discrepancy ratio prior of 1.0; this is not a prediction about a tensor-wide result.",
+  "prior_value": 1.0,
+  "metric": "Cancellation-free backend-to-exact positive-epsilon update ratio, dimensionless",
+  "threshold": 1.0,
+  "expected_side": "above",
+  "control": "Frozen before calculating the exact update values or running any backend or model measurement. The positive-epsilon test compares the update itself from an initial parameter of 0.0, not subtraction of nearby parameter values. A separate near-unit subtraction negative control is reported independently."
+}
