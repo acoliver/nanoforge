@@ -1,0 +1,9 @@
+{
+  "id": "nf-adam-margin",
+  "empirical_prior": "No prior NanoForge measurement stratified AdamW coordinate update error by a positive same-sign gradient margin. The nearest empirical comparison, optimizer-sensitivity-measured, found conditional bounds exceeded measured FP32 coordinate differences by up to 5.96046e-8 and left 9,312 of 16,448 tensor coordinates uncovered in each tile arm. Therefore use the neutral empirical prior of no bound reduction (ratio 1.0), not an extrapolated model update effect.",
+  "prior_value": 1.0,
+  "metric": "High-precision exact scalar first-step AdamW update-difference ratio: bound at minimum margin epsilon divided by bound at minimum margin 9 epsilon, for fixed gradient difference and same-sign gradients; dimensionless. Applicability is separately measured as covered fraction and maximum FP32 excess.",
+  "threshold": 1.0,
+  "expected_side": "above",
+  "control": "Historical empirical comparison is studies/optimizer-sensitivity-measured/cpu.json, pinned nanochat 92d63d4e8bb4df75c3b71618f31ddde2378b2bcd, FP32 CPU, seed 3121, value_embeds.0.weight, tile 64 and 257. It did not stratify coordinates by margin and cannot establish this ratio. The registered measurement will be independent high-precision scalar arithmetic; no model result is imputed as a direct prior."
+}
