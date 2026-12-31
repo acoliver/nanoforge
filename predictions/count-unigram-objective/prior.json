@@ -1,0 +1,9 @@
+{
+  "id": "count-unigram-objective",
+  "empirical_prior": "The prior three-seed single-total count run saved 0.01252735 BPB versus ordinary CE, while its heldout conditional q lost to an earlier-batch unigram by 0.220 bits/token. The conditional comparison is not evidence about a model trained with online unigram targets. Fresh selectors and seeds are reserved for this child. A simple unigram target could explain some, all, or none of the observed training contrast.",
+  "prior_value": 0.006,
+  "metric": "paired-document bootstrap mean ordinary-minus-train-only-past-unigram teacher-free heldout model BPB, pooled over seeds 76801-76803",
+  "threshold": 0.0,
+  "expected_side": "above",
+  "control": "Positive favors unigram training. This forecast is a bounded screen expectation, not an extrapolation from teacher log score. The matched past-only single-total arm and its continuation permutation distinguish shared smoothing effects from continuation identity; the ordinary arm anchors all contrasts. No conditional-teacher promotion is authorized by this child."
+}
