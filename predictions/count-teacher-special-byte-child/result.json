@@ -1,0 +1,10 @@
+{
+  "id": "count-teacher-special-byte-child",
+  "forecast_commit": "e454f9aaedad7141a2c180d160030bd3acd3f4d7",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "All three seeds completed 64 updates in each of three MPS arms on 1,024 heldout documents. Raw pooled BPBs were ordinary 2.64018424040, count 2.65061650551, and continuation-permuted 2.65087758609. Raw paired contrasts were ordinary-minus-count -0.01043226511 BPB and permuted-minus-count +0.00026108058 BPB; the document-bootstrap 95% intervals were [-0.01094047725200653, -0.009884392842650414] and [0.00024102922179736197, 0.000278371328022331]. Forge marked the sole launch invalid-measurement because stdout included an extra top-level diagnostic field, and raw evidence has stale locator strings. Preserve these numerical observations as unscored; no retry or gate change occurred.",
+  "value": 0,
+  "evidence": "studies/count-teacher-special-byte-child/execution-review.json",
+  "evidence_sha256": "2b3172b1560bd3bb649e728d4b211037aaa9186c8e9dbc3e68ca64c517933406"
+}

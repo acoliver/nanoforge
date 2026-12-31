@@ -1,0 +1,22 @@
+{
+  "plan_sha256": "d3cdb3631a4b6fa996858ef5279f0a554476662eab98b8f0d01029155c4c1562",
+  "revision": "e454f9aaedad7141a2c180d160030bd3acd3f4d7",
+  "observations": "All three seeds completed 64 updates in each of three MPS arms on 1,024 heldout documents. Raw pooled BPBs were ordinary 2.64018424040, count 2.65061650551, and continuation-permuted 2.65087758609. Raw paired contrasts were ordinary-minus-count -0.01043226511 BPB and permuted-minus-count +0.00026108058 BPB; the document-bootstrap 95% intervals were [-0.01094047725200653, -0.009884392842650414] and [0.00024102922179736197, 0.000278371328022331]. Forge marked the sole launch invalid-measurement because stdout included an extra top-level diagnostic field, and raw evidence has stale locator strings. Preserve these numerical observations as unscored; no retry or gate change occurred.",
+  "mechanism": "Unresolved as an adjudicated forecast. Raw numerical results favor ordinary training over the count teacher, while the permuted control is slightly worse than count. The Forge adapter rejected the run output, so the registered comparison is not scored.",
+  "quality": "Raw ordinary-minus-count was -0.01043226511 BPB and raw permuted-minus-count was +0.00026108058 BPB. Both raw contrasts are retained in evidence but Forge numerical status is unavailable because the frozen adapter schema failed.",
+  "cost": "Forge loop wall time was 108.400 seconds. Harness per-arm accumulated training and evaluation times were {'count': 35.223237417056225, 'ordinary': 34.43015333299991, 'permuted': 34.57186616695253} seconds. These timings are descriptive only.",
+  "decision": "inconclusive",
+  "limits": "The single Forge launch completed model training and evaluation but returned invalid-measurement because its JSON had an extra top-level paired_document_bootstrap_95 field. Do not change the adapter gate or rerun. The raw study evidence also contains stale train and validation locator strings; the separate committed metadata preflight confirms the actual selected groups and split hashes. Document bootstrap does not estimate seed-population uncertainty. This is a small d4, one-shard screen, not a time-to-quality result.",
+  "next": "Any new comparison needs a new child ID, corrected exact adapter output and independently checked evidence locators before forecast freeze. Do not rerun this child.",
+  "evidence": [
+    "plans/count-teacher-special-byte-child.json",
+    "predictions/count-teacher-special-byte-child/forecast.json",
+    "studies/count-teacher-special-byte-child/preflight.json",
+    "studies/count-teacher-special-byte-child/evidence.json",
+    "studies/count-teacher-special-byte-child/execution-review.json",
+    "tools/count_teacher_special_byte.py",
+    "tools/model_bpb.py",
+    "tools/test_count_teacher_special_byte.py",
+    "studies/scale/Counts.lean#no_training_implication"
+  ]
+}
