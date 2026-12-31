@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "a84a1dbef4b964757fce0b294ce81d140b69b0978f5fd91ec14102a32abfa703",
+  "revision": "bbad76766c1b0af446c5983f64b5b76550d165c2",
+  "observations": "Controls passed. The first completed tile arm (64) measured 1.341104507446289e-6; the next and final arm (257) measured 1.9371509552001953e-6. The frozen primary metric is the maximum across completed arms, 1.9371509552001953e-6, below threshold 0.0002.",
+  "mechanism": "The one-step paired comparison on value_embeds.0.weight is consistent with the frozen below-threshold claim for this seed and CPU fixture. It does not establish optimizer durability beyond one update or attribute the result to the Lean witness.",
+  "quality": "No language-model quality metric was measured.",
+  "cost": "One deterministic CPU seed, two tile arms, one update per arm; no device profiling or training-time measurement.",
+  "decision": "stop",
+  "limits": "One pinned nanochat revision, PyTorch 2.9.1 CPU, one seed, one update, and one AdamW-managed tensor. This is not an end-to-end speed or convergence claim. The reported coordinate-bound excess is finite-precision evidence, not a theorem guarantee.",
+  "next": "Fresh durability child with corrected controls: test full logits, gradients, parameters, optimizer state and clocks at updates 1, 4 and 16 on seeds 3111–3113 after freezing a fresh plan. Stop on invalid controls or nonfinite values. Do not profile yet.",
+  "evidence": ["studies/optimizer-sensitivity-measured/cpu.json", "predictions/optimizer-sensitivity-measured/result.json"]
+}

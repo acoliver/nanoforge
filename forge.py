@@ -110,10 +110,51 @@ def render():
                   '', r['limits'], '', '**Next.** '+r['next'], '', ' · '.join(refs), '']
     return '\n'.join(lines)
 
+def loop():
+    rows = catalog()
+    queued = [(key, row) for key, row in rows.items()
+              if row['state'] in ('planned', 'test', 'advance', 'replicate')]
+    print('NanoForge loop · read-only preflight')
+    print('Active plans and blockers:')
+    if not queued:
+        print('  none')
+    for key, row in queued:
+        blocker = ('no outcome yet; implement and validate controls before any measurement'
+                   if row['state'] == 'planned' else 'review next step')
+        print(f"  {key}: {row['state']} · {row['claim']} · {blocker}")
+
+    print('Prediction phase preflight and forecast scorecard:')
+    predictions.score()
+    pending = []
+    root = Path('predictions')
+    if root.exists():
+        for prior_path in sorted(root.glob('*/prior.json')):
+            key = prior_path.parent.name
+            forecast_path = prior_path.parent / 'forecast.json'
+            result_path = prior_path.parent / 'result.json'
+            if not forecast_path.exists():
+                pending.append((key, f'python3 forge.py forecast {key}'))
+            elif not result_path.exists():
+                pending.append((key, f'Run only the frozen plan for {key}; commit evidence, then run '
+                                     f'`python3 forge.py adjudicate {key}`'))
+    if pending:
+        print('Next prediction-stage actions:')
+        for key, action in pending:
+            print(f'  {key}: {action}')
+
+    planned = [(key, row) for key, row in queued if row['state'] == 'planned']
+    if planned:
+        key, _ = planned[0]
+        print(f"Next forge action: inspect `{key}` with `python3 forge.py show {key}`; "
+              'implement and validate its controls, then commit the complete test before measurement.')
+    elif not pending:
+        print('Next forge action: review the research register and select one unblocked question.')
+    print('No experiment or external command was run.')
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['list','next','show','new','record','lint','check','history','render',
-                                          'prior','forecast','adjudicate','score'])
+                                          'prior','forecast','adjudicate','score','loop'])
     parser.add_argument('id', nargs='?')
     parser.add_argument('--parent',default='root')
     args = parser.parse_args()
@@ -128,6 +169,9 @@ def main():
         return
     if args.action == 'score':
         predictions.score()
+        return
+    if args.action == 'loop':
+        loop()
         return
     rows = catalog(args.action == 'history')
     key = args.id

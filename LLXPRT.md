@@ -2,11 +2,13 @@
 
 Read [AGENTS.md](AGENTS.md) explicitly at the start of a session. Use the repository root as working directory and a separate checkout of the pinned nanochat fork. No particular model, editor, service or background agent is required. These are independent assignments. Choose one at a time.
 
-## First assignment · numerical durability
+## First assignment · frozen durability child
 
-> Read the head-parity plan, outcome, raw pairs and tools/head.py. Create head-tail as its child. Test whether the weight drift observed after one step accumulates. Keep the original script and results. Force target classes 0, 63, 64, 255 and 256, repeated labels, ignored labels alongside valid labels, and the uneven final class tile. Keep a separate omission control that removes unused class 129. Check full logits on a second fixed input, gradients, parameters, complete optimizer state and clocks after 1, 4 and 16 updates. Include dense-repeat and single-tile controls. Use seeds 3111–3113 only after committing the numeric limits, budget and test. Stop on nonfinite values or an invalid control. Report the first divergence by tensor and step. The Lean result covers exact support and objective identity under abstract operations only. It does not predict floating-point tolerances, optimizer behavior or accumulated drift. Do not claim speed from this test.
+> Run `python3 forge.py loop` and inspect `head-tail-durability` before any experiment. The committed plan freezes seeds 3111–3113, the parent’s numerical gates and corrected controls. The previous head-tail implementation continued after its first valid miss; the new harness must enforce stop-at-first-miss. Check full logits on a second fixed input, gradients, parameters, complete optimizer state and clocks after 1, 4 and 16 updates. Preserve target classes 0, 63, 64, 255 and 256, repeated labels, ignored labels alongside valid labels and the uneven final tile. Keep dense-repeat, tile-257 and class-129 omission controls. The active plan explicitly defers profiling.
 
-If that passes, plan a separate device profile. Compare against the best fitting dense baseline and a simpler position-chunked loss. Synchronize and measure allocated peak memory and end-to-end step time including optimizer, recomputation and copies. Identify whether logits, gradients or optimizer buffers dominate. Decide in advance how much extra time is acceptable to fit in memory.
+Before proposing any next question, read `docs/loop.md` for scorecard chronology and the local Mac bridge. The Lean result covers exact support and objective identity under abstract operations only. It does not predict floating-point tolerances, optimizer behavior or accumulated drift. Do not claim speed from this test.
+
+A device profile needs a separate plan after durability passes. Compare against the best fitting dense baseline and a simpler position-chunked loss. Synchronize and measure allocated peak memory and end-to-end step time including optimizer, recomputation and copies. Identify whether logits, gradients or optimizer buffers dominate. Decide in advance how much extra time is acceptable to fit in memory.
 
 ## Proof-only assignment · idle rows
 

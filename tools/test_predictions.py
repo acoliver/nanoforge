@@ -65,9 +65,13 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
                      control='Dense unchanged control must pass.')
         prior_path.write_text(json.dumps(prior, indent=2) + '\n')
         commit(key + ' prior')
+        prior_commit = run('git', 'log', '-1', '--format=%H', 'HEAD', '--', str(prior_path.relative_to(root))).strip()
+        (root / 'unrelated-operator-note').write_text(key + ' unrelated stage note\n')
+        commit(key + ' unrelated commit')
         run(sys.executable, 'forge.py', 'forecast', key)
         forecast_path = prior_path.parent / 'forecast.json'
         forecast = json.loads(forecast_path.read_text())
+        assert forecast['prior_commit'] == prior_commit
         lean_path = root / 'studies/history.lean'
         forecast.update(forecast_value=forecast_value, measurement='Paired 3-seed BPB after 20 updates.',
                         lean='studies/history.lean#oldFinding',
@@ -100,6 +104,10 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
     assert 'no-change: hit; research=advance; before-error=1; after-error=1; no-change=true' in output
     assert 'Review due: 5 adjudicated studies' in output
     assert 'Archived inconclusive attempts: 1 (excluded from score)' in output
+    loop_output = run(sys.executable, 'forge.py', 'loop')
+    assert 'NanoForge loop · read-only preflight' in loop_output
+    assert 'forecast scorecard:' in loop_output and 'No experiment or external command was run.' in loop_output
+    assert 'positive-hit: hit; research=stop' in loop_output
     archive_path = archive / 'optimizer-sensitivity-attempts.json'
     archive_data = json.loads(archive_path.read_text())
     archive_data[0]['status'] = 'miss'

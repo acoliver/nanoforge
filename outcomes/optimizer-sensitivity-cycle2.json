@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "f300d7b6a30f9d6e95545b167b82334d3d628217ace0417ca964c8b796bc8227",
+  "revision": "d153a6c4c727132edec589a340bb98fd93185591",
+  "observations": "Strict score validation rejected the cycle-two forecast because prior_commit was incorrect. Validation stopped before measurement; no run occurred.",
+  "mechanism": "Inconclusive. The record failed chronology validation and produced no optimizer evidence.",
+  "quality": "Not measured.",
+  "cost": "No comparison ran. The only cost was local validation of the frozen scorecard.",
+  "decision": "inconclusive",
+  "limits": "This attempt is excluded from numeric forecast scoring and is not a threshold miss.",
+  "next": "Use the later measured child as the valid one-update result; do not retry this seed or alter its threshold based on the archived failure.",
+  "evidence": ["archive/predictions/optimizer-sensitivity-attempts.json", "archive/predictions/optimizer-sensitivity-cycle2/forecast.json"]
+}

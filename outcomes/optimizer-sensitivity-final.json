@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "9db4886518e067ee2ecbb5b5cdc2484fd32333788228e3c068f49cb6a0ab3159",
+  "revision": "677519a95c30a9403d67b0741f76dda4b3768663",
+  "observations": "The frozen harness placed the gradient-bearing dense loss under torch.no_grad(); backward failed before any compared gradient or parameter update was measured.",
+  "mechanism": "Inconclusive. This was a harness failure, not a measured optimizer result.",
+  "quality": "Not measured.",
+  "cost": "No valid comparison completed; the run stopped at backward before comparison.",
+  "decision": "inconclusive",
+  "limits": "Do not infer that the threshold was met or missed. This attempt did not produce a scored metric.",
+  "next": "The cycle-two attempt failed chronology validation before measurement. Continue only with the correctly frozen measured child and its evidence.",
+  "evidence": ["archive/predictions/optimizer-sensitivity-attempts.json", "archive/predictions/optimizer-sensitivity-final/forecast.json"]
+}

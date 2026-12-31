@@ -218,5 +218,18 @@
       "studies/sparse/Records.lean#finalSizes",
       "studies/sparse/Records.lean#bothPossible"
     ]
+  },
+  {
+    "id": "optimizer-sensitivity-review",
+    "state": "stop",
+    "claim": "A first-update tiled-loss comparison stays below the frozen discrepancy threshold on the named AdamW tensor.",
+    "finding": "Seed 3121 passed controls. Tile 64 measured 1.341104507446289e-6 and tile 257 measured 1.9371509552001953e-6; the max across completed arms is below 0.0002. Four earlier attempts were inconclusive before measurement.",
+    "limits": "One synthetic CPU seed, one update, one parameter tensor. No durability, quality or runtime result; Lean does not attribute the measured discrepancy.",
+    "next": "Run the predeclared fresh durability child with corrected controls at updates 1, 4 and 16 on seeds 3111–3113. Do not profile until it passes.",
+    "evidence": [
+      "studies/optimizer-sensitivity-measured/cpu.json",
+      "outcomes/optimizer-sensitivity-measured.json",
+      "archive/predictions/optimizer-sensitivity-attempts.json"
+    ]
   }
 ]

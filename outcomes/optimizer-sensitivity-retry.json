@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "c41af3e84c77e8e4981edfa12a3d1ba8797810e006d4373d6ce821a25ea48647",
+  "revision": "7ec3d6f3bbf64b6ea00685b459d75805df888992",
+  "observations": "The frozen retry forecast could not be scored: its prior_commit did not match the committed prior. Validation stopped before measurement; no comparison was run.",
+  "mechanism": "Inconclusive. A record-chronology defect prevented measurement and says nothing about the optimizer mechanism.",
+  "quality": "Not measured.",
+  "cost": "No optimizer comparison was run. This was a local chronology validation failure.",
+  "decision": "inconclusive",
+  "limits": "The unobserved seed remains unobserved for this attempt. Do not use the forecast as an observation or score it as a miss.",
+  "next": "The next child repaired stage chronology but its harness failed inside torch.no_grad(); the later measured child supplies the first valid comparison.",
+  "evidence": ["archive/predictions/optimizer-sensitivity-attempts.json", "archive/predictions/optimizer-sensitivity-retry/forecast.json"]
+}

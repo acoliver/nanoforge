@@ -1,0 +1,15 @@
+{
+  "plan_sha256": "db07585b29445d4cc84e9f56efe6927845b0daacf48d34a3d95bfc55333c4bb9",
+  "revision": "9c6a01584616ee6292aac1e3b3a4b41fec443fb7",
+  "observations": "The initial invocation failed while searching optimizer parameter groups: Python tensor equality raised a shape-mismatch RuntimeError before any compared loss, gradient, or update was computed.",
+  "mechanism": "Inconclusive. The harness failed before measuring optimizer sensitivity; it neither supports nor refutes the claim.",
+  "quality": "Not measured.",
+  "cost": "No valid comparison was completed. The failed local CPU invocation is recorded in runs/optimizer-sensitivity-cpu.log.",
+  "decision": "inconclusive",
+  "limits": "No compared observation exists. Do not interpret the setup exception as a threshold miss or a model result.",
+  "next": "The lookup was repaired in the retry child by matching parameter objects by identity. Later attempts also had independent harness or chronology defects; use the correctly frozen measured child only for its stated one-step CPU regime.",
+  "evidence": [
+    "archive/predictions/optimizer-sensitivity-attempts.json",
+    "runs/optimizer-sensitivity-cpu.log"
+  ]
+}

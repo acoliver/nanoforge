@@ -219,3 +219,15 @@ Full evaluation has 91,037 entries. No checkpoint, full score or matched 5090 ti
 **Next.** Require exact weights and tokenizer, uncapped evaluation and matched dense baseline.
 
 [exclusion](sparse/Audit.lean#L25) · [finalSizes](sparse/Records.lean#L347) · [bothPossible](sparse/Records.lean#L356)
+
+## optimizer-sensitivity-review · stop
+
+**A first-update tiled-loss comparison stays below the frozen discrepancy threshold on the named AdamW tensor.**
+
+Seed 3121 passed controls. Tile 64 measured 1.341104507446289e-6 and tile 257 measured 1.9371509552001953e-6; the max across completed arms is below 0.0002. Four earlier attempts were inconclusive before measurement.
+
+One synthetic CPU seed, one update, one parameter tensor. No durability, quality or runtime result; Lean does not attribute the measured discrepancy.
+
+**Next.** Run the predeclared fresh durability child with corrected controls at updates 1, 4 and 16 on seeds 3111–3113. Do not profile until it passes.
+
+[cpu.json](optimizer-sensitivity-measured/cpu.json) · [optimizer-sensitivity-measured.json](../outcomes/optimizer-sensitivity-measured.json) · [optimizer-sensitivity-attempts.json](../archive/predictions/optimizer-sensitivity-attempts.json)
