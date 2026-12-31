@@ -1,0 +1,10 @@
+{
+  "id": "row-staging-adamw-replay-runner",
+  "prior_commit": "722e6a1b9eccc2b261f87d8dc47633ee16ccb66c",
+  "forecast_value": 0.0,
+  "measurement": "Same frozen parent metric: maximum absolute difference across materialized weight, first moment and second moment for dense pinned AdamW versus exact lazy replay on seeds 1729/2718 and widths 1/7; FP32 threshold 2e-6 with exact global clocks. Clock-only skip remains a separate negative control.",
+  "lean": "NanoForge/RowReplay.lean#reactivate_matches_dense",
+  "lean_sha256": "7df772e6776e2914f9256525091b299bd0a6c6e11a5d7c808154aa2c9b4c821c",
+  "scope": "Lean proves ordered replay equality for the exact missed AdamW transition list, including per-step varying schedules, and the m-step clock law. It separately exposes zero-gradient moment recurrences and decoupled decay. The mathematical prediction is equality in the abstract recurrence. FP32 equality within 2e-6 is a pinned-kernel conformance prediction. The parent command failed before launch, so the child has no new numerical observations and keeps all criteria, seeds and thresholds unchanged.",
+  "assumptions": "Pinned fused AdamW follows the stated recurrence componentwise; the paired row receives zero dense gradients while idle; all missed schedules are retained and replayed in order; output-head rows remain dense. No training, profiling, speed or quality conclusion."
+}
