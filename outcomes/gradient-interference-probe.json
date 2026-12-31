@@ -1,0 +1,22 @@
+{
+  "plan_sha256": "173911a382e0481e77005248d6812c764ecc81a2ddc9869a862c04471f4238fa",
+  "revision": "5f83a4edc0ccb0a572d870647114a37d3c5560c9",
+  "observations": "The one bounded Forge launch completed seeds 713060-713062, each with ordinary, online-count and uniform output-layer gradients from the same random initialization and training windows. Count-minus-ordinary probe CE changes were +4.76837158203125e-6, +1.9073486328125e-6 and +3.814697265625e-6 nats/token; mean +3.4968058268229165e-6. First-order predictions were positive for all three: +3.8115303963422775e-6, +1.941545307636261e-6, +2.7416506782174113e-6. No seed was sign-certified because each margin was smaller than its remainder budget, respectively 6.653540527050463e-6, 6.5132007105825325e-6 and 8.063314758136949e-6 nats/token. Measured remainders (+9.5684e-7, -3.4197e-8, +1.0730e-6) were within bounds. Uniform effects were positive and nearly identical. The primary metric is above frozen threshold zero, a directional hit; the point forecast +0.00827 exceeded observation by about 2,365x.",
+  "mechanism": "The local first-order inner product had the correct observed sign on all three seeds, but its precommitted curvature budget certified none. Count and uniform effects were nearly the same at this random-initialization output head. The screen therefore does not isolate a conditional-count mechanism, and its sign agreement cannot be treated as a bound-backed prediction when every case is uncertified.",
+  "quality": "The metric crossed the frozen zero threshold on the expected side. Prior and forecast were both +0.00827 nats/token, so absolute error was about 0.00826650 before and after; the forecast did not improve on its empirical prior. The measured change is only about 0.00000350 nats/token. Sign hit is distinct from the failed transported scale and from the absence of certified predictions.",
+  "cost": "Forge recorded 4.467 seconds for one local launch on Apple MPS. This is three output-head gradient comparisons, not a training-speed measurement. No time-to-quality, optimizer-cost or end-to-end performance claim follows.",
+  "decision": "stop",
+  "limits": "Three fresh seeds, one random initialization per seed, one training batch, 16 probe documents, one output-layer SGD update, GPT d4 width256 and frozen hidden states. The empirical prior came from a 64-update full-model AdamW endpoint on another split. The wide Hessian bound covered measured remainders but exceeded every linear margin. Float32/MPS rounding remains; no trained checkpoint, cross-step persistence, AdamW, downstream quality or adaptive policy was tested.",
+  "next": "Do not apply gradient gating or promote count supervision from this result. If a future decision specifically needs a predictor at trained states, first define a new independent checkpoint/split study whose primary endpoint is bound-certified sign accuracy; require a nonempty certified set in a pre-data pilot, then freeze new seeds and data before measurement. Otherwise stop this line.",
+  "evidence": [
+    "plans/gradient-interference-probe.json",
+    "predictions/gradient-interference-probe/prior.json",
+    "predictions/gradient-interference-probe/forecast.json",
+    "predictions/gradient-interference-probe/result.json",
+    "studies/gradient-interference-probe/GradientInterference.lean#positiveMarginPredictsHarm",
+    "studies/gradient-interference-probe/evidence.json",
+    "studies/gradient-interference-probe/preflight.json",
+    "reports/gradient-interference-probe.md",
+    "retrospectives/gradient-interference-probe.md"
+  ]
+}

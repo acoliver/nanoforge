@@ -1,0 +1,10 @@
+{
+  "id": "gradient-interference-probe",
+  "forecast_commit": "ec3c329d0d558199b5cbe2e30e01c9dc55065485",
+  "research_decision": "stop",
+  "control_valid": true,
+  "observation": "Forge's single bounded launch completed all three registered seeds and ordinary/count/uniform output-layer gradients. Mean count-minus-ordinary probe CE was +0.0000034968058268229165 nats/token, above the frozen 0 threshold, so the numeric side was a hit. Per seed: +4.76837158203125e-6, +1.9073486328125e-6, +3.814697265625e-6. First-order count predictions had the same positive sign on all three seeds (+3.8115303963422775e-6, +1.941545307636261e-6, +2.7416506782174113e-6). None was sign-certified: each absolute first-order margin was below its analytic curvature budget (6.653540527050463e-6, 6.5132007105825325e-6, 8.063314758136949e-6 nats/token). Measured Taylor remainders were +9.5684e-7, -3.4197e-8, +1.0730e-6 and all were within bounds. Uniform changes were also positive and nearly identical. The frozen point forecast +0.00827 was about 2,365 times the observed mean; its side hit does not validate scale or a deployable predictor.",
+  "value": 0.0000034968058268229165,
+  "evidence": "studies/gradient-interference-probe/evidence.json",
+  "evidence_sha256": "71ff1736bafea487f8d8e228dc05852dbe444a9f17d648f60548e18cfa550115"
+}

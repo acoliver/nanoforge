@@ -351,3 +351,15 @@ One d4 width-256 configuration, one train row-group, one heldout block and three
 **Next.** Treat this as descriptive replay only. A future independent test requires disjoint seeds, row-group selectors and verified document hashes; see the replay erratum.
 
 [count-teacher-special-byte-valid-child.json](../plans/count-teacher-special-byte-valid-child.json) · [forecast.json](../predictions/count-teacher-special-byte-valid-child/forecast.json) · [result.json](../predictions/count-teacher-special-byte-valid-child/result.json) · [preflight.json](count-teacher-special-byte-valid-child/preflight.json) · [evidence.json](count-teacher-special-byte-valid-child/evidence.json) · [count-teacher-special-byte-valid-child.json](../outcomes/count-teacher-special-byte-valid-child.json) · [count-teacher-special-byte-valid-child.md](../reports/count-teacher-special-byte-valid-child.md) · [count-teacher-replay-erratum.md](../reports/count-teacher-replay-erratum.md) · [count-teacher-special-byte-valid-child.md](../retrospectives/count-teacher-special-byte-valid-child.md)
+
+## gradient-interference-probe-result · stop
+
+**A frozen-state output-layer gradient inner product with a curvature bound predicts the sign of the incremental probe loss from one count-supervised SGD update.**
+
+Three fresh MPS seeds had positive count-minus-ordinary probe CE changes, mean +3.4968e-6 nats/token. First-order signs matched all three, but none exceeded its curvature remainder budget; the +0.00827 prior-scale forecast was about 2,365x larger.
+
+Random initialization, one training batch, 16 probe documents, one output-layer SGD update and frozen states. No trained checkpoint, AdamW, multi-step effect, quality or speed claim. The zero-threshold side hit does not validate scale.
+
+**Next.** Stop. Reopen only for an identified trained-state decision, with a useful-effect threshold and a precommitted requirement for a nonempty set of bound-certified signs.
+
+[gradient-interference-probe.json](../plans/gradient-interference-probe.json) · [prior.json](../predictions/gradient-interference-probe/prior.json) · [forecast.json](../predictions/gradient-interference-probe/forecast.json) · [result.json](../predictions/gradient-interference-probe/result.json) · [positiveMarginPredictsHarm](gradient-interference-probe/GradientInterference.lean#L10) · [preflight.json](gradient-interference-probe/preflight.json) · [evidence.json](gradient-interference-probe/evidence.json) · [gradient-interference-probe.json](../outcomes/gradient-interference-probe.json) · [gradient-interference-probe.md](../reports/gradient-interference-probe.md) · [gradient-interference-probe.md](../retrospectives/gradient-interference-probe.md)

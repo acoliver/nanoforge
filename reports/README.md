@@ -4,6 +4,7 @@ Reports summarize observed work and link to its immutable machine records. Do no
 
 ## Current reports
 
+- [Gradient interference probe](gradient-interference-probe.md): a one-step output-head screen hit the positive threshold side, but the transported magnitude missed by about 2,365x and no sign was certified by the curvature bound.
 - [Fresh head-tail module-map durability](head-tail-fresh-module-map.md): corrected controls, a fresh forecast, first valid miss at seed 5111, and the limits of the result.
 - [Past-only count-teacher child](count-teacher-past-only-child.md): one frozen launch stopped on token-byte validation before model execution; no BPB contrast was measured.
 - [Online count-teacher fresh-shard child](count-teacher-online-shard1-child.md): one bounded MPS comparison completed on fresh seeds and selectors; the ordinary-favoring BPB forecast hit.
