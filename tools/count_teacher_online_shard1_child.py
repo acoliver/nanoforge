@@ -28,15 +28,15 @@ TOKDIR = BASE / 'tokenizer'
 STUDY_ID = 'count-teacher-online-shard1-child'
 OUT = Path(__file__).resolve().parents[1] / f'studies/{STUDY_ID}/evidence.json'
 CONFIG = {
-    'seeds': (713044, 713045, 713046),
+    'seeds': (713051, 713052, 713053),
     'updates': 64,
     'sequence_length': 64,
     'batch_size': 2,
-    'arms': ('ordinary', 'count', 'permuted'),
+    'arms': ('ordinary', 'count', 'uniform'),
     'train_path': TRAIN_SHARD,
-    'train_row_group': 20,
+    'train_row_group': 21,
     'validation_path': VALID,
-    'validation_row_group': 82,
+    'validation_row_group': 57,
     'heldout_documents': 512,
 }
 SEEDS = CONFIG['seeds']
@@ -81,16 +81,14 @@ def fingerprints():
     return actual
 
 
-def count_target(counts, prefix, vocab, permutation=None, weight=0.5):
-    """One-hot/conditional mixture; missing rows use uniform add-alpha prior."""
+def count_target(counts, prefix, vocab):
+    """Add-0.5-smoothed conditional continuation distribution."""
     row = counts.get(int(prefix), {})
     denom = sum(row.values()) + 0.5 * vocab
     q = torch.full((vocab,), 0.5 / denom, dtype=torch.float32)
     for token, amount in row.items():
-        column = int(permutation[token]) if permutation is not None else token
-        q[column] += amount / denom
-    onehot = torch.zeros(vocab, dtype=torch.float32)
-    return q, onehot, weight
+        q[int(token)] += amount / denom
+    return q
 
 
 def validate_teacher_distribution(distribution):
@@ -100,15 +98,18 @@ def validate_teacher_distribution(distribution):
         raise RuntimeError('invalid teacher distribution')
 
 
-def teacher_targets(counts, prefixes, labels, vocab, arm, permutation, weight=0.5):
+def teacher_targets(counts, prefixes, labels, vocab, arm, weight=0.5):
     if arm == 'ordinary':
         return None
-    qrows = []
-    for p in prefixes.reshape(-1).tolist():
-        q, _, _ = count_target(counts, p, vocab, permutation if arm == 'permuted' else None)
-        qrows.append(q)
-    q = torch.stack(qrows).to(labels.device).reshape(*labels.shape, vocab)
-    one = F.one_hot(labels, vocab).to(q.dtype)
+    one = F.one_hot(labels, vocab).to(torch.float32)
+    if arm == 'uniform':
+        q = torch.full((*labels.shape, vocab), 1.0 / vocab,
+                       dtype=one.dtype, device=labels.device)
+    elif arm == 'count':
+        qrows = [count_target(counts, p, vocab) for p in prefixes.reshape(-1).tolist()]
+        q = torch.stack(qrows).to(labels.device).reshape(*labels.shape, vocab)
+    else:
+        raise RuntimeError(f'unknown teacher arm: {arm}')
     target = (1.0 - weight) * one + weight * q
     validate_teacher_distribution(q)
     validate_teacher_distribution(target)
@@ -123,7 +124,7 @@ def add_batch(counts, docs, starts, seq_len):
             row[int(doc[i + 1])] += 1
 
 
-def train_arm(model, optimizer, batches, docs, vocab, arm, permutation, updates, device, weight=0.5):
+def train_arm(model, optimizer, batches, docs, vocab, arm, updates, device, weight=0.5):
     counts = defaultdict(lambda: defaultdict(int))
     model.train()
     for step, (x, y, docids, starts) in enumerate(batches):
@@ -135,7 +136,7 @@ def train_arm(model, optimizer, batches, docs, vocab, arm, permutation, updates,
         if arm == 'ordinary' or weight == 0:
             loss = F.cross_entropy(logits.reshape(-1, vocab), y.reshape(-1))
         else:
-            targets = teacher_targets(counts, x, y, vocab, arm, permutation, weight)
+            targets = teacher_targets(counts, x, y, vocab, arm, weight)
             loss = -(targets * F.log_softmax(logits, dim=-1)).sum(-1).mean()
         if not torch.isfinite(loss):
             raise RuntimeError('nonfinite training loss')
@@ -155,22 +156,6 @@ def train_arm(model, optimizer, batches, docs, vocab, arm, permutation, updates,
     return counts
 
 
-def assert_permutation_control(counts, permutation, vocab):
-    source = torch.tensor([sum(r.values()) for r in counts.values()], dtype=torch.float64)
-    dest = torch.zeros(vocab, dtype=torch.float64)
-    src = torch.zeros(vocab, dtype=torch.float64)
-    for row in counts.values():
-        for token, n in row.items():
-            src[token] += n
-            dest[int(permutation[token])] += n
-    # A column bijection preserves entropy in every row and aggregate per-column mass as a multiset.
-    for row in counts.values():
-        vals = torch.tensor([row.get(i, 0) for i in range(vocab)], dtype=torch.float64)
-        assert torch.equal(torch.sort(vals).values, torch.sort(vals[permutation]).values)
-    assert torch.equal(torch.sort(src).values, torch.sort(dest).values)
-    return source, src
-
-
 def toy_model_run():
     """End-to-end deterministic adapter exercising training and evaluation for each arm."""
     torch.manual_seed(991073)
@@ -182,7 +167,6 @@ def toy_model_run():
         def forward(self, x):
             return self.head(self.embedding(x))
     docs = [[(i * 3 + j * 5 + (j // 4)) % VOCAB for j in range(25)] for i in range(12)]
-    permutation = torch.roll(torch.arange(VOCAB), 1)
     initial = Toy()
     state = {k: v.detach().clone() for k, v in initial.state_dict().items()}
     batch_docs = [(i, start) for i in range(8) for start in (0, 8, 16)]
@@ -196,7 +180,7 @@ def toy_model_run():
     for arm in ARMS:
         model = Toy(); model.load_state_dict(state)
         opt = torch.optim.AdamW(model.parameters(), lr=0.01)
-        counts = train_arm(model, opt, batches, docs, VOCAB, arm, permutation, len(batches), 'cpu')
+        counts = train_arm(model, opt, batches, docs, VOCAB, arm, len(batches), 'cpu')
         model.eval()
         with torch.no_grad():
             x, y, _, _ = batches[-1]
@@ -207,8 +191,8 @@ def toy_model_run():
     # Future-label edits cannot alter a target produced from the same past count state.
     before = defaultdict(lambda: defaultdict(int)); before[2][4] = 3
     probe = torch.tensor([[2, 8]]); labels_a = torch.tensor([[4, 6]]); labels_b = torch.tensor([[4, 12]])
-    ta = teacher_targets(before, probe, labels_a, VOCAB, 'count', permutation)
-    tb = teacher_targets(before, probe, labels_b, VOCAB, 'count', permutation)
+    ta = teacher_targets(before, probe, labels_a, VOCAB, 'count')
+    tb = teacher_targets(before, probe, labels_b, VOCAB, 'count')
     if not torch.equal(ta[:, :1], tb[:, :1]):
         raise RuntimeError('causality fixture failed')
     bad = torch.full((1, 1, VOCAB), -1.0)
@@ -223,14 +207,17 @@ def toy_model_run():
     ordinary.load_state_dict(state); zero.load_state_dict(state)
     ordinary_opt = torch.optim.AdamW(ordinary.parameters(), lr=0.01)
     zero_opt = torch.optim.AdamW(zero.parameters(), lr=0.01)
-    train_arm(ordinary, ordinary_opt, batches[:1], docs, VOCAB, 'ordinary', permutation, 1, 'cpu')
-    train_arm(zero, zero_opt, batches[:1], docs, VOCAB, 'count', permutation, 1, 'cpu', weight=0)
+    train_arm(ordinary, ordinary_opt, batches[:1], docs, VOCAB, 'ordinary', 1, 'cpu')
+    train_arm(zero, zero_opt, batches[:1], docs, VOCAB, 'count', 1, 'cpu', weight=0)
     if any(not torch.equal(a, b) for a, b in zip(ordinary.parameters(), zero.parameters())):
         raise RuntimeError('zero-weight teacher did not bypass to ordinary update')
-    assert_permutation_control(before, permutation, VOCAB)
+    uniform = teacher_targets(before, probe, labels_a, VOCAB, 'uniform')
+    expected_uniform = 0.5 * F.one_hot(labels_a, VOCAB).float() + 0.5 / VOCAB
+    if not torch.equal(uniform, expected_uniform):
+        raise RuntimeError('uniform control is not 50% one-hot plus 50% all-vocabulary uniform')
     return {'arms': result, 'causality': True, 'bad_control_rejected': True,
             'zero_weight_teacher_adapter_exercised': True, 'zero_weight_update_matches_ordinary': True,
-            'permutation_entropy_and_mass': True}
+            'uniform_all_vocab_mass': True}
 
 
 def bootstrap_paired(rows, seed=880031, draws=2000):
@@ -239,7 +226,7 @@ def bootstrap_paired(rows, seed=880031, draws=2000):
     if len(ids) < 2:
         raise RuntimeError('document bootstrap needs at least two documents')
     rng = random.Random(seed)
-    estimates = {'ordinary_minus_count': [], 'permuted_minus_count': []}
+    estimates = {'ordinary_minus_count': [], 'uniform_minus_count': []}
     for _ in range(draws):
         picked = [rng.choice(ids) for _ in ids]
         means = {}
@@ -248,7 +235,7 @@ def bootstrap_paired(rows, seed=880031, draws=2000):
             n = sum(rows[d][arm][1] for d in picked)
             means[arm] = b / n
         estimates['ordinary_minus_count'].append(means['ordinary'] - means['count'])
-        estimates['permuted_minus_count'].append(means['permuted'] - means['count'])
+        estimates['uniform_minus_count'].append(means['uniform'] - means['count'])
     return {name: [float(torch.tensor(vals).quantile(.025)), float(torch.tensor(vals).quantile(.975))]
             for name, vals in estimates.items()}
 
@@ -377,10 +364,7 @@ def run_real(hashes):
                 selected = [((seed + step * BATCH + offset) % len(train_windows)) for offset in range(BATCH)]
                 batch = torch.tensor([train_windows[index] for index in selected], dtype=torch.long)
                 batches.append((batch[:, :-1], batch[:, 1:], selected, [0] * BATCH))
-            permutation_values = list(range(vocab))
-            random.Random(919337).shuffle(permutation_values)
-            permutation = torch.tensor(permutation_values, dtype=torch.long)
-            train_arm(model, optimizer, batches, train_docs, vocab, arm, permutation,
+            train_arm(model, optimizer, batches, train_docs, vocab, arm,
                       UPDATES, 'mps')
             rows = score_model(model, valid_docs, token_bytes, vocab, 'mps')
             total_bits = sum(bits for bits, _ in rows)
@@ -396,7 +380,7 @@ def run_real(hashes):
         del state
 
     contrasts = {seed: {'ordinary_minus_count': arms['ordinary']['bpb'] - arms['count']['bpb'],
-                        'permuted_minus_count': arms['permuted']['bpb'] - arms['count']['bpb']}
+                        'uniform_minus_count': arms['uniform']['bpb'] - arms['count']['bpb']}
                  for seed, arms in results.items()}
     paired_rows = {}
     for index, location in enumerate(valid_ids):
@@ -407,8 +391,8 @@ def run_real(hashes):
         }
     document_ci = bootstrap_paired(paired_rows)
     evidence = {
-        'measurement': {'metric': 'mean_paired_ordinary_minus_count_teacher_free_heldout_bpb',
-                        'value': sum(row['ordinary_minus_count'] for row in contrasts.values()) / len(SEEDS),
+        'measurement': {'metric': 'mean_paired_uniform_minus_count_teacher_free_heldout_bpb',
+                        'value': sum(row['uniform_minus_count'] for row in contrasts.values()) / len(SEEDS),
                         'unit': 'BPB'},
         'device': 'Apple MPS', 'seeds': list(SEEDS), 'updates_per_arm': UPDATES,
         'batch_size': BATCH, 'sequence_length': SEQ,
@@ -419,7 +403,7 @@ def run_real(hashes):
         'heldout_locator': f'{VALID.name} row-groups {HELDOUT_ROW_GROUPS[0]}:{HELDOUT_ROW_GROUPS[-1] + 1}, first {HELDOUT_DOCUMENTS} eligible unique documents',
         'heldout_row_group_indices': valid_ids, 'sha256': hashes,
         'timing_seconds_by_arm': timings,
-        'teacher': 'online prior-batch previous-token counts with additive 0.5 smoothing; target is 0.5 one-hot plus 0.5 q; permutation changes continuation columns only; no teacher during heldout evaluation',
+        'teacher': 'ordinary, strict online past-only prior-batch previous-token counts with additive 0.5 smoothing versus 50% one-hot plus 50% all-vocabulary uniform; count state updates only after optimizer steps; teacher-free heldout evaluation',
     }
     write_evidence(evidence)
     emit_adapter(evidence['measurement'])

@@ -52,13 +52,25 @@ class OnlineShardOneChildTests(unittest.TestCase):
                          {'status', 'controls_valid', 'measurement'})
 
     def test_frozen_configuration_is_single_source_for_all_arms(self):
-        self.assertEqual(harness.CONFIG['seeds'], (713044, 713045, 713046))
-        self.assertEqual(harness.CONFIG['arms'], ('ordinary', 'count', 'permuted'))
+        self.assertEqual(harness.CONFIG['seeds'], (713051, 713052, 713053))
+        self.assertEqual(harness.CONFIG['arms'], ('ordinary', 'count', 'uniform'))
         self.assertEqual(harness.CONFIG['updates'], 64)
-        self.assertEqual(harness.CONFIG['train_row_group'], 20)
-        self.assertEqual(harness.CONFIG['validation_row_group'], 82)
+        self.assertEqual(harness.CONFIG['train_row_group'], 21)
+        self.assertEqual(harness.CONFIG['validation_row_group'], 57)
         self.assertEqual(harness.CONFIG['heldout_documents'], 512)
-        self.assertEqual(harness.HELDOUT_ROW_GROUPS, (82,))
+        self.assertEqual(harness.HELDOUT_ROW_GROUPS, (57,))
+
+    def test_uniform_control_has_all_vocabulary_support(self):
+        import torch
+        import torch.nn.functional as F
+
+        labels = torch.tensor([[3, 5]])
+        target = harness.teacher_targets({}, torch.tensor([[1, 2]]), labels,
+                                         harness.VOCAB, 'uniform')
+        expected = 0.5 * F.one_hot(labels, harness.VOCAB).float() + 0.5 / harness.VOCAB
+        self.assertTrue(torch.equal(target, expected))
+        self.assertTrue(torch.all(target > 0))
+        self.assertTrue(torch.allclose(target.sum(-1), torch.ones_like(labels, dtype=torch.float32)))
 
 
 if __name__ == '__main__':
