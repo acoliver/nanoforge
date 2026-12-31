@@ -1,0 +1,10 @@
+{
+  "id": "optimizer-sensitivity-cycle2",
+  "prior_commit": "9d5ab5b13b42e5e04475ab1684692ec2eaa43d46",
+  "forecast_value": 0.000100628,
+  "measurement": "Maximum absolute dense-versus-tiled post-step difference in value_embeds.0.weight after one pinned MuonAdamW update, seed 3121, and at most tile widths 64 and 257; stop at first threshold miss.",
+  "lean": "studies/optimizer-sensitivity/OptimizerSensitivity.lean#zero_to_small_gradient_witness",
+  "lean_sha256": "1414115b156b9f7482aed73f1975348ffcb5a5dafa40019d66265e4a20d68e4d",
+  "scope": "Lean proves a scalar nonnegative first-step Adam-direction witness with zero initial moments: gradient change 1e-8 at epsilon 1e-8 changes direction from 0 to 1/2. It does not bound this finite-precision multi-parameter update. The experiment measures only the named AdamW-managed tensor.",
+  "assumptions": "The harness preserves gradient tracking for the dense loss, and paired parameters, labels, update and numeric precision are identical. Finite-precision fused effects, sign changes and Muon-managed matrices remain outside the witness. The theorem informs priority, not the numeric point estimate."
+}
