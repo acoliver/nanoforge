@@ -196,6 +196,18 @@ Active buffers exclude other allocations. Dense optimizer clocks and decay remai
 
 [gatheredInputs](sparse/SparseNanochat.lean#L17) · [exactWrite](sparse/SparseNanochat.lean#L34) · [skippedMomentum](sparse/SparseNanochat.lean#L48) · [resident](sparse/D22.lean#L24)
 
+## row-staging-replay-screen · test
+
+**Exact delayed AdamW replay preserves staged input/value row state through idle gaps and reactivation.**
+
+The final pinned CPU FP32 child matched exactly in two fresh cases, including no-gap bypass. Clock-only skip differed by up to 0.04790809750556946. Earlier runner/control failures remain inconclusive and unscored.
+
+Two synthetic scalar widths and seeds. No model, local batch activity, memory traffic, speed or quality measurement. Output head stays dense.
+
+**Next.** Trace actual local input/value-row activity and flush policy before proposing a storage or timing test.
+
+[reactivate_matches_dense](../NanoForge/RowReplay.lean#L61) · [naive_clock_skip_is_wrong](row-staging-adamw-replay/RowReplayStudy.lean#L48) · [verified-cpu.json](row-staging-adamw-replay/verified-cpu.json) · [row-staging-adamw-replay-verified.json](../outcomes/row-staging-adamw-replay-verified.json) · [row-staging-adamw-replay.md](../reports/row-staging-adamw-replay.md) · [row-staging-adamw-replay.md](../retrospectives/row-staging-adamw-replay.md)
+
 ## sparse-objective · stop
 
 **Restrict training softmax to IDs in the update.**

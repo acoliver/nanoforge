@@ -7,6 +7,7 @@ This directory holds reusable mathematical statements and their scope. It does n
 - [Model map and proof obligations](../docs/model.md) describes the modeled nanochat computation, its contracts, and the boundary between theorem and implementation.
 - [Full-support tiled-loss model](full-support-tiled-loss.md) gives the equation, assumptions, Lean proof chain, evidence, and current boundary; source declarations are [`tiledCE_spec`](../NanoForge/Vocabulary.lean#L13) and [`tiled_training`](../NanoForge/Vocabulary.lean#L35).
 - [Head-tail sensitivity witness](../studies/optimizer-sensitivity/OptimizerSensitivity.lean#zero_to_small_gradient_witness) is a scalar example of epsilon-sensitive normalized updates. It does not predict the observed model's gradient, drift, or cause of failure. See the [measured comparison](../reports/optimizer-sensitivity.md).
+- [AdamW lazy row replay](adamw-lazy-row-replay.md) proves ordered replay equality and the finite m-step clock law, with a pinned CPU screen and the cost of final flushes.
 - [Head-tail study boundary](../studies/head-tail/HeadTail.lean) records its Lean boundary. The fresh module-map miss is reported in [the study report](../reports/head-tail-fresh-module-map.md) and [retrospective](../retrospectives/head-tail-predictiveness.md).
 - [Synthetic centered-spectrum reconstruction](stride-four-centered-spectrum.md) states the stipulated spectrum arithmetic, Lean scope, unscored raw output, and boundary against real checkpoint claims.
 

@@ -5,6 +5,7 @@ A retrospective explains prediction quality and process choices after the outcom
 ## Current
 
 - [Why head-tail durability was not predictive in magnitude](head-tail-predictiveness.md): separates the invalid interrupted attempt from the valid fresh module-map miss, reviews scorecard before/after error, and sets a bounded next trigger.
+- [Idle-row AdamW replay](row-staging-adamw-replay.md): reviews the weak prior, exact synthetic match, two runner defects, and the need to count eventual flush work.
 - [Stride-four spectrum forecast](stride-four-spectrum.md): reviews the unscored raw gap, wrong 9r-control expectation, and the decision not to retry.
 
 ## Retrospective convention

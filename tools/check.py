@@ -31,7 +31,8 @@ check(['lake', 'build', 'probe'])
 check(['lake', 'env', 'lean', 'tools/Audit.lean'])
 with tempfile.TemporaryDirectory() as tmp:
     mods = []
-    env = dict(os.environ, LEAN_PATH=tmp)
+    core_path = Path('.lake/build/lib/lean').resolve()
+    env = dict(os.environ, LEAN_PATH=os.pathsep.join((tmp, str(core_path))))
     # Study modules live outside the core. These two import earlier modules.
     for f in sorted(sources, key=lambda f: f.stem in ('Records', 'D22')):
         if f.stem in mods:

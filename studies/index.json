@@ -193,6 +193,22 @@
     ]
   },
   {
+    "id": "row-staging-replay-screen",
+    "state": "test",
+    "claim": "Exact delayed AdamW replay preserves staged input/value row state through idle gaps and reactivation.",
+    "finding": "The final pinned CPU FP32 child matched exactly in two fresh cases, including no-gap bypass. Clock-only skip differed by up to 0.04790809750556946. Earlier runner/control failures remain inconclusive and unscored.",
+    "limits": "Two synthetic scalar widths and seeds. No model, local batch activity, memory traffic, speed or quality measurement. Output head stays dense.",
+    "next": "Trace actual local input/value-row activity and flush policy before proposing a storage or timing test.",
+    "evidence": [
+      "NanoForge/RowReplay.lean#reactivate_matches_dense",
+      "studies/row-staging-adamw-replay/RowReplayStudy.lean#naive_clock_skip_is_wrong",
+      "studies/row-staging-adamw-replay/verified-cpu.json",
+      "outcomes/row-staging-adamw-replay-verified.json",
+      "reports/row-staging-adamw-replay.md",
+      "retrospectives/row-staging-adamw-replay.md"
+    ]
+  },
+  {
     "id": "sparse-objective",
     "state": "stop",
     "claim": "Restrict training softmax to IDs in the update.",
