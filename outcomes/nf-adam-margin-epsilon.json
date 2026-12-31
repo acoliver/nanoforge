@@ -1,0 +1,18 @@
+{
+  "plan_sha256": "8c9b4485d74824ea13fc0af6a1c8ead0c705ade34402eeed73b1942b26d00003",
+  "revision": "13f4a332dad38d151db679b00d4842b54747e204",
+  "observations": "The general Nat cross-multiplication Lean proof compiled, including the concrete 25x bound ratio and a separate epsilon domain guard. The frozen scalar script reached its FP32 comparison at eps=1e-8, but failed the predeclared rounding budget. The implementation subtracts two parameters initialized to 1.0, so quantization of a small parameter-step difference prevents this control from validating backend agreement. The default system python lacked torch. No pinned-model coverage or post-step model comparison was run.",
+  "mechanism": "For positive epsilon, same-sign gradients with magnitudes at least m and difference d, the cross-multiplied denominators are ordered by Nat algebra, establishing the conditional bound. At m=epsilon and 9epsilon, the squared-denominator bound ratio is 25. This is a bound ratio, not an observed update-difference ratio. The FP32 check did not validate implementation agreement.",
+  "quality": "Inconclusive. The frozen numerical/backend control failed; the forecast is not scored. The FP32 failure is a test-control limitation and neither verifies nor refutes the mathematical bound.",
+  "cost": "Lean compile passed. Two scalar invocations occurred: system python lacked torch, then configured venv reached and failed the FP32 assertion. No model initialization or optimizer updates occurred.",
+  "decision": "inconclusive",
+  "limits": "The evidence does not contain accepted scalar-vs-FP32 measurements at eps or 9eps. Although the scalar code uses a zero-to-epsilon gradient pair with positive epsilon and a separate invalid-epsilon check, its failing assertion prevented the detail record from being emitted. Seeds 76001-76003 have no coverage values. No empirical applicability claim is made.",
+  "next": "A new child must freeze a numerically sound scalar backend control that compares updates without subtracting near-unit FP32 parameters, prove the domain guard independently, and then measure fresh-seed coverage before inspecting optimizer differences. Do not reuse this result as a successful backend pilot.",
+  "evidence": [
+    "plans/nf-adam-margin-epsilon.json",
+    "predictions/nf-adam-margin-epsilon/prior.json",
+    "predictions/nf-adam-margin-epsilon/forecast.json",
+    "studies/nf-adam-margin-epsilon/AdamMarginEpsilon.lean#positiveMarginCrossMultiply",
+    "studies/nf-adam-margin-epsilon/evidence.json"
+  ]
+}

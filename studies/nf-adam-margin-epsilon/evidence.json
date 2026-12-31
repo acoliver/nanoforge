@@ -1,0 +1,27 @@
+{
+  "study": "nf-adam-margin-epsilon",
+  "frozen_plan_revision": "57ec21ec1e939b2bcfbc7a2a857e264ea767434c",
+  "frozen_forecast_revision": "13f4a332dad38d151db679b00d4842b54747e204",
+  "lean": {
+    "command": "lean studies/nf-adam-margin-epsilon/AdamMarginEpsilon.lean",
+    "result": "pass",
+    "scope": "General Nat cross-multiplication inequality for arbitrary margins a,b >= m; concrete 25x squared-denominator bound ratio; positive epsilon guard and zero epsilon rejection. No mathlib dependency."
+  },
+  "scalar": {
+    "command": "/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/venv/bin/python tools/adam_margin_scalar_epsilon.py",
+    "result": "failed control",
+    "failure": "FP32 scalar difference failed the frozen 16*float32-epsilon*max(lr, exact difference) comparison. The test initializes both parameters at 1.0, so FP32 parameter subtraction quantizes the small difference; this control cannot establish backend agreement.",
+    "prior_attempt": "System python3 lacked torch; no scalar result was produced.",
+    "positive_epsilon": "1e-8",
+    "zero_to_epsilon": "The code expresses g1=0 and g2=1e-8 with epsilon=1e-8; this was not reached as a completed reported measurement because the later FP32 gate failed.",
+    "domain_guard": "The code separately raises ValueError for epsilon <= 0; completed script result unavailable after FP32 assertion.",
+    "updates_observed": false
+  },
+  "model_applicability": {
+    "result": "not run under frozen stop rule",
+    "seeds": [76001, 76002, 76003],
+    "coverage_measured": false,
+    "optimizer_differences_inspected": false
+  },
+  "disposition": "Inconclusive. The mathematical general bound proof compiles. The required FP32 scalar control failed, so the pilot did not pass and the conditional pinned-model coverage stage was not entered."
+}
