@@ -1,0 +1,12 @@
+{
+  "study": "stride-four-spectrum",
+  "forecast_head": "72a4c016136c5cb555c586e4dc6ca420f58df7bf",
+  "argv": ["/opt/homebrew/opt/python@3.15/bin/python3.15", "tools/stride_spectrum.py", "--measure"],
+  "runner_status": "failed",
+  "exit_status": 2,
+  "stdout": "{\"status\": \"ok\", \"controls_valid\": false, \"measurement\": {\"metric\": \"rank32_minus_rank48_error_fraction\", \"value\": 0.1111111111111111, \"unit\": \"fraction\"}}",
+  "stderr": "",
+  "adjudication": "inconclusive",
+  "reason": "The deliberately incorrect 9r control was specified to return zero residual. At width 384, 9r=288 is still below width, so the incorrect control leaves 96 low-band modes and correctly reports a nonzero residual. The zero expectation was wrong. Per the frozen protocol, controls_valid=false suppresses the numeric score. The target comparison was not rerun.",
+  "budget": "One eligible study, one launch, 0.166 seconds, no retries or additional seeds."
+}
