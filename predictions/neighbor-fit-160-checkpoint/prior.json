@@ -1,0 +1,9 @@
+{
+  "id": "neighbor-fit-160-checkpoint",
+  "empirical_prior": "The parent neighbor-fit record is design-only. Related normalized-count scoring reported +0.0047 to +0.0058 BPB overall but degraded unseen pairs; a later count-teacher training result did not generalize to a positive heldout model-only difference. Similarity weighting did not fit coefficients. The existing prospective prior supports a small shrunken positive offline prior, not a training claim.",
+  "prior_value": 0.001,
+  "metric": "Heldout BPB gain over strongest valid dense, count, ridge, similarity or shuffled control: control BPB minus fitted-neighbor BPB, positive favors fit.",
+  "threshold": 0.005,
+  "expected_side": "below",
+  "control": "Exact registered source/data fingerprints and document-set hashes; full probability mass; dense baseline; normalized raw conditional counts; ridge-only fit; similarity coefficients; shuffled graph placebo; invalid-mass rejection; token-byte consistency."
+}

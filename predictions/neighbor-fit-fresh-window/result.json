@@ -1,0 +1,10 @@
+{
+  "id": "neighbor-fit-fresh-window",
+  "forecast_commit": "758a8d27e121a5bf8440ed7ddcc256d781fc6adb",
+  "research_decision": "stop",
+  "control_valid": true,
+  "observation": "On heldout group 48, strongest control counts was 1.920624 BPB versus fit 1.955308 BPB, for gain -0.034684 BPB; all three document-bootstrap 95% intervals were below +0.005 BPB.",
+  "value": -0.03468373809070058,
+  "evidence": "studies/neighbor-fit-fresh-window/measurement.json",
+  "evidence_sha256": "6ec98c9ccbb669c26c5cfc32eb30be6328279866cb65b189e8ba263bdeecfec8"
+}

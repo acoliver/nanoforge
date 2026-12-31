@@ -1,0 +1,77 @@
+{
+  "bootstrap95_by_seed": {
+    "76601": [
+      -0.03591896048698814,
+      -0.03349623005956455
+    ],
+    "76602": [
+      -0.03590854460993785,
+      -0.033508855173019596
+    ],
+    "76603": [
+      -0.035897683487259115,
+      -0.03349862005370445
+    ]
+  },
+  "bpb": {
+    "counts": 1.9206242310340156,
+    "dense": 1.9819336247877595,
+    "fit": 1.9553079691247162,
+    "ridge": 1.9553079148238166,
+    "shuffle": 1.9819333784353113,
+    "similarity": 1.948876708660651
+  },
+  "calibration_mixture_weights": {
+    "counts": 0.26,
+    "dense": 0.0,
+    "fit": 0.1,
+    "ridge": 0.1,
+    "shuffle": 0.0,
+    "similarity": 0.15
+  },
+  "checkpoint": "model_160.pt",
+  "control_distributions_normalized": {
+    "counts": true,
+    "fit": true,
+    "ridge": true,
+    "shuffle": true,
+    "similarity": true
+  },
+  "document_set_sha256": {
+    "heldout": "456bfc29e41b5d23e340c397ab2553defe7a3625245fbfab3d668989e01d25c4",
+    "training": "98cc17a2f209a4bc2144cefe77453cf97695d8a4b9fc1a974659235f4f794435"
+  },
+  "documents": {
+    "heldout": 1024,
+    "training": 2048
+  },
+  "fingerprints": {
+    "gpt_source": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+    "model160": "18f402a1f0d2ac960f6453643f5606ff8e8e20e68bf15a0da9dbf165c12f4fd2",
+    "pairs": "ab6e48642c84f6de636bae34e1a1f436a9b7c770968bb2cc4ffc4ed5df6d1884",
+    "token_bytes": "06cde32ebf11307d4265dfaa164e596597bdbc552c7845686ca81b29d8a89baf",
+    "tokenizer": "600f65d38c0e5df0bc32e192d6936a84b8309a0f9fa5361d8849a0e059c986b9",
+    "tokenizer_source": "e6f12cb88fead3e6d0d45a7dd2af4192280712d92bfde83e2399cc4b3a0860fb",
+    "train": "d4cfe1de19f4fd976022a9047458655968bc5583582ec5fa714801ec2be2c93c",
+    "valid": "769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94"
+  },
+  "fit": {
+    "coefficient_rows": 2048,
+    "mean_coeff_sum": 1.0,
+    "mean_ridge_coeff_sum": 1.0,
+    "neighbors": 64,
+    "ridge": 0.01
+  },
+  "gain_bpb": -0.03468373809070058,
+  "limitations": [
+    "Single frozen update-160 checkpoint; offline conditional scoring only.",
+    "Calibration is the registered training split and is not a training-quality or runtime test.",
+    "Document bootstrap is conditional on one checkpoint and does not quantify seed uncertainty."
+  ],
+  "pair_count_raw": 1309366,
+  "strongest_control": "counts",
+  "tokens": {
+    "bytes": 2788416,
+    "valid": 597077
+  }
+}

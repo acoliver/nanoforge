@@ -1,0 +1,17 @@
+{
+  "parent": "neighbor-fit-fresh-split",
+  "boundary": "Offline one-checkpoint d4 width-256 full-support heldout probability scoring only. No training, speed or time-to-quality claim. This child retires group 49 and uses untouched group 48 after the prior launch read/tokenized group 49 but failed before model BPB.",
+  "claim": "Simplex-constrained neighbor coefficients with fixed ridge 0.01 improve model-only heldout BPB by at least 0.005 over the strongest matched control.",
+  "regime": "Frozen M4 d4 width-256 update-160 checkpoint. Calibration shard_00001.parquet groups 38-39, 2,048 docs, file SHA-256 d4cfe1de19f4fd976022a9047458655968bc5583582ec5fa714801ec2be2c93c, sorted text-set SHA-256 98cc17a2f209a4bc2144cefe77453cf97695d8a4b9fc1a974659235f4f794435. Heldout shard_06542.parquet group 48, 1,024 docs, file SHA-256 769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94, sorted text-set SHA-256 456bfc29e41b5d23e340c397ab2553defe7a3625245fbfab3d668989e01d25c4. Group 48 has zero exact-text overlap with groups 38-39, prior groups 32-33, or retired groups 49-50.",
+  "baseline": "Frozen update-160 dense model-only BPB on group 48, identical tokenization and positive-byte label mask.",
+  "mechanism": "Use frozen pair-count full-support conditionals. For up to 2,048 frequent prefixes, select 64 nearest non-self prefix embeddings, fit simplex coefficients with ridge 0.01, and compare fit with dense, raw counts, ridge, similarity and shuffled controls. Calibrate mixture weights only on groups 38-39. Preserve unit mass.",
+  "controls": "Full-model synthetic-token adapter preflight through --preflight parser; inference-mode scoring unit tests including two-token and final-one-token windows; simplex/mass controls and invalid-mass rejection; fresh split hashes; same heldout labels for all arms. Fail closed on fingerprint, byte, overlap, nonfinite or probability-mass errors.",
+  "metric": "Pooled BPB gain = strongest valid control BPB minus fitted-neighbor BPB over positive-byte target labels. Seeds 76601, 76602 and 76603 produce 10,000 paired document bootstrap draws each.",
+  "forecast": "Prior value +0.001 BPB, expected side below, same decision threshold +0.005 BPB as parent. No training-seed claim; this is one checkpoint and a conditional document bootstrap.",
+  "stop": "Any failed preflight/control ends the single launch as inconclusive. Advance only if fit exceeds every control by at least 0.005 and all three bootstrap lower endpoints exceed zero; stop if all upper endpoints are below 0.005; otherwise inconclusive. No post-holdout retries or tuning.",
+  "holdout": "One untouched group 48, 1,024 documents. Exact text hashes are checked against calibration groups 38-39 and previously registered groups 32-33 and 49-50; all intersections are zero. Do not use retired group 49.",
+  "budget": "One Forge loop execution, saved update-160 checkpoint, 2,048 calibration and 1,024 heldout texts, top-64, fixed ridge 1e-2, three bootstrap seeds; all artifacts under /Volumes/ext3; no training, downloads or shared indexes.",
+  "command": "[\"python3\",\"tools/neighbor_fit_window.py\"]",
+  "priority_before": "Low-to-medium; the group-49 child stopped in calibration on an unhandled one-token tail. It produced no BPB and contributes no threshold result.",
+  "priority_after": "Retain only as a bounded offline scoring question; a positive child cannot imply training or runtime benefit."
+}

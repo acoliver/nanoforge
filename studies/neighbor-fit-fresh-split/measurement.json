@@ -1,0 +1,10 @@
+{
+  "status": "inconclusive",
+  "controls_valid": false,
+  "reserved_group_49_bpbs": null,
+  "failure": "The one Forge-loop launch passed file, split, token-byte and full-model synthetic parser preflight. Calibration scoring then reached a final one-token sequence window, while the pinned GPT forward requires input length greater than one. No calibration or heldout BPB was produced. Group 49 text was tokenized before this failure and is retired from future validation use.",
+  "loop_evidence": "runs/loop/neighbor-fit-fresh-split.json",
+  "decision_threshold_bpb": 0.005,
+  "forecast_value_bpb": 0.001,
+  "forecast_side": "below"
+}

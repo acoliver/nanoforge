@@ -1,0 +1,17 @@
+{
+  "stage": "metadata-only preflight; no checkpoint load or heldout text/token read",
+  "fingerprints": {
+    "gpt_source": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+    "model160": "18f402a1f0d2ac960f6453643f5606ff8e8e20e68bf15a0da9dbf165c12f4fd2",
+    "pairs": "ab6e48642c84f6de636bae34e1a1f436a9b7c770968bb2cc4ffc4ed5df6d1884",
+    "token_bytes": "06cde32ebf11307d4265dfaa164e596597bdbc552c7845686ca81b29d8a89baf",
+    "tokenizer": "600f65d38c0e5df0bc32e192d6936a84b8309a0f9fa5361d8849a0e059c986b9",
+    "tokenizer_source": "e6f12cb88fead3e6d0d45a7dd2af4192280712d92bfde83e2399cc4b3a0860fb",
+    "train": "d4cfe1de19f4fd976022a9047458655968bc5583582ec5fa714801ec2be2c93c",
+    "valid": "769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94"
+  },
+  "registered_document_set_sha256": {
+    "calibration": "461bc674a297ee58f5e3f836ba9db975a5263139f6bcb25bbc37c2214f9ebc90",
+    "heldout": "98a95b0c7ee7c117da6182673b4ea43d834b44d4ed34eb4c92ece91834e0b6ef"
+  }
+}

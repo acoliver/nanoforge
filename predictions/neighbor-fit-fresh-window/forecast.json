@@ -1,0 +1,10 @@
+{
+  "id": "neighbor-fit-fresh-window",
+  "prior_commit": "64dcef540772ac6df6ba812e5571a488ccdacd99",
+  "forecast_value": 0.001,
+  "measurement": "Fresh heldout group-48 pooled BPB gain over strongest valid dense, count, ridge, similarity or shuffled control; control BPB minus fit.",
+  "lean": "studies/neighbor-fit-prospective/NeighborFit.lean#convexMixturePreservesMass",
+  "lean_sha256": "c9e791ef7839696c717f5607d0de742474b1ecdc3676c1829487b7241e9ed0cc",
+  "scope": "The proof establishes convex mixture mass, not prediction quality. The prior group-49 child stopped before scoring and contributes no BPB. This is one offline checkpoint measurement, not a training or runtime claim.",
+  "assumptions": "Calibration groups 38-39 and heldout group 48 match registered text hashes and have zero overlap with each other or prior groups 32-33 and retired groups 49-50. The frozen update-160 checkpoint, tokenizer, bytes and pair graph are unchanged. Tail windows score each causal target exactly once. Bootstrap seeds are 76601-76603. The threshold remains +0.005 BPB with expected side below."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "neighbor-fit-fresh-split",
+  "prior_commit": "f0c8fa54503e359782a16a72953d9124dfdcb8c9",
+  "forecast_value": 0.001,
+  "measurement": "Fresh heldout group 49 model-only BPB gain over the strongest valid dense, count, ridge, similarity or shuffled control; control BPB minus fitted-neighbor BPB.",
+  "lean": "studies/neighbor-fit-prospective/NeighborFit.lean#convexMixturePreservesMass",
+  "lean_sha256": "c9e791ef7839696c717f5607d0de742474b1ecdc3676c1829487b7241e9ed0cc",
+  "scope": "The Lean result establishes convex mixture mass only. Synthetic and full frozen-model adapter tests passed, but neither predicts BPB. This forecast concerns one offline scorer and one checkpoint, not training or runtime.",
+  "assumptions": "Calibration groups 38-39 and validation group 49 have expected document hashes and zero overlap with each other and prior registered groups. The update-160 checkpoint, tokenizer, bytes and pair counts remain unchanged. BPB is pooled over positive-byte labels, and three paired document bootstraps use seeds 76601-76603. The frozen expected side remains below the unchanged +0.005 threshold."
+}

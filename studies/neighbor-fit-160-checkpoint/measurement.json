@@ -1,0 +1,18 @@
+{
+  "status": "inconclusive",
+  "controls_valid": false,
+  "registered_launches": 1,
+  "reserved_data_access": "The adapter verified frozen shard digests, read and tokenized both registered training groups and heldout row group 50, then loaded the update-160 model and pair counts. It failed on the first calibration model output while converting a requires-grad tensor to NumPy. No heldout model probabilities, BPB values, or fit-versus-control contrast were produced.",
+  "error": "RuntimeError: Can't call numpy() on Tensor that requires grad; the document-scoring function lacked torch.inference_mode/no_grad.",
+  "fingerprints": {
+    "gpt_source": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+    "model160": "18f402a1f0d2ac960f6453643f5606ff8e8e20e68bf15a0da9dbf165c12f4fd2",
+    "pairs": "ab6e48642c84f6de636bae34e1a1f436a9b7c770968bb2cc4ffc4ed5df6d1884",
+    "token_bytes": "06cde32ebf11307d4265dfaa164e596597bdbc552c7845686ca81b29d8a89baf",
+    "tokenizer": "600f65d38c0e5df0bc32e192d6936a84b8309a0f9fa5361d8849a0e059c986b9",
+    "train": "d4cfe1de19f4fd976022a9047458655968bc5583582ec5fa714801ec2be2c93c",
+    "valid": "769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94"
+  },
+  "forecast_adjudication": "Suppressed. The numerical metric is unavailable, not zero. The frozen threshold and forecast are unchanged.",
+  "stop": "Do not rerun this child: its one permitted launch accessed the reserved validation documents. A future measurement requires a child plan, fresh untouched holdout, corrected inference-mode adapter and preflight before comparison."
+}

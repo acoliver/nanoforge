@@ -1,0 +1,10 @@
+{
+  "id": "neighbor-fit-160-checkpoint",
+  "prior_commit": "9aea600b6386039a0f96059fb0631e56e4a1773c",
+  "forecast_value": 0.001,
+  "measurement": "Heldout BPB gain = strongest valid dense/count/ridge/similarity/shuffle control BPB minus fitted-neighbor BPB on update-160 model probabilities, row group 50, excluding zero-byte special labels from bits and bytes.",
+  "lean": "studies/neighbor-fit-prospective/NeighborFit.lean#convexMixturePreservesMass",
+  "lean_sha256": "c9e791ef7839696c717f5607d0de742474b1ecdc3676c1829487b7241e9ed0cc",
+  "scope": "One frozen d4 width-256 update-160 checkpoint, top-64 neighbors for at most 2,048 prefixes, fixed ridge 0.01, mixture weights calibrated only on training row groups 32 and 33. No training, speed or time-to-quality implication. The registered practical threshold is 0.005 BPB, expected side below.",
+  "assumptions": "Before checkpoint evaluation the synthetic three-test adapter suite passed, and the standalone Lean proof established that mixing normalized distributions with any shared coefficient preserves total mass. Metadata-only preflight matched input SHA-256 values: model_160.pt 18f402a1f0d2ac960f6453643f5606ff8e8e20e68bf15a0da9dbf165c12f4fd2; prefix_pairs.npz ab6e48642c84f6de636bae34e1a1f436a9b7c770968bb2cc4ffc4ed5df6d1884; training shard d4cfe1de19f4fd976022a9047458655968bc5583582ec5fa714801ec2be2c93c; heldout shard 769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94; tokenizer and token_bytes hashes are recorded in studies/neighbor-fit-160-checkpoint/fingerprints.json. Registered sorted document-hash-set digests are fixed there. The interval is conditional on one checkpoint and document resampling only. No heldout probability or BPB result was observed before this forecast."
+}

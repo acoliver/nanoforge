@@ -1,0 +1,18 @@
+{
+  "plan_sha256": "de5717188ec8fd5faa15cba047fbaf6621386d03bedd30d2427b56dc7f903283",
+  "revision": "758a8d27e121a5bf8440ed7ddcc256d781fc6adb",
+  "observations": "The single frozen Forge-loop launch completed with valid controls. On heldout group 48, the strongest control was counts at 1.920624231 BPB; fitted neighbors scored 1.955307969 BPB. Gain (control minus fit) was -0.034683738 BPB. The three paired document-bootstrap 95% intervals were [-0.035918960, -0.033496230], [-0.035908545, -0.033508855], and [-0.035897683, -0.033498620] BPB.",
+  "mechanism": "All reported candidate control distributions passed the normalization checks, fitted coefficient rows had mean mass 1.0, and the registered controls were valid. The fitted neighbor mixture performed worse than the strongest control, counts.",
+  "quality": "This is a one-checkpoint offline conditional scoring result only. It is not a training-quality, runtime, speed, or time-to-quality result.",
+  "cost": "One local scoring launch, 1,272.536 seconds; 2,048 calibration documents, 1,024 heldout documents, 597,077 positive-byte heldout targets, and 2,788,416 heldout target bytes. No training or download.",
+  "decision": "stop",
+  "limits": "The result is conditional on one frozen update-160 checkpoint and one heldout group. Bootstrap intervals quantify document resampling conditional on that checkpoint, not training-seed uncertainty. Raw values, fingerprints, and split hashes are in studies/neighbor-fit-fresh-window/measurement.json. The ignored runs/loop record is execution metadata, not the measurement reference.",
+  "next": "Do not rerun or tune this child. Keep neighbor-fit stopped for this offline scoring claim; any changed method or scope needs a new child, frozen forecast, and untouched data. No positive result here would establish training or runtime benefit.",
+  "evidence": [
+    "studies/neighbor-fit-fresh-window/measurement.json",
+    "predictions/neighbor-fit-fresh-window/forecast.json",
+    "predictions/neighbor-fit-fresh-window/result.json",
+    "reports/neighbor-fit-fresh-window.md",
+    "retrospectives/neighbor-fit-fresh-window.md"
+  ]
+}

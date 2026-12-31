@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "529ead8faa24a005c3475415c64281e2d967fcbc5c5ea926ec05cbfbf6f262e7",
+  "revision": "563601eabeee0574a447b166770c8b9f0ab3b2c1",
+  "observations": "One Forge-loop launch ran for 774.158 seconds. The inference-mode and synthetic full-model parser preflights passed; calibration model scoring failed at the last one-token window because GPT requires input length greater than one. No BPB contrast was emitted. Group 49 was tokenized and is retired from further validation use.",
+  "mechanism": "The fit-versus-control scoring mechanism was not reached. Synthetic full-support and mass checks passed; full-model synthetic preflight passed.",
+  "quality": "Unavailable. No calibrated or heldout model-only BPB was produced.",
+  "cost": "One local Forge launch; 774.158 seconds through calibration failure; no training and no shared indexes.",
+  "decision": "inconclusive",
+  "limits": "The failure says nothing about the forecast direction or neighbor-fit quality. The validation text was read and tokenized but never passed through model scoring. The one-token tail case is not handled.",
+  "next": "Use a new child and untouched validation group, preserve the +0.005 threshold, and handle final one-token windows by scoring the last causal logit with a two-token input window. Do not reuse group 49.",
+  "evidence": ["studies/neighbor-fit-fresh-split/measurement.json", "runs/loop/neighbor-fit-fresh-split.json"]
+}
