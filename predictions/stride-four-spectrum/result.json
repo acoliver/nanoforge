@@ -1,0 +1,10 @@
+{
+  "id": "stride-four-spectrum",
+  "forecast_commit": "72a4c016136c5cb555c586e4dc6ca420f58df7bf",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "The single bounded execution printed raw gap 0.1111111111111111 fraction but returned controls_valid=false and exit 2. The incorrect 9r control expected zero residual although 9r=288 is below width 384. The frozen gate suppresses the numeric comparison; 0 is the required unavailable-value placeholder, not an observed gap.",
+  "value": 0,
+  "evidence": "studies/stride-four-spectrum/measurement.json",
+  "evidence_sha256": "edb61ec9727558ce4bb1fa6e36a26adbe6b13981e0764bdc43e52b1cee8bb989"
+}

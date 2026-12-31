@@ -255,3 +255,15 @@ One new seed, one tile width and the first checkpoint only. No later updates, ot
 **Next.** Do not continue this frozen plan or profile. Any further durability question needs a new child, unused seeds and a corrected frozen output path.
 
 [cpu.json](head-tail-fresh-module-map/cpu.json) · [pilot.json](head-tail-fresh-module-map/pilot.json) · [notes.md](head-tail-fresh-module-map/notes.md) · [head-tail-fresh-module-map.json](../outcomes/head-tail-fresh-module-map.json) · [head-tail-fresh-module-map.json](../plans/head-tail-fresh-module-map.json) · [forecast.json](../predictions/head-tail-fresh-module-map/forecast.json) · [head-tail-fresh-module-map.md](../reports/head-tail-fresh-module-map.md) · [head-tail-predictiveness.md](../retrospectives/head-tail-predictiveness.md)
+
+## stride-four-spectrum-result · audit
+
+**A stipulated width-384 synthetic spectrum yields a normalized rank-32 versus rank-48 reconstruction gap above 0.05, forecast at 1/9.**
+
+The bounded runner printed raw gap 0.1111111111111111 but returned controls_valid=false. The 9r bad-control expectation was wrong at width 384, so the protocol suppresses scoring. No retry was made.
+
+Designed spectrum only. No natural checkpoint, trained decoder, model quality, timing or speed. The raw statistic is unscored, not a forecast hit.
+
+**Next.** Do not retry. Confirm availability of a suitable width-384 checkpoint before a new child; if unavailable, stop. Any next protocol must parameterize the wrong-cap expectation at its actual width.
+
+[measurement.json](stride-four-spectrum/measurement.json) · [notes.md](stride-four-spectrum/notes.md) · [stride-four-spectrum.json](../plans/stride-four-spectrum.json) · [forecast.json](../predictions/stride-four-spectrum/forecast.json) · [stride-four-spectrum.json](../outcomes/stride-four-spectrum.json) · [stride-four-centered-spectrum.md](../models/stride-four-centered-spectrum.md) · [stride-four-spectrum.md](../reports/stride-four-spectrum.md) · [stride-four-spectrum.md](../retrospectives/stride-four-spectrum.md)

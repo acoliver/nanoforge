@@ -6,6 +6,7 @@ Reports summarize observed work and link to its immutable machine records. Do no
 
 - [Fresh head-tail module-map durability](head-tail-fresh-module-map.md): corrected controls, a fresh forecast, first valid miss at seed 5111, and the limits of the result.
 - [Optimizer sensitivity comparison](optimizer-sensitivity.md): the measured one-step scalar comparison, four invalid attempts, and why a score hit still led to a stop decision.
+- [Stride-four centered-spectrum experiment](stride-four-spectrum.md): frozen synthetic forecast, raw gap, failed 9r control, and unscored inconclusive disposition.
 
 The older [study register](../studies/README.md) indexes prior work, exclusions, proofs, and source evidence. The prospective process and current scorecard live in [the operator loop](../docs/loop.md) and `python3 forge.py score`.
 
