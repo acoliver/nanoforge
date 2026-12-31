@@ -13,8 +13,25 @@ On macOS it reads `sysctl -n hw.logicalcpu`, the first load average from `uptime
 
 These thresholds are operational screening rules, not proof of an uncontended machine: load average is a smoothed runnable-work measure, and a process snapshot can miss workloads that start later. The study still requires its existing fixed hardware, thread, precision, warmup, synchronization, arm-order and no-interference conditions. The gate runs no model, build, benchmark, scoring, or reserved-input access.
 
+For a future fresh study, wrap each seed in the window control. Both snapshots happen outside the seed function, so neither is charged to its timed steps. The existing load and per-process 80% checks run at both boundaries. The process-time delta also rejects any process, including a newly started one, that used at least 80% of one CPU relative to monotonic window duration. The harness PID is the only excluded process because its work is the measured work; spawned and unrelated workers are still checked. A blocked window makes that attempt inconclusive. Do not retry or reuse its inputs.
+
+```python
+import os
+from stride_timing_window import collect_snapshot, run_seed_with_window
+
+self_pid = os.getpid()
+result = run_seed_with_window(
+    lambda: one_seed(seed),
+    lambda: collect_snapshot(self_pid),
+    self_pid,
+)
+```
+
+The control keeps snapshots in memory and returns only a clean status and numerical window summary. Do not persist process commands, identifiers, or other identifying process details. Missing, malformed, or uncertain snapshot data blocks the window.
+
 Fixture-only tests:
 
 ```sh
 python3 -m unittest discover -s tools -p 'test_stride_timing_preflight.py'
+python3 -m unittest discover -s tools -p 'test_stride_timing_window.py'
 ```
