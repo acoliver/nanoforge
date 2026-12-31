@@ -1,0 +1,20 @@
+{
+  "study": "nf-adam-margin",
+  "frozen_plan_revision": "5e164d84be6e8bc3359c1ebd4d0329bff77424db",
+  "frozen_forecast_revision": "ca5a1f4198ad5645f86a3d31c6b757fa9c398ddb",
+  "lean": {
+    "command": "lean studies/nf-adam-margin/AdamMargin.lean",
+    "result": "pass",
+    "scope": "Concrete rational cross-product identity for the 25x bound ratio and a signed zero-epsilon crossing witness; does not prove the general symbolic inequality."
+  },
+  "pilot": {
+    "command": "python3 tools/adam_margin_scalar.py",
+    "runner": "Forge bounded loop --run, max-studies 1, seconds 3600",
+    "result": "failed before producing adapter output",
+    "failure": "Decimal division undefined in the zero-gradient, zero-epsilon boundary fixture. The fixture attempted 0/(abs(0)+0), which is undefined rather than a valid Adam direction.",
+    "measurement": null,
+    "updates_observed": false,
+    "coverage_measured": false
+  },
+  "disposition": "The frozen pilot stopped on its control failure. No scalar ratio or FP32 rounding result was observed. The conditional fresh-seed applicability stage was not run. No update coordinates are certified."
+}

@@ -1,0 +1,18 @@
+{
+  "plan_sha256": "388258b1d96dbb840f92cefe8a1fc767acc2b283600301490521b6ff441ebf04",
+  "revision": "ca5a1f4198ad5645f86a3d31c6b757fa9c398ddb",
+  "observations": "One bounded Forge launch exited status 1 before producing its exact-parser adapter. The Decimal fixture evaluated 0/(abs(0)+0) at zero epsilon, raising DivisionUndefined. No high-precision ratio, pinned FP32 comparison, or real applicability coverage was measured. No post-step updates were inspected.",
+  "mechanism": "The Lean file compiles and proves a concrete cross-product identity corresponding to the 25x ratio, plus a zero-epsilon sign-crossing arithmetic witness. It does not establish the requested general quantified inequality for arbitrary positive epsilon and fixed gradient difference. The general derivation is in the frozen plan, but this pilot cannot validate its executable implementation or backend behavior.",
+  "quality": "Inconclusive. The forecast of 25.0 was not compared with an observed scalar measurement. Numerical score is unavailable, not a zero or a miss.",
+  "cost": "One local failed scalar pilot; no model initialization, update, or data-seed applicability run occurred.",
+  "decision": "inconclusive",
+  "limits": "The zero-epsilon and zero-gradient pair is outside the defined Adam direction and should have been represented as an excluded boundary case rather than evaluated. The frozen no-retry rule prevents repairing or rerunning this child. Seeds 76001-76003 and coordinate coverage remain unmeasured. The theorem source is concrete rather than symbolic and does not prove FP32 operation order.",
+  "next": "Do not score this forecast or run the conditional applicability stage. A new child would need a corrected control that tests equal gradients at positive epsilon, keeps the zero-epsilon crossing as an explicit out-of-domain witness, proves the symbolic positive-epsilon inequality, and freezes a new pilot before any measurement.",
+  "evidence": [
+    "plans/nf-adam-margin.json",
+    "predictions/nf-adam-margin/prior.json",
+    "predictions/nf-adam-margin/forecast.json",
+    "studies/nf-adam-margin/AdamMargin.lean#marginNineBoundDrops25",
+    "studies/nf-adam-margin/evidence.json"
+  ]
+}
