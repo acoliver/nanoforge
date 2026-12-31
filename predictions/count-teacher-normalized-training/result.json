@@ -1,0 +1,10 @@
+{
+  "id": "count-teacher-normalized-training",
+  "forecast_commit": "9345cba02553d03592813fbdc11b7efe8ad7e926",
+  "research_decision": "replicate",
+  "control_valid": true,
+  "observation": "MPS paired run passed generated normalization, bypass, and invalid-distribution controls; identical fresh initialization and training windows; 64 updates per arm. Dense model-only heldout BPB: ordinary 2.5318674481, teacher 2.5247643555, pooled byte count 2477 each; ordinary-minus-teacher gain +0.00710309259. SHA-256 fingerprints and local data locator are in compact evidence. One seed and one shard do not establish repeatability or time-to-quality.",
+  "value": 0.007103092592475768,
+  "evidence": "studies/count-teacher-normalized-training/evidence.json",
+  "evidence_sha256": "e44df5506d1507ed697975156816af3dde375750ff177311ec5f2a2c5ba6387b"
+}
