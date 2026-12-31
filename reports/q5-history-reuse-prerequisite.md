@@ -1,0 +1,11 @@
+# Q5 history-reuse implementation prerequisite
+
+This synthetic fixture adds the reuse that the Q2 arithmetic helper does not exercise. `readout_folded_fixture.py` compares equivalent row-wise expressions; its 64 rows do not represent distinct history groups. The new functions compute the nested remote intercept and local slope tensor once per distinct history, then score valid positions. Static corrections are computed once per occupied history/bucket pair. Both return float32 corrections after float64 contractions, and padding is excluded.
+
+`test_q5_history_reuse.py` uses small deterministic arrays. It compares reused corrections, normalized full-support probabilities, and NLL with direct row-wise references. Cases cover each valid length from 1 through 64, all nine buckets, three histories, padded tails, nonzero centering/scaling before reuse, and changed-history mixing. Wrapped contraction helpers check three nested history contractions and 27 occupied static history/bucket contractions in the multi-history case. These are operation-count assertions for the fixture, not measurements.
+
+This does not establish parity for fitted weights, production inputs, the Q2 stored losses, or any production scoring path. No checkpoint, corpus, fitted artifact, live job, or benchmark was accessed.
+
+## Future four-arm parity handoff
+
+Only after all real parity, cost, and artifact-availability gates have passed, freeze a separate four-arm comparison: direct nested scoring, reused nested scoring, direct static scoring, and reused static scoring. Recover or deterministically reconstruct each exact transform, centering and scale, PCA basis/order, coefficients, intercepts, penalties, history grouping, buckets, and ordered evaluation rows. First reproduce all seven stored Q2 NLL arrays within the existing `2e-6` gate. Then compare corrections (`2e-4`), normalized probabilities (frozen separate threshold), and NLL (`2e-6`) on identical rows. Preserve a wrong-history control and demonstrate operation counts against the distinct-history and occupied-pair counts. Any cost study remains blocked until real parity and cost accounting are separately authorized and frozen. Keep the historical Q2/Q5 records unchanged.
