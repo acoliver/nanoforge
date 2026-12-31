@@ -1,0 +1,9 @@
+{
+  "id": "stride-four-complete-corrected",
+  "empirical_prior": "The closest evidence is the stopped stride-four complete-update attempt, which is not scored because its stdout violated Forge's exact adapter shape. Its captured timings are unstable and include multi-second candidate outliers. A prior forward/loss/backward screen reported 9.20% and 9.58% medians but omitted optimizer work. The corrected child uses three unused seeds and must report the complete-update statistic without scoring those earlier runs.",
+  "prior_value": 0,
+  "metric": "Mean percent reduction in paired complete AdamW-update wall time at d4, measured across fresh seeds; positive favors stride four. The prior point is set to zero because existing comparable complete-update evidence is invalid and the older timing statistic is not transportable.",
+  "threshold": 5.0,
+  "expected_side": "below",
+  "control": "Forge's adapter requires exactly one JSON object with top-level keys status, controls_valid and measurement; the measurement requires metric, finite value and unit. This prior is not a measurement. Rejected-run and pilot seeds are excluded."
+}
