@@ -363,3 +363,15 @@ Random initialization, one training batch, 16 probe documents, one output-layer 
 **Next.** Stop. Reopen only for an identified trained-state decision, with a useful-effect threshold and a precommitted requirement for a nonempty set of bound-certified signs.
 
 [gradient-interference-probe.json](../plans/gradient-interference-probe.json) · [prior.json](../predictions/gradient-interference-probe/prior.json) · [forecast.json](../predictions/gradient-interference-probe/forecast.json) · [result.json](../predictions/gradient-interference-probe/result.json) · [positiveMarginPredictsHarm](gradient-interference-probe/GradientInterference.lean#L10) · [preflight.json](gradient-interference-probe/preflight.json) · [evidence.json](gradient-interference-probe/evidence.json) · [gradient-interference-probe.json](../outcomes/gradient-interference-probe.json) · [gradient-interference-probe.md](../reports/gradient-interference-probe.md) · [gradient-interference-probe.md](../retrospectives/gradient-interference-probe.md)
+
+## nf-adam-margin-pinned-child-result · stop
+
+**Corrected pinned import enables positive-epsilon scalar AdamW conformance and fresh-seed conditional tensor coverage screening.**
+
+The zero-origin scalar backend error was 1.3038516e-11, within its 5.7220459e-9 budget, and the near-unit subtraction control lost more precision. The corrected import and exact Forge JSON adapter worked. Fresh-seed coverage was 0.0193–0.0969 in all six cells, below 0.80; no real optimizer step or update value was inspected.
+
+One local CPU/PyTorch version, three fresh seeds, two tile widths, one named tensor and first-step gradients. No empirical real-model update comparison or training, quality, runtime, or tensor-wide claim.
+
+**Next.** Do not inspect the model-update values from this run. Any new coverage threshold or gradient regime requires a distinct child, prior and forecast before measurement.
+
+[nf-adam-margin-pinned-child.json](../plans/nf-adam-margin-pinned-child.json) · [prior.json](../predictions/nf-adam-margin-pinned-child/prior.json) · [forecast.json](../predictions/nf-adam-margin-pinned-child/forecast.json) · [result.json](../predictions/nf-adam-margin-pinned-child/result.json) · [evidence.json](nf-adam-margin-pinned-child/evidence.json) · [notes.md](nf-adam-margin-pinned-child/notes.md) · [nf-adam-margin-pinned-child.json](../outcomes/nf-adam-margin-pinned-child.json)

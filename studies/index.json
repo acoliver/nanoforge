@@ -427,8 +427,8 @@
     ]
   },
   {
-    "id": "nf-adam-margin-pinned-child",
-    "state": "inconclusive",
+    "id": "nf-adam-margin-pinned-child-result",
+    "state": "stop",
     "claim": "Corrected pinned import enables positive-epsilon scalar AdamW conformance and fresh-seed conditional tensor coverage screening.",
     "finding": "The zero-origin scalar backend error was 1.3038516e-11, within its 5.7220459e-9 budget, and the near-unit subtraction control lost more precision. The corrected import and exact Forge JSON adapter worked. Fresh-seed coverage was 0.0193–0.0969 in all six cells, below 0.80; no real optimizer step or update value was inspected.",
     "limits": "One local CPU/PyTorch version, three fresh seeds, two tile widths, one named tensor and first-step gradients. No empirical real-model update comparison or training, quality, runtime, or tensor-wide claim.",
