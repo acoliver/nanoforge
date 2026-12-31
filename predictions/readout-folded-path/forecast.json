@@ -1,0 +1,10 @@
+{
+  "id": "readout-folded-path",
+  "prior_commit": "000662e5256befdf6ca1e958b267b3a6ba2e420c",
+  "forecast_value": 0.0,
+  "measurement": "Maximum absolute full-vocabulary correction-logit error between direct and folded nested scoring on the fixed deterministic realistic-shape float32 production-output fixture; threshold 0.0002 logit.",
+  "lean": "studies/readout-folded-path/Distribute.lean#distribute_remote_over_local",
+  "lean_sha256": "2b0d8958fdda905f86f08015a5cf13189b60e720a40be55c0baef7eb67137bf2",
+  "scope": "A synthetic algebra and implementation conformance check only. It does not contain or recover original N08 fitted coefficients, certify stored-loss parity, estimate model quality, or measure performance.",
+  "assumptions": "The archived source's products are remote-major, 32 by 8; features use fixed mean/scale projection with production-style promotion; all arms use identical coefficients, biases, inputs and float32 output/NLL conversion; full-vocabulary scoring is normalized over all 50,304 IDs. Algebra is exact before rounding. The intentionally transposed product implementation is invalid and should exceed the frozen error threshold."
+}
