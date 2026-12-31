@@ -1,0 +1,10 @@
+{
+  "id": "readout-folded-path",
+  "forecast_commit": "95edfe30948739c6cda49124972120d06d101b2f",
+  "research_decision": "inconclusive",
+  "control_valid": true,
+  "observation": "Synthetic fixture only: direct/folded nested correction error 0.0 logit, NLL error 0.0; direct/cached static correction and NLL errors 0.0; illegal local-major product error 0.5045216977596283. All controls passed. This does not measure N08 fitted parity.",
+  "value": 0.0,
+  "evidence": "studies/readout-folded-path/measurement.json",
+  "evidence_sha256": "c3537eb8401dcf315844bac2837b93d618257f1b0b5fba720362e2b62cc609ab"
+}
