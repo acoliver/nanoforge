@@ -237,7 +237,7 @@ def run(preflight_only=False):
         "limitations": ["One update-256 checkpoint and one heldout row group; document-bootstrap intervals do not estimate training-seed uncertainty.",
                         "Offline conditional scoring only; no training, runtime, or time-to-quality claim."],
     }
-    out = ROOT / "studies/neighbor-fit-update256-frozen-head/measurement.json"
+    out = ROOT / "studies/neighbor-fit-update256-fp64-child/measurement.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
     print(json.dumps({"status": "ok", "controls_valid": True,
