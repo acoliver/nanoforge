@@ -11,7 +11,7 @@
   "stop": "Any import, scalar, parser, finite, dense-repeat, full-tile, injection, or negative-control failure is inconclusive. If any reserved coverage fraction is below 0.80, stop before all real optimizer steps and before reading update differences. No retries, tuning, exclusions, or seed substitution. Preserve raw evidence and adjudicate after the single frozen run.",
   "holdout": "Throwaway seed 76200 is pre-freeze harness validation only. Reserved seeds 76201-76203, both widths, are untouched until forecast commit. No corpus, quality, speed, or generalization claim.",
   "budget": "One local CPU Forge launch after freeze, three reserved seeds, two widths, no training or downloads. Temporary files and caches under /Volumes/ext3/nanoforge-cache. Evidence studies/nf-adam-margin-pinned-child/evidence.json; launch log runs/nf-adam-margin-pinned-child-cpu.log.",
-  "command": "[\"python3\",\"tools/adam_margin_pinned_child.py\"]",
+  "command": "[\"python3\",\"tools/adam_margin_pinned_child.py\",\"/Volumes/ext3/acoliver/projects/nanochat/branch-1/nanochat-pinned\"]",
   "priority_before": "Medium: the previous child stopped before model initialization because pin() received a revision where its checkout path was required; the actual positive-epsilon scalar control and real tensor coverage remain unresolved.",
   "priority_after": "Advance only if the corrected pinned import, scalar controls and Forge adapter pass and every reserved coverage cell clears 0.80; otherwise report the exact failed gate without interpreting unobserved updates."
 }

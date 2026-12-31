@@ -1,0 +1,10 @@
+{
+  "id": "nf-adam-margin-pinned-child",
+  "prior_commit": "76fac70a718508a83c26beea4ba41d14b59f6f81",
+  "forecast_value": 0.002278,
+  "measurement": "Maximum direct-from-zero FP32 scalar AdamW error divided by 16*float32_epsilon*max(lr,abs(exact update)); threshold 1.0, expected below. Report separately the near-unit subtraction control and real per-seed/width coverage. No real update values are inspected unless every reserved coverage fraction is >=0.80.",
+  "lean": "studies/nf-adam-margin/AdamMargin.lean#marginNineBoundDrops25",
+  "lean_sha256": "e0e0d5b2ac8c4f2d36dbe7d1da652b14b65fb52bfacf6d05c85bfe2dcf5bacfa",
+  "scope": "The forecast ratio is an empirical CPU scalar backend-conformance claim. The positive-epsilon bound is conditional and the reserved model stage is separately gated by >=0.80 coverage in every seed/width. The throwaway pilot already showed coverage below threshold, so applicability is expected to fail again; this does not modify thresholds or authorize examining updates. No tensor-wide or training claim.",
+  "assumptions": "Pinned nanochat 92d63d4e8bb4df75c3b71618f31ddde2378b2bcd; pin receives the explicit absolute checkout path /Volumes/ext3/acoliver/projects/nanochat/branch-1/nanochat-pinned. Deterministic CPU FP32, one thread, positive epsilon, zero initial scalar parameter, Decimal precision 80. The pre-freeze pilot used only throwaway seed 76200. Reserved seeds 76201-76203 remain untouched. Coverage derives from pre-step gradients with same sign, margin >=9*group epsilon and absolute delta <=1e-6. If any cell misses 0.80, no updates are read."
+}
