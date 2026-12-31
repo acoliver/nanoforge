@@ -1,0 +1,42 @@
+{
+  "status": "ok",
+  "controls_valid": true,
+  "measurement": {
+    "metric": "ordinary_minus_teacher_heldout_model_only_bpb",
+    "value": 0.007103092592475768,
+    "unit": "BPB"
+  },
+  "device": "Apple MPS",
+  "seed": 713021,
+  "updates_per_arm": 64,
+  "batch_size": 2,
+  "sequence_length": 64,
+  "model": "pinned nanochat GPT d4 width256, fresh identical initialization",
+  "arms": {
+    "ordinary": {
+      "loss_bits_sum": 6271.4356689453125,
+      "bytes": 2477.0,
+      "bpb": 2.531867448100651
+    },
+    "teacher": {
+      "loss_bits_sum": 6253.84130859375,
+      "bytes": 2477.0,
+      "bpb": 2.524764355508175
+    }
+  },
+  "controls": {
+    "normalization_max_error": 0.0,
+    "bypass_abs_error": 0.0,
+    "invalid_control_detected": true
+  },
+  "data_locator": "local climbmix shard_00000.parquet row-group 0 train / row-group 1 heldout; no corpus committed",
+  "sha256": {
+    "gpt.py": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+    "optim.py": "7c9b714c6f76e3a9d50fc530044b2767d0cd89391237e609548f1cd730afed8f",
+    "dataloader.py": "5cc72d7207931f112d685ba8e04c112e1a4ab7756dbbb29b95bdb4908a21864d",
+    "tokenizer.pkl": "600f65d38c0e5df0bc32e192d6936a84b8309a0f9fa5361d8849a0e059c986b9",
+    "data_shard": "054ddbd98abf30d773c54de578fc9d579bafeb6c14e04e97bd36aa90e825bf9b"
+  },
+  "teacher": "prefix-only previous-token conditional counts from train docs, additive 0.5 per vocabulary item, normalized; per-token target is half one-hot plus half count distribution; no teacher at evaluation",
+  "sampling": "first 160 training documents and first 32 heldout documents, deterministic offset windows; first 8 heldout windows scored identically"
+}
