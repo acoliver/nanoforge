@@ -23,6 +23,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     run('git','init','-q')
     shutil.copy('forge.py',tmp)
+    shutil.copy('nanoforge_predictions.py',tmp)
     (base/'studies').mkdir()
     (base/'studies/index.json').write_text('[]')
     forge('render')

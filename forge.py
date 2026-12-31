@@ -7,6 +7,7 @@ import os
 import re
 import subprocess as sp
 import sys
+import nanoforge_predictions as predictions
 
 os.chdir(Path(__file__).resolve().parent)
 fields = ('parent','boundary','claim','regime','baseline','mechanism','controls',
@@ -111,10 +112,23 @@ def render():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['list','next','show','new','record','lint','check','history','render'])
+    parser.add_argument('action',choices=['list','next','show','new','record','lint','check','history','render',
+                                          'prior','forecast','adjudicate','score'])
     parser.add_argument('id', nargs='?')
     parser.add_argument('--parent',default='root')
     args = parser.parse_args()
+    if args.action == 'prior':
+        predictions.create_prior(args.id)
+        return
+    if args.action == 'forecast':
+        predictions.create_forecast(args.id)
+        return
+    if args.action == 'adjudicate':
+        predictions.create_result(args.id)
+        return
+    if args.action == 'score':
+        predictions.score()
+        return
     rows = catalog(args.action == 'history')
     key = args.id
     if args.action in ('list','next'):
@@ -129,6 +143,7 @@ def main():
         print(len(rows), 'validated records', flush=True)
         if args.action == 'check':
             sp.run([sys.executable,"tools/test_workflow.py"],check=True)
+            sp.run([sys.executable,"tools/test_predictions.py"],check=True)
             sp.run([sys.executable,'tools/check.py'],check=True)
     elif args.action == 'new':
         require(key and slug.fullmatch(key) and key not in rows, 'Supply a fresh lower-case slug')
