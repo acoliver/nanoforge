@@ -1,0 +1,9 @@
+{
+  "id": "count-teacher-uniform-control",
+  "empirical_prior": "Engineering guess, not an observation: uniform-minus-count is forecast at +0.00016417122 BPB, halfway between a null effect (0) and the previously observed permutation-minus-count contrast of +0.00032834244 BPB. The uniform arm has not been measured. This midpoint is an explicit assumption, not evidence.",
+  "prior_value": 0.00016417122,
+  "metric": "mean paired uniform-minus-count teacher-free heldout model-only BPB across three registered seeds",
+  "threshold": 0,
+  "expected_side": "above",
+  "control": "Independent fresh seeds 713051-713053; training shard_00001 row-group 21 and validation shard_06542 row-group 57 only after actual disjoint-design and text-hash preflight. Uniform teacher distribution is 50% label one-hot plus 50% all-vocabulary uniform. Ordinary and strict online count arms match the published parent driver. The Forge parser, causal/special-token masks and full fixture must pass before reserved-seed scoring."
+}
