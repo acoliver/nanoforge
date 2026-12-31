@@ -1,0 +1,9 @@
+{
+  "id": "stride-four-spectrum",
+  "empirical_prior": "The existing width-384 calibration reports a 1/3 whole-target squared-error floor for rank 32 and zero for rank 48. That is the closest empirical numerical reference, but it is a designed rank construction, not held-out reconstruction data.",
+  "prior_value": 0.3333333333333333,
+  "metric": "Absolute difference in held-out centered target-energy-normalized squared reconstruction error between rank-32 and rank-48 truncated-SVD reconstructions; lower is better for rank 48.",
+  "threshold": 0.05,
+  "expected_side": "above",
+  "control": "Before freezing this prior, no new target spectrum was generated or analyzed. Existing calibration figures are used only as a prior reference; new seed and exact spectrum are reserved for the frozen experiment. The post-Lean forecast must predict a held-out gap above 0.05 or the cycle will be stopped before measurement."
+}
