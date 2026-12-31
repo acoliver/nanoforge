@@ -1,0 +1,10 @@
+{
+  "id": "stride-four-complete",
+  "forecast_commit": "304845f5bc73b4c0d0bb792ae1586e62e5edbbdb",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "Forge rejected the one-shot run as invalid-measurement because stdout did not match the exact adapter protocol. Raw unscored three-seed mean savings were -71.276%; paired 95% t interval [-251.738%, 109.186%]; measured 5%-target cap was 36 candidate updates per 64 baseline updates. Do not treat these as a forecast score.",
+  "value": 0,
+  "evidence": "studies/stride-four-complete/measurement.json",
+  "evidence_sha256": "fcacccf8eff904cccc06b130e6ee9356c711e9b2ae9813bc3373202a30edf145"
+}
