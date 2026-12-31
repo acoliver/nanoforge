@@ -155,6 +155,30 @@ def threshold_side(value, threshold):
     return 'equal'
 
 
+def review_ledger(result_ids):
+    path = Path('audits/forecast-review-ledger.json')
+    if not path.exists():
+        return set()
+    committed(path)
+    ledger = read(path)
+    require(set(ledger) == {'reviews'} and isinstance(ledger['reviews'], list),
+            'Invalid forecast review ledger')
+    reviewed = set()
+    review_ids = set()
+    for review in ledger['reviews']:
+        require(set(review) == {'id', 'result_ids'}
+                and isinstance(review['id'], str) and review['id'].strip()
+                and review['id'] not in review_ids and isinstance(review['result_ids'], list)
+                and review['result_ids'], 'Invalid forecast review entry')
+        review_ids.add(review['id'])
+        for key in review['result_ids']:
+            require(isinstance(key, str) and key not in reviewed,
+                    'Duplicate or invalid reviewed result ID')
+            require(key in result_ids, 'Review references missing committed result ' + str(key))
+            reviewed.add(key)
+    return reviewed
+
+
 def score():
     archived = validate_archive()
     if archived:
@@ -169,6 +193,8 @@ def score():
     adjudicated = 0
     corrected_misses = 0
     spoiled_hits = 0
+    result_ids = {path.parent.name for path in Path('predictions').glob('*/result.json')}
+    reviewed = review_ledger(result_ids)
     for prior_path in records:
         key = prior_path.parent.name
         forecast_path = prior_path.parent / 'forecast.json'
@@ -245,5 +271,8 @@ def score():
               f'forecast-direction={forecast_direction}; reversal={str(reversal).lower()}')
         adjudicated += 1
     print(f'Directional changes: corrected misses={corrected_misses}; spoiled hits={spoiled_hits}')
-    if adjudicated >= 5:
-        print(f'Review due: {adjudicated} adjudicated studies; inspect forecast accuracy and controls.')
+    due = sorted(result_ids - reviewed)
+    if len(due) >= 5:
+        print(f'Review due: {len(due)} committed result IDs not yet reviewed: {", ".join(due)}')
+    else:
+        print(f'Review cadence: {len(due)} unreviewed committed result IDs; next review due at 5.')

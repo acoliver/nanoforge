@@ -132,7 +132,7 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
     assert 'no-change: hit; research=advance; before-error=1; after-error=1; no-change=true' in output
     assert 'known-replay: excluded from predictive credit; seed and split evidence already known; descriptive replay only' in output
     assert 'known-replay: hit' not in output
-    assert 'Review due: 11 adjudicated studies' in output
+    assert 'Review due: 12 committed result IDs not yet reviewed:' in output
     assert 'Archived inconclusive attempts: 1 (excluded from score)' in output
     loop_output = run(sys.executable, 'forge.py', 'loop')
     assert 'NanoForge loop · read-only preflight' in loop_output
@@ -166,6 +166,18 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
     pending_forecast_path.write_text(json.dumps(pending_forecast, indent=2) + '\n')
     commit('pending forecast')
     assert 'pending: unobserved (forecast frozen; measurement pending)' in run(sys.executable, 'forge.py', 'score')
+
+    reviewed_ids = sorted(path.parent.name for path in (root / 'predictions').glob('*/result.json'))
+    ledger = root / 'audits/forecast-review-ledger.json'
+    ledger.write_text(json.dumps({'reviews': [{'id': 'fixture-review', 'result_ids': reviewed_ids}]}, indent=2) + '\n')
+    commit('acknowledge committed result IDs')
+    acknowledged = run(sys.executable, 'forge.py', 'score')
+    assert 'Review cadence: 0 unreviewed committed result IDs; next review due at 5.' in acknowledged
+    for key in ('due-one', 'due-two', 'due-three', 'due-four', 'due-five'):
+        study(key, 1, 4, 'above', 3, 4)
+    due_output = run(sys.executable, 'forge.py', 'score')
+    assert 'Review due: 5 committed result IDs not yet reviewed:' in due_output
+    assert all(key in due_output for key in ('due-one', 'due-two', 'due-three', 'due-four', 'due-five'))
 
     study('missing-evidence', 1, 4, 'above', 3, 4)
     missing_result = root / 'predictions/missing-evidence/result.json'

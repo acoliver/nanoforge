@@ -1,0 +1,50 @@
+{
+  "reviews": [
+    {
+      "id": "forecast-review-01",
+      "result_ids": [
+        "optimizer-sensitivity-measured",
+        "head-tail-fresh",
+        "head-tail-fresh-module-map",
+        "stride-four-spectrum",
+        "row-staging-adamw-replay",
+        "row-staging-adamw-replay-runner",
+        "row-staging-adamw-replay-verified",
+        "actual-batch-row-trace-series",
+        "count-teacher-normalized-training",
+        "count-teacher-independent-replication"
+      ]
+    },
+    {
+      "id": "forecast-review-02",
+      "result_ids": [
+        "count-teacher-past-only-child",
+        "count-teacher-special-byte-child",
+        "count-teacher-special-byte-valid-child",
+        "count-teacher-online-shard1-child",
+        "count-teacher-uniform-control",
+        "gradient-interference-probe",
+        "nf-adam-margin",
+        "nf-adam-margin-epsilon",
+        "count-teacher-mass-dilution",
+        "neighbor-fit-160-checkpoint",
+        "nf-adam-margin-cancel-free",
+        "readout-folded-path",
+        "nf-adam-margin-pinned-child",
+        "stride-four-complete",
+        "stride-four-complete-corrected",
+        "motion-direction-signed-fresh-shard",
+        "neighbor-fit-fresh-window",
+        "neighbor-fit-fresh-split"
+      ]
+    },
+    {
+      "id": "forecast-review-03",
+      "result_ids": [
+        "neighbor-fit-update256-frozen-head",
+        "count-unigram-objective",
+        "neighbor-fit-update256-fp64-child"
+      ]
+    }
+  ]
+}
