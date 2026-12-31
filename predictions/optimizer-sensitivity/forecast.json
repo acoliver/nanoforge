@@ -1,0 +1,10 @@
+{
+  "id": "optimizer-sensitivity",
+  "prior_commit": "350396c288b878a5803f1ed326dff07406a97180",
+  "forecast_value": 0.000100628,
+  "measurement": "Maximum absolute dense-versus-tiled post-step difference in value_embeds.0.weight after one actual pinned MuonAdamW update, for seed 3121 and at most tile widths 64 and 257; stop at the first threshold miss.",
+  "lean": "studies/optimizer-sensitivity/OptimizerSensitivity.lean#zero_to_small_gradient_witness",
+  "lean_sha256": "1414115b156b9f7482aed73f1975348ffcb5a5dafa40019d66265e4a20d68e4d",
+  "scope": "The Lean witness is exact for the nonnegative scalar first-step Adam direction g/(g+eps) with zero initial moments; it shows a gradient change of 1e-8 can change normalized direction from 0 to 1/2 when eps is 1e-8. It is a sensitivity witness, not a bound on model parameters or finite-precision execution. The experiment measures the designated AdamW tensor in the pinned PyTorch optimizer.",
+  "assumptions": "The same initial parameters and labels yield corresponding gradients; default optimizer state starts at zero and group learning rate/epsilon are common across arms. The Lean witness does not cover finite-precision fused arithmetic, gradients crossing sign, or Muon-managed tensors. No causal attribution beyond this tensor/first update is made. The theorem left the prior numeric point estimate unchanged and raised the priority of the one-step sensitivity check."
+}
