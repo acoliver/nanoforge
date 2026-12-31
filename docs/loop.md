@@ -65,6 +65,8 @@ Run `python3 forge.py score` after every completed forecast/result cycle and per
 
 A pilot can reject a harness or expose a mistaken implementation assumption. It is not a fresh reserved measurement and must not be replayed as one. Record its controls and stopping point, revise the protocol under a new child ID, and freeze that child's prior and post-Lean forecast before any new comparison. The current head-tail pilot and stopped durability runs below remain closed; this execution feature does not authorize rerunning them.
 
+For the stride-four synthetic control, run `python3 tools/stride_spectrum_preflight.py` before any future measurement. It evaluates the deliberately wrong 9r cap at the requested width, defaulting to the pilot width 9 and target width 384, and reports the expected residual for the declared two-band spectrum. A zero-residual expectation is valid only when the cap reaches full width. This preflight does not supply evidence about a real checkpoint or decoder; run the regression suite with `python3 tools/test_stride_spectrum_preflight.py` or as part of `python3 forge.py check`.
+
 ## Optimizer sensitivity closeout
 
 Four optimizer attempts are archived as `inconclusive`. The initial harness errored during tensor-based optimizer membership before any compared loss, gradient or update. The retry's prior/forecast commit mismatch stopped validation before measurement. The final attempt put the gradient-bearing loss inside `torch.no_grad()` and backward failed. Cycle two had an incorrect prior commit and was rejected before measurement. These defects are not threshold misses and are not empirical observations.

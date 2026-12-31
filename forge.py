@@ -312,6 +312,7 @@ def main():
             sp.run([sys.executable,"tools/test_workflow.py"],check=True)
             sp.run([sys.executable,"tools/test_predictions.py"],check=True)
             sp.run([sys.executable,"tools/test_loop_execution.py"],check=True)
+            sp.run([sys.executable,"tools/test_stride_spectrum_preflight.py"],check=True)
             sp.run([sys.executable,'tools/check.py'],check=True)
     elif args.action == 'new':
         require(key and slug.fullmatch(key) and key not in rows, 'Supply a fresh lower-case slug')
