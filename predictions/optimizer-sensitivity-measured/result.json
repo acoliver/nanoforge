@@ -1,0 +1,10 @@
+{
+  "id": "optimizer-sensitivity-measured",
+  "forecast_commit": "0d0d30786190d8d1dfc73754a73739aee99b6a57",
+  "research_decision": "stop",
+  "control_valid": true,
+  "observation": "Both tile arms had zero loss difference; maximum parameter differences were 1.341104507446289e-6 (tile 64) and 1.9371509552001953e-6 (tile 257), below the 0.0002 threshold. Dense repeat was exact, omission gap was 0.0038890838623046875, the injected-gradient update was nonzero, and values were finite.",
+  "value": 0.0000019371509552001953,
+  "evidence": "studies/optimizer-sensitivity-measured/cpu.json",
+  "evidence_sha256": "c434c733d4e546302769937570f53a7ea4628f10b5ab0efd4979cf48e8ec4d52"
+}
