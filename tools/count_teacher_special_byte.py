@@ -16,18 +16,20 @@ import torch.nn.functional as F
 
 from model_bpb import model_only_bpb, validate_token_bytes
 
-from model_bpb import model_only_bpb, validate_token_bytes
-
 REPO = Path(__file__).resolve().parents[2]
 ROOT = REPO / 'nanochat-pinned'
 BASE = Path(os.environ.get('NANOCHAT_BASE_DIR', REPO.parent.parent / 'nanochat-embedding-drift'))
 DATA = BASE / 'base_data_climbmix/shard_00000.parquet'
 VALID = BASE / 'base_data_climbmix/shard_06542.parquet'
 TOKDIR = BASE / 'tokenizer'
-OUT = Path(__file__).resolve().parents[1] / 'studies/count-teacher-special-byte-child/evidence.json'
+STUDY_ID = 'count-teacher-special-byte-valid-child'
+OUT = Path(__file__).resolve().parents[1] / f'studies/{STUDY_ID}/evidence.json'
 SEEDS = (713041, 713042, 713043)
 UPDATES, SEQ, BATCH, VOCAB = 64, 64, 2, 17  # VOCAB is used only by the synthetic fixture.
 ARMS = ('ordinary', 'count', 'permuted')
+TRAIN_ROW_GROUP = 2
+HELDOUT_ROW_GROUPS = tuple(range(58, 70))
+HELDOUT_DOCUMENTS = 1024
 EXPECTED = {
     'gpt.py': '8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3',
     'optim.py': '7c9b714c6f76e3a9d50fc530044b2767d0cd89391237e609548f1cd730afed8f',
@@ -238,17 +240,17 @@ def bootstrap_paired(rows, seed=880031, draws=2000):
 def load_split(tokenizer, pq):
     training = pq.ParquetFile(DATA)
     heldout = pq.ParquetFile(VALID)
-    if training.num_row_groups < 3 or heldout.num_row_groups < 70:
+    if training.num_row_groups <= TRAIN_ROW_GROUP or heldout.num_row_groups < max(HELDOUT_ROW_GROUPS) + 1:
         raise RuntimeError('pinned shard does not contain the frozen row groups')
 
     reserved = set()
     for group in range(training.num_row_groups):
         texts = training.read_row_group(group, columns=['text']).column('text').to_pylist()
-        if group == 2:
+        if group == TRAIN_ROW_GROUP:
             texts = []
         reserved.update(hashlib.sha256(text.encode('utf-8')).hexdigest() for text in texts if text)
 
-    raw_train = training.read_row_group(2, columns=['text']).column('text').to_pylist()
+    raw_train = training.read_row_group(TRAIN_ROW_GROUP, columns=['text']).column('text').to_pylist()
     train_text, train_hashes = [], set()
     for text in raw_train:
         if not text:
@@ -261,7 +263,7 @@ def load_split(tokenizer, pq):
         raise RuntimeError('frozen child training block has no eligible documents')
 
     valid_text, valid_ids, valid_hashes = [], [], set()
-    for group in range(58, 70):
+    for group in HELDOUT_ROW_GROUPS:
         texts = heldout.read_row_group(group, columns=['text']).column('text').to_pylist()
         for index, text in enumerate(texts):
             if not text:
@@ -275,12 +277,12 @@ def load_split(tokenizer, pq):
             valid_hashes.add(digest)
             valid_text.append(encoded[:SEQ + 1])
             valid_ids.append((group, index))
-            if len(valid_text) == 1024:
+            if len(valid_text) == HELDOUT_DOCUMENTS:
                 break
-        if len(valid_text) == 1024:
+        if len(valid_text) == HELDOUT_DOCUMENTS:
             break
-    if len(valid_text) != 1024:
-        raise RuntimeError(f'expected 1024 eligible heldout documents, found {len(valid_text)}')
+    if len(valid_text) != HELDOUT_DOCUMENTS:
+        raise RuntimeError(f'expected {HELDOUT_DOCUMENTS} eligible heldout documents, found {len(valid_text)}')
 
     train_tokens = [tokenizer.encode(text, num_threads=1) for text in train_text]
     train_tokens = [doc for doc in train_tokens if len(doc) > SEQ]
@@ -381,7 +383,6 @@ def run_real(hashes):
         }
     document_ci = bootstrap_paired(paired_rows)
     evidence = {
-        'status': 'ok', 'controls_valid': True,
         'measurement': {'metric': 'mean_paired_ordinary_minus_count_teacher_free_heldout_bpb',
                         'value': sum(row['ordinary_minus_count'] for row in contrasts.values()) / len(SEEDS),
                         'unit': 'BPB'},
@@ -390,17 +391,24 @@ def run_real(hashes):
         'architecture': 'pinned nanochat GPT d4 width256', 'arms': results,
         'paired_seed_contrasts': contrasts, 'paired_document_bootstrap_95': document_ci,
         'train_documents': len(train_docs), 'heldout_documents': len(valid_docs),
-        'train_locator': 'shard_00000.parquet row-group 1 docs 128:1024',
-        'heldout_locator': 'shard_06542.parquet row-groups 70:81, first 1024 eligible unique docs',
+        'train_locator': f'{DATA.name} row-group {TRAIN_ROW_GROUP}, all eligible unique documents',
+        'heldout_locator': f'{VALID.name} row-groups {HELDOUT_ROW_GROUPS[0]}:{HELDOUT_ROW_GROUPS[-1] + 1}, first {HELDOUT_DOCUMENTS} eligible unique documents',
         'heldout_row_group_indices': valid_ids, 'sha256': hashes,
         'timing_seconds_by_arm': timings,
         'teacher': 'online prior-batch previous-token counts with additive 0.5 smoothing; target is 0.5 one-hot plus 0.5 q; permutation changes continuation columns only; no teacher during heldout evaluation',
     }
+    write_evidence(evidence)
+    emit_adapter(evidence['measurement'])
+
+
+def write_evidence(evidence):
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(evidence, indent=2) + '\n')
+
+
+def emit_adapter(measurement):
     print(json.dumps({'status': 'ok', 'controls_valid': True,
-                      'measurement': evidence['measurement'],
-                      'paired_document_bootstrap_95': document_ci}, sort_keys=True))
+                      'measurement': measurement}, sort_keys=True))
 
 
 def metadata_preflight():
@@ -427,7 +435,9 @@ def metadata_preflight():
                         'sha256': sha(TOKDIR / 'token_bytes.pt'),
                         'zero_byte_ids': sorted((token_bytes == 0).nonzero().reshape(-1).tolist()),
                         'ordinary_min_bytes': int(token_bytes[token_bytes > 0].min())},
-        'split': {'train_documents': len(train_docs), 'heldout_documents': len(valid_docs),
+        'split': {'train_locator': f'{DATA.name} row-group {TRAIN_ROW_GROUP}',
+                  'heldout_locator': f'{VALID.name} row-groups {HELDOUT_ROW_GROUPS[0]}:{HELDOUT_ROW_GROUPS[-1] + 1}',
+                  'train_documents': len(train_docs), 'heldout_documents': len(valid_docs),
                   'train_tokens_sha256': train_digest, 'heldout_tokens_sha256': valid_digest,
                   'heldout_locations_sha256': hashlib.sha256(json.dumps(valid_ids, separators=(',', ':')).encode()).hexdigest(),
                   'heldout_locations': valid_ids},
@@ -441,9 +451,10 @@ def main():
     parser.add_argument('--preflight', action='store_true', help='run hash, tokenizer, byte-table, split and synthetic controls only')
     args = parser.parse_args()
     if args.pilot:
-        report = {'status': 'ok', 'controls_valid': True, 'pilot': toy_model_run(),
-                  'measurement': {'metric': 'synthetic_adapter_fixture', 'value': 1.0, 'unit': 'pass'}}
-        print(json.dumps(report, sort_keys=True))
+        pilot = toy_model_run()
+        measurement = {'metric': 'synthetic_adapter_fixture', 'value': 1.0, 'unit': 'pass'}
+        write_evidence({'pilot': pilot, 'measurement': measurement})
+        emit_adapter(measurement)
         return
     if args.preflight:
         report = metadata_preflight()

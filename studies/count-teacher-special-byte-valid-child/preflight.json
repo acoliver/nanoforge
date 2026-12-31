@@ -1,0 +1,43 @@
+{
+  "scope": "Completed before reserved-seed training. Full synthetic three-arm train/evaluate pilot used the real writer and adapter emitter; its stdout was accepted as complete by forge.py measurement_status. No reserved-seed model was trained or scored.",
+  "hashes": {
+    "gpt.py": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+    "optim.py": "7c9b714c6f76e3a9d50fc530044b2767d0cd89391237e609548f1cd730afed8f",
+    "dataloader.py": "5cc72d7207931f112d685ba8e04c112e1a4ab7756dbbb29b95bdb4908a21864d",
+    "tokenizer.pkl": "600f65d38c0e5df0bc32e192d6936a84b8309a0f9fa5361d8849a0e059c986b9",
+    "token_bytes.pt": "06cde32ebf11307d4265dfaa164e596597bdbc552c7845686ca81b29d8a89baf",
+    "data_shard": "054ddbd98abf30d773c54de578fc9d579bafeb6c14e04e97bd36aa90e825bf9b",
+    "validation_shard": "769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94"
+  },
+  "split": {
+    "train_locator": "shard_00000.parquet row-group 2; all eligible unique documents longer than 64 tokens",
+    "heldout_locator": "shard_06542.parquet row-groups 58:70; first 1,024 eligible unique documents longer than 64 tokens",
+    "train_documents": 988,
+    "heldout_documents": 1024,
+    "train_tokens_sha256": "d641a13a33bfe34eb35cb43d400449227f5e1a1fb20eac1fff17b4da0c3fae53",
+    "heldout_tokens_sha256": "1242b9c391727195cae999112933331dd2d88ebb155a949ad904d6ae03ca2fc4",
+    "heldout_locations_sha256": "5b3f40b34550e525bfd7f13bc0a5a73ab6de29c4ef74ace229b9d5b80157c9e2"
+  },
+  "token_bytes": {
+    "vocab_size": 32768,
+    "entries": 32768,
+    "zero_byte_special_ids": [32759, 32760, 32761, 32762, 32763, 32764, 32765, 32766, 32767],
+    "zero_ids_equal_actual_special_ids": true,
+    "ordinary_min_bytes": 1,
+    "mixed_zero_byte_masking_bits_and_bytes": true
+  },
+  "pilot": {
+    "synthetic_seed": 991073,
+    "updates_per_arm": 6,
+    "arms": ["ordinary", "count", "permuted"],
+    "finite_teacher_free_evaluation": true,
+    "strictly_previous_batches": true,
+    "prefix_causality": true,
+    "normalized_teacher_distribution": true,
+    "permutation_entropy_and_mass_control": true,
+    "invalid_distribution_rejected": true,
+    "zero_weight_matches_ordinary_update": true,
+    "forge_parser_status": "complete",
+    "adapter_stdout_schema": {"top_level": ["controls_valid", "measurement", "status"], "measurement": ["metric", "unit", "value"]}
+  }
+}

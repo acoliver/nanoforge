@@ -1,5 +1,7 @@
 import unittest
+import json
 import math
+from io import StringIO
 from unittest.mock import patch
 
 import torch
@@ -30,6 +32,15 @@ class PastOnlyHarnessTests(unittest.TestCase):
         self.assertTrue(result['bad_control_rejected'])
         self.assertTrue(result['zero_weight_teacher_adapter_exercised'])
         self.assertTrue(result['permutation_entropy_and_mass'])
+
+    def test_adapter_stdout_matches_forge_measurement_parser(self):
+        import forge
+        output = StringIO()
+        with patch('sys.stdout', output):
+            harness.emit_adapter({'metric': 'pilot', 'value': 1.0, 'unit': 'pass'})
+        self.assertEqual(forge.measurement_status(output.getvalue()), 'complete')
+        self.assertEqual(set(json.loads(output.getvalue())),
+                         {'status', 'controls_valid', 'measurement'})
 
     def test_online_count_update_is_after_current_batch(self):
         docs = [[1, 2, 3, 4, 5]]

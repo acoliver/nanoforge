@@ -1,0 +1,7 @@
+# Online count-teacher fresh-block comparison
+
+The forecast is the unadjusted raw prior of -0.01043226511 ordinary-minus-count teacher-free heldout BPB, with a falsifiable threshold of -0.005. The parent result was not scored because extra diagnostic fields violated the exact Forge adapter schema. This child corrects the producer, retains details in evidence, and derives the split locators from the same constants used by the selector.
+
+The synthetic adapter pilot runs all three training arms, teacher-free evaluation, the evidence writer, and the exact compact stdout emitter. Its captured stdout is passed to the actual `forge.py` `measurement_status` parser. The data preflight verifies seven frozen input digests, the tokenizer's nine true zero-byte special IDs, positive ordinary byte counts, 988 eligible training documents, 1,024 heldout documents, and exact locator/token/document hashes. Mixed ordinary and zero-byte special labels are tested for exclusion from both BPB bits and bytes.
+
+The count teacher uses only completed prior batches and is absent at evaluation. The permuted arm changes continuation columns while preserving row entropy. The Lean counterexample in [Counts.lean](../scale/Counts.lean#no_training_implication) permits sign reversal in training, so the theorem does not sharpen the numerical forecast. Results, if the one reserved run passes, belong in the study evidence and outcome, not in the mathematical model.

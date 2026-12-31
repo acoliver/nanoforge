@@ -1,0 +1,10 @@
+{
+  "id": "count-teacher-special-byte-valid-child",
+  "prior_commit": "c2eb76d20209c2e5bef8f59c0df1b563b7b6be9b",
+  "forecast_value": -0.01043226511,
+  "measurement": "Primary: mean paired ordinary-minus-count teacher-free heldout model-only BPB across seeds 713041, 713042 and 713043 after 64 equal-budget updates per arm. Secondary: paired permuted-minus-count. BPB excludes zero-byte special labels from both bits and bytes. Threshold is -0.005 BPB, expected side below.",
+  "lean": "studies/scale/Counts.lean#no_training_implication",
+  "lean_sha256": "4c044c395fe4c797f9645bd3477d03d773733ea2460c3cad5cc554fadcc2eac9",
+  "scope": "The -0.01043226511 BPB point forecast is transported unchanged from the preceding child's raw empirical prior, which remains unscored because its stdout failed the parser. The Lean counterexample shows offline scoring gain does not entail training improvement and does not sharpen the numerical forecast. A miss of the -0.005 threshold falsifies the registered magnitude claim. This three-seed d4 screen cannot establish convergence, time-to-quality, generalization to other shards, or seed-population precision.",
+  "assumptions": "Pinned code, tokenizer, token-byte table and corpus hashes match the preregistered values. Actual tokenizer special IDs are exactly all zero-byte entries, and ordinary lengths are positive. Each seed's three models copy the same initialization, use identical batches and optimizer settings, and reset count state. Training row-group 2 and heldout row-groups 58:70 are disjoint; heldout text is excluded against every other training-shard row-group and deduplicated. The teacher is absent during evaluation. Document bootstrap intervals quantify document variation, not seed-population uncertainty. The corrected pilot's stdout passes forge.py measurement_status with exactly the required schema."
+}
