@@ -1,9 +1,9 @@
 {
   "id": "optimizer-sensitivity-cycle2",
-  "empirical_prior": "TODO",
-  "prior_value": 0,
-  "metric": "TODO",
-  "threshold": 0,
-  "expected_side": "above",
-  "control": "TODO"
+  "empirical_prior": "The earlier head-tail comparison measured a first-update parameter discrepancy of 1.00628e-4. The optimizer-sensitivity attempts themselves produced no valid update comparison: the first lookup failed before measurement and later harness/chronology failures are archived as inconclusive.",
+  "prior_value": 0.000100628,
+  "metric": "Maximum absolute dense-versus-tiled post-step difference on value_embeds.0.weight after one update, in FP32 parameter units.",
+  "threshold": 0.0002,
+  "expected_side": "below",
+  "control": "Dense repeated loss exactly equal; injected-gradient update nonzero; omitted-class loss gap greater than 0.001; all values finite."
 }
