@@ -30,6 +30,10 @@ class Tensor:
     def tolist(self):
         return self.value.tolist()
 
+    def __add__(self, other):
+        value = other.value if isinstance(other, Tensor) else other
+        return Tensor(self.value + value)
+
     def __len__(self):
         return len(self.value)
 
@@ -55,6 +59,75 @@ def logits(ids, vocab=128):
     return Tensor(out)
 
 
+
+
+class ConceptMX(MX):
+    int32 = np.int32
+
+    @staticmethod
+    def zeros(shape, dtype=None):
+        return Tensor(np.zeros(shape, dtype=np.int32 if dtype is not None else float))
+
+    @staticmethod
+    def concatenate(values, axis=0):
+        return Tensor(np.concatenate([value.value for value in values], axis=axis))
+
+    @staticmethod
+    def mean(value, axis=None):
+        return Tensor(np.mean(value.value, axis=axis))
+
+    @staticmethod
+    def repeat(value, repeats, axis=None):
+        return Tensor(np.repeat(value.value, repeats, axis=axis))
+
+
+class IdentityLayer:
+    def __call__(self, value, mask=None):
+        return value
+
+
+class ConceptEmbedding:
+    def __call__(self, token_ids):
+        return Tensor(np.zeros((*token_ids.shape, 2)))
+
+    def as_linear(self, hidden):
+        batch, length, _ = hidden.shape
+        out = np.full((batch, length, 64), -10.0)
+        for position in range(length):
+            out[:, position, 20 + position,] = 10.0
+        return Tensor(out)
+
+
+class VQ:
+    codebook = Tensor(np.zeros((8, 2)))
+
+    def __call__(self, concepts):
+        indices = Tensor(np.zeros(concepts.shape[:2], dtype=np.int32))
+        return concepts, indices, Tensor(0.0)
+
+    def lookup(self, indices):
+        return Tensor(np.zeros((*indices.shape, 2)))
+
+
+class ConceptStub:
+    def __init__(self):
+        self.config = type("Config", (), {"patch_size": 4, "hidden_size": 2})()
+        self.embed_tokens = ConceptEmbedding()
+        self.encoder_layers = [IdentityLayer()]
+        self.decoder_layers = [IdentityLayer()]
+        self.concept_layers = [IdentityLayer()]
+        self.encoder_norm = lambda value: value
+        self.decoder_norm = lambda value: value
+        self.concept_norm = lambda value: value
+        self.concept_head = lambda value: Tensor(np.zeros((*value.shape[:2], 8)))
+        self.concept_proj = lambda value: value
+        self.vq = VQ()
+
+    def _token_mask(self, *_args):
+        return None
+
+    def _concept_mask(self, *_args):
+        return None
 class Cache:
     def __init__(self, length=0):
         self.length = length
@@ -112,7 +185,10 @@ class Draft:
 
 def execute_source_function(filename, function_name, namespace):
     tree = ast.parse((SRC / filename).read_text())
-    node = next(n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == function_name)
+    node = next(
+        n for n in ast.walk(tree)
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == function_name
+    )
     module = ast.Module(body=[node], type_ignores=[])
     exec(compile(module, str(SRC / filename), "exec"), namespace)
     return namespace[function_name]
@@ -157,6 +233,22 @@ class Autoencoder:
     def decode(self, latent):
         tokens = latent.value.reshape(-1).tolist()
         return logits(tokens)
+
+def run_concept_generation(prompt, max_tokens):
+    namespace = {"mx": ConceptMX}
+    generate = execute_source_function("concept_model.py", "generate", namespace)
+    model = ConceptStub()
+    output = generate(model, prompt, max_tokens=max_tokens, eos_id=2, temperature=0)
+    padded = ([0] * ((4 - len(prompt) % 4) % 4)) + list(prompt)
+    return {
+        "prompt": prompt,
+        "left_padded_prefix": padded,
+        "output": output,
+        "generation_rows": list(range(len(padded), len(padded) + len(output))),
+        "training_target_indices_for_same_prefix": list(range(len(padded) + 1, len(padded) + len(output) + 1)),
+        "prompt_contains_eos_but_generation_continued": 2 in prompt and bool(output),
+    }
+
 
 
 def run_speculative(filename, function_name, scenario, max_tokens):
@@ -204,6 +296,7 @@ def main():
     )([[1, 10, 11, 12, 13, 2]], 1, 0)
     inputs, targets = batch
     rows = {"concept_batch": {"inputs": inputs.tolist(), "targets": targets.tolist()}}
+    rows["concept_generation"] = run_concept_generation([1, 10, 11, 12, 13, 2], 4)
 
     traces = []
     for source, function in [
