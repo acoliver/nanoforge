@@ -3,7 +3,7 @@
   "forecast_commit": "d6dd374f36f7177ffcb3117811447e2d385b4a4b",
   "research_decision": "inconclusive",
   "control_valid": false,
-  "observation": "The one authorized loop launch exited status 1 during preflight because the frozen token-byte table contains a nonpositive entry. No model was initialized or updated and no heldout BPB contrast was measured. Numeric value 0 is the required unavailable placeholder, not an observed zero.",
+  "observation": "The one authorized loop launch exited status 1 during preflight because the frozen token-byte table has nine zero-byte entries at token IDs 32759 through 32767. No model was initialized or updated and no heldout BPB contrast was measured. Numeric value 0 is the required unavailable placeholder, not an observed zero.",
   "value": 0,
   "evidence": "studies/count-teacher-past-only-child/evidence.json",
   "evidence_sha256": "d3fd8d8cdb995f677864db78b5bde666329f540fd857e28de85df2c1117679e1"
