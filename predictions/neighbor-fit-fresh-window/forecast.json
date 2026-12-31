@@ -1,6 +1,6 @@
 {
   "id": "neighbor-fit-fresh-window",
-  "prior_commit": "64dcef51fc2fc2719b5e71e0b16c1930756945f9",
+  "prior_commit": "64dcef540772ac6df6ba812e5571a488ccdacd99",
   "forecast_value": 0.001,
   "measurement": "Fresh heldout group-48 pooled BPB gain over strongest valid dense, count, ridge, similarity or shuffled control; control BPB minus fit.",
   "lean": "studies/neighbor-fit-prospective/NeighborFit.lean#convexMixturePreservesMass",
