@@ -2,7 +2,7 @@
 
 ## Result
 
-The single authorized `forge.py loop --run --seconds 86400 --max-studies 1` launch stopped during preflight. The frozen source, tokenizer, token-byte and corpus fingerprints matched, and the synthetic adapter pilot passed. The real harness then rejected a nonpositive entry in the pinned token-byte table. It initialized no model, performed no optimizer updates, and produced no heldout BPB values. The study is inconclusive, not a forecast miss. No retry was made.
+The single authorized `forge.py loop --run --seconds 86400 --max-studies 1` launch stopped during preflight. The frozen source, tokenizer, token-byte and corpus fingerprints matched, and the synthetic adapter pilot passed. The real harness then rejected nine zero-byte entries in the pinned token-byte table at token IDs 32759 through 32767. It initialized no model, performed no optimizer updates, and produced no heldout BPB values. The study is inconclusive, not a forecast miss. No retry was made.
 
 The forecast was +0.005 BPB for ordinary-minus-count and +0.005 BPB for permuted-minus-count. Neither contrast was measured. The result record's numeric zero is only the unavailable-value placeholder used when controls are invalid.
 

@@ -6,7 +6,7 @@
 
 **Formal source:** [Counts.lean#no_training_implication](../studies/scale/Counts.lean#no_training_implication) is an exact binary counterexample to a general inference from offline scoring improvement to optimizer-trajectory improvement. It does not model the neural run or predict its outcome.
 
-**Forecast and observation:** The frozen +0.005 BPB point forecast was transported from the empirical offline scoring prior. The single real launch stopped before model initialization because the frozen token-byte table contains a nonpositive entry. No BPB or arm contrast was observed. The score is inconclusive, not zero.
+**Forecast and observation:** The frozen +0.005 BPB point forecast was transported from the empirical offline scoring prior. The single real launch stopped before model initialization because the frozen token-byte table contains nine zero-byte entries for token IDs 32759 through 32767. No BPB or arm contrast was observed. The score is inconclusive, not zero.
 
 **Boundary:** The frozen implementation's positive-byte validation was not covered by a special-token fixture. The synthetic adapter pilot passed but did not test the real tokenizer byte table. A corrected protocol needs its own child study and forecast; this study must not be rerun.
 

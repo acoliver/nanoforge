@@ -20,7 +20,7 @@
       "validation_shard": "769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94"
     },
     "synthetic_adapter_pilot": "passed all three arms, finite losses and gradients, online causality/update-order checks, permutation checks, invalid-distribution rejection, zero-weight ordinary equivalence and dense evaluation",
-    "failure": "The first real launch loaded the frozen token-byte table and stopped at its positivity check: at least one entry is nonpositive. No model was initialized, no optimizer updates ran, and no heldout BPB rows or paired contrasts were produced. The harness exited status 1."
+    "failure": "The first real launch loaded the frozen token-byte table and stopped at its positivity check. The table has the expected 32,768 entries, but nine entries are zero at token IDs 32759 through 32767. No model was initialized, no optimizer updates ran, and no heldout BPB rows or paired contrasts were produced. The harness exited status 1."
   },
   "measurement": {
     "metric": "mean_paired_ordinary_minus_count_teacher_free_heldout_bpb",

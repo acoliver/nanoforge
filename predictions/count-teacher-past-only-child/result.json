@@ -6,5 +6,5 @@
   "observation": "The one authorized loop launch exited status 1 during preflight because the frozen token-byte table contains a nonpositive entry. No model was initialized or updated and no heldout BPB contrast was measured. Numeric value 0 is the required unavailable placeholder, not an observed zero.",
   "value": 0,
   "evidence": "studies/count-teacher-past-only-child/evidence.json",
-  "evidence_sha256": "b8a2e8159f82596c51e48fd62747bbe667c1f5e7c1eda6ae1be90201a84470ef"
+  "evidence_sha256": "d3fd8d8cdb995f677864db78b5bde666329f540fd857e28de85df2c1117679e1"
 }

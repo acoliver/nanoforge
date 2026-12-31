@@ -320,7 +320,7 @@ One shard. No full toy adapter fixture, frozen expected token-byte digest, stric
 
 **A genuinely online past-only count teacher improves d4 heldout model-only BPB over ordinary training and a continuation-ID permutation control.**
 
-The single authorized launch stopped during preflight because the pinned token-byte table contains a nonpositive entry. Fingerprints and the synthetic adapter pilot passed, but no model initialized and no BPB contrast was measured. The result is inconclusive, not a forecast miss.
+The single authorized launch stopped during preflight because the pinned token-byte table has nine zero-byte entries at token IDs 32759 through 32767. Fingerprints and the synthetic adapter pilot passed, but no model initialized and no BPB contrast was measured. The result is inconclusive, not a forecast miss.
 
 No paired BPBs, permutation contrast, statistical interval, model-arm cost, or memory measurement. The failure occurred before MPS model execution. Do not rerun this frozen study.
 
