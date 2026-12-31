@@ -1,0 +1,10 @@
+{
+  "id": "stride-four-spectrum",
+  "prior_commit": "2bb3e7fc827ba0aa8bcc831aa65f2980fb5e7f2c",
+  "forecast_value": 0.1111111111111111,
+  "measurement": "Difference in total-target-energy-normalized squared Frobenius residual of the target matrix after top-256 versus top-384 singular-mode reconstruction; value is fraction of total energy.",
+  "lean": "studies/stride-four-spectrum/StrideSpectrum.lean#rank32_fraction_is_one_ninth",
+  "lean_sha256": "9c165958372a1ca2474564dbdfa4fc2458cb159e86ab32bd6dd31e7d4f5ebdec",
+  "scope": "This is a prospective forecast for one fully specified synthetic spectrum, not a prediction of a real Nanochat checkpoint, decoder attainability, normalized model output error, training quality, runtime or speed.",
+  "assumptions": "Target has 256 unit singular values and 128 singular values of one-half. Group contrasts are orthonormal and centered, the top 256 modes correspond to the rank-32 8r ceiling and all 384 to rank 48, and the direct matrix residual implementation preserves those energies within 1e-12. The Lean theorem proves only the scaled integer energy arithmetic conditional on this declared spectrum; it does not prove the centered-decoder ceiling or any empirical link to real weights."
+}
