@@ -115,17 +115,39 @@ def render():
 def loop():
     rows = catalog()
     excluded_ids = set(predictions.audit_exclusions())
+    handoffs = read(Path('audits/queue-handoffs.json'))
     queued = [(key, row) for key, row in rows.items()
-              if row['state'] in ('planned', 'test', 'advance', 'replicate')
+              if row['state'] in ('planned', 'open', 'test', 'advance', 'replicate')
               and key not in excluded_ids]
     print('NanoForge loop · read-only preflight')
-    print('Active plans and blockers:')
+    print('Open research questions (eligible to plan, not ready to execute):')
+    for key, row in queued:
+        if row['state'] == 'open':
+            print(f"  {key}: open · {row['claim']}")
+    print('Committed plans and execution eligibility:')
     if not queued:
         print('  none')
     for key, row in queued:
-        blocker = ('no outcome yet; implement and validate controls before any measurement'
-                   if row['state'] == 'planned' else 'review next step')
-        print(f"  {key}: {row['state']} · {row['claim']} · {blocker}")
+        if row['state'] == 'open':
+            continue
+        if row['state'] in ('test', 'advance', 'replicate'):
+            handoff = handoffs.get(key, 'historical register state; inspect its linked study handoff before a new child')
+            print(f"  {key}: historical {row['state']} · handoff: {handoff}")
+            continue
+        prior = Path('predictions', key, 'prior.json')
+        forecast = Path('predictions', key, 'forecast.json')
+        outcome = Path('outcomes', key + '.json')
+        if not prior.exists():
+            eligibility = 'not eligible to execute; freeze a prior first'
+        elif not forecast.exists() and outcome.exists():
+            eligibility = 'blocked/closed by formal outcome; ' + handoffs.get(key, 'see outcome next action')
+        elif not forecast.exists():
+            eligibility = 'eligible for forecast only; no measurement may run'
+        elif outcome.exists():
+            eligibility = 'closed by formal outcome'
+        else:
+            eligibility = 'forecast frozen; execution requires manual review and explicit --run'
+        print(f"  {key}: planned · {row['claim']} · {eligibility}")
 
     print('Prediction phase preflight and forecast scorecard:')
     predictions.score()
@@ -136,7 +158,9 @@ def loop():
             key = prior_path.parent.name
             forecast_path = prior_path.parent / 'forecast.json'
             result_path = prior_path.parent / 'result.json'
-            if not forecast_path.exists():
+            if not forecast_path.exists() and (Path('outcomes') / f'{key}.json').exists():
+                pending.append((key, 'blocked/closed by formal outcome; use its linked handoff'))
+            elif not forecast_path.exists():
                 pending.append((key, f'python3 forge.py forecast {key}'))
             elif not result_path.exists():
                 pending.append((key, f'Run only the frozen plan for {key}; commit evidence, then run '
@@ -303,10 +327,17 @@ def main():
     rows = catalog(args.action == 'history')
     key = args.id
     if args.action in ('list','next'):
+        handoffs = read(Path('audits/queue-handoffs.json')) if args.action == 'next' else {}
         for name, r in rows.items():
-            if args.action == 'next' and r['state'] not in ('planned','test','advance','replicate'):
+            if args.action == 'next' and r['state'] not in ('planned','open','test','advance','replicate'):
                 continue
-            print(f"{r['state']:13} {name:24} {r['claim']}")
+            if args.action == 'next' and r['state'] == 'open':
+                print(f"{r['state']:13} {name:24} eligible to plan; not execution-ready · {r['claim']}")
+            elif args.action == 'next' and r['state'] in ('test','advance','replicate'):
+                handoff = handoffs.get(name, 'historical entry; inspect current linked child before action')
+                print(f"{r['state']:13} {name:24} historical handoff: {handoff}")
+            else:
+                print(f"{r['state']:13} {name:24} {r['claim']}")
     elif args.action == 'render':
         Path('studies/README.md').write_text(render())
     elif args.action in ('lint','check','history'):

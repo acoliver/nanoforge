@@ -12,7 +12,7 @@ An ordered partition carries the same normalization accumulator and yields the s
 
 No PyTorch implementation, peak allocation or speed follows from the proof. Stable floating point reductions may reorder terms.
 
-**Next.** Measure the share of memory and step time at the head. Compare dense vs chunked CE with recomputation and all parameter gradients.
+**Next.** Historical head-parity test passed only one-step CPU checks; the head-tail durability child later missed its frozen parameter gate. Do not profile or continue that frozen plan. A changed durability question needs a new child with unused labels.
 
 [tiledCE_spec](../NanoForge/Vocabulary.lean#L17) · [tiled_training](../NanoForge/Vocabulary.lean#L43)
 
@@ -24,7 +24,7 @@ d4 width 256 length 512. Modeled forward saving 11.619%. Two random-weight CPU r
 
 No optimizer or quality. d4 cannot expose the 8r < width restriction for r=32.
 
-**Next.** Time complete d4 updates. At d6 width 384 compare r32 with r48 after measuring the centered correction spectrum.
+**Next.** The first complete-update child was rejected by its adapter and the corrected child stopped at timing preflight before reserved seeds. Do not retry either. No d6 result exists; a new child requires fresh labels and a clean preflight.
 
 [allowable_steps](scale/NanochatScale.lean#L457) · [check_stride_repeat_s4](scale/Timings.lean#L42) · [stride_cpu.json](scale/stride_cpu.json) · [stride_repeat.json](scale/stride_repeat.json) · [stride_probe.py](scale/stride_probe.py) · [stride_screen.py](scale/stride_screen.py)
 
@@ -36,7 +36,7 @@ Offline normalized scoring improved by 0.0047–0.0058 BPB overall and hurt unse
 
 Reported aggregate only. No teacher training result.
 
-**Next.** Use past-only counts, include shuffled and ordinary smoothing controls, then remove the teacher at evaluation. Stratify seen vs unseen.
+**Next.** The normalized-training screen has a formal hit with a replicate decision, but only one seed and one shard. Later children include invalid, blocked, reused and narrower outcomes. Replicate only with fresh seeds, a separate heldout sample, matched controls and teacher-free evaluation.
 
 [no_training_implication](scale/Counts.lean#L115)
 
@@ -72,7 +72,7 @@ Two snapshots cannot identify two displacements. The reported follow-up is unava
 
 Identification argument only.
 
-**Next.** Collect three pre-forecast snapshots and a fourth held out. Control for frequency, magnitude and previous direction.
+**Next.** The signed-projection fresh-shard child failed all registered predictive gates and is stopped for that setup. Reopen only with a materially changed mechanism and a new prospective child; the historical direction question remains open, not launch-ready.
 
 [two_snapshots_insufficient](scale/Drift.lean#L35)
 
@@ -108,7 +108,7 @@ The earlier test weighted similarities. It did not fit reconstruction coefficien
 
 Design only. Related count counterexample supplies a control.
 
-**Next.** Compare normalized out-of-sample predictions to counts and ridge on matched samples.
+**Next.** Group 49 and 48 are spent: the former stopped in calibration and the latter validly favored counts over fitted neighbors. The committed prospective group-50 plan is still unblocked at prior-only stage; freeze its forecast before any measurement.
 
 [same_sizes](scale/Counts.lean#L94)
 

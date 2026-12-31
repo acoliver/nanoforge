@@ -4,6 +4,7 @@ A retrospective explains prediction quality and process choices after the outcom
 
 ## Current
 
+- [Queue integration inventory](../reports/nf-queue-20261231.md): records the integrated published topics and their separate result, scope, and eligibility limits.
 - [Gradient interference forecast review](gradient-interference-probe.md): reviews the directional hit, 2,365x scale miss, empty certified set and stop decision.
 - [Neighbor-fit fresh window](neighbor-fit-fresh-window.md): reviews the negative group-48 gain, the valid controls, the unchanged prior/forecast, and why this result does not resolve training or runtime value.
 - [Q1 decoder correctness trace](calm-decoder-q1.md): reviews exact-source indexing and speculative accounting traces, separates harness repairs from evidence, and identifies Q7 blockers.

@@ -10,7 +10,6 @@
   "next": "A new child should freeze a different shard and expected tokenizer/token-byte digests, enumerate and exclude prior-study documents, prove and test true past-only count construction if required, run the full adapter on toy data, and freeze a context-frequency-aware entropy control before comparisons.",
   "evidence": [
     "studies/count-teacher-independent-replication/evidence.json",
-    "runs/loop/count-teacher-independent-replication.json",
     "predictions/count-teacher-independent-replication/result.json",
     "reports/count-teacher-independent-replication.md",
     "models/count-teacher-prefix-counts.md",

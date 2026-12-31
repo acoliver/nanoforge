@@ -11,7 +11,6 @@
   "evidence": [
     "studies/neighbor-fit-160-checkpoint/fingerprints.json",
     "studies/neighbor-fit-160-checkpoint/measurement.json",
-    "runs/loop/neighbor-fit-160-checkpoint.json",
     "studies/neighbor-fit-prospective/NeighborFit.lean#convexMixturePreservesMass",
     "reports/neighbor-fit-160-checkpoint.md",
     "retrospectives/neighbor-fit-160-checkpoint.md"

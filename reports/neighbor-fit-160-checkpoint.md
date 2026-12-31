@@ -6,4 +6,4 @@ The frozen parent plan specified update 256, while the assignment explicitly req
 
 This reserved row group was read, so this child must not be rerun. Any continuation requires a new child with a fresh heldout group and a corrected inference-only scorer. No training, runtime or time-to-quality claim was tested.
 
-Evidence: [frozen fingerprints](../studies/neighbor-fit-160-checkpoint/fingerprints.json), [single launch record](../runs/loop/neighbor-fit-160-checkpoint.json), [measurement status](../studies/neighbor-fit-160-checkpoint/measurement.json), [frozen forecast](../predictions/neighbor-fit-160-checkpoint/forecast.json).
+Evidence: [frozen fingerprints](../studies/neighbor-fit-160-checkpoint/fingerprints.json), [measurement status](../studies/neighbor-fit-160-checkpoint/measurement.json), [frozen forecast](../predictions/neighbor-fit-160-checkpoint/forecast.json). The local loop record is not part of the published evidence.

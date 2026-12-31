@@ -10,7 +10,6 @@
   "next": "Do not retry this comparison. If this method is reopened, make the script emit the exact Forge adapter wrapper and validate the actual Forge parser in a separate pilot before freezing a new child with untouched seeds. Keep d6 r32/r48 as a separate question.",
   "evidence": [
     "studies/stride-four-complete/measurement.json",
-    "runs/loop/stride-four-complete.json",
     "tools/stride_complete.py",
     "studies/stride-four-complete/StrideComplete.lean#five_percent_cap"
   ]

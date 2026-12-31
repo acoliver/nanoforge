@@ -8,5 +8,5 @@
   "decision": "inconclusive",
   "limits": "The failure says nothing about the forecast direction or neighbor-fit quality. The validation text was read and tokenized but never passed through model scoring. The one-token tail case is not handled.",
   "next": "Use a new child and untouched validation group, preserve the +0.005 threshold, and handle final one-token windows by scoring the last causal logit with a two-token input window. Do not reuse group 49.",
-  "evidence": ["studies/neighbor-fit-fresh-split/measurement.json", "runs/loop/neighbor-fit-fresh-split.json"]
+  "evidence": ["studies/neighbor-fit-fresh-split/measurement.json"]
 }

@@ -20,6 +20,8 @@ def fixture():
     (root / 'tools').mkdir()
     (root / 'studies').mkdir()
     (root / 'studies/index.json').write_text('[]\n')
+    (root / 'audits').mkdir()
+    (root / 'audits/queue-handoffs.json').write_text('{}\n')
     (root / 'studies/Fixture.lean').write_text('theorem fixture : 1 = 1 := rfl\n')
     (root / 'plans').mkdir()
     (root / 'predictions').mkdir()
@@ -72,6 +74,21 @@ valid = "import json\nprint(json.dumps({'status':'ok','controls_valid':True,'mea
 temp, root, run, commit, ready = fixture()
 try:
     ready(valid)
+    index = [{"id": "open-fixture", "state": "open", "claim": "fixture open question",
+              "finding": "design only", "limits": "not measured", "next": "make a plan",
+              "evidence": ["studies/Fixture.lean#fixture"]},
+             {"id": "historical-fixture", "state": "test", "claim": "old fixture question",
+              "finding": "spent", "limits": "closed", "next": "handoff",
+              "evidence": ["studies/Fixture.lean#fixture"]}]
+    (root / 'studies/index.json').write_text(json.dumps(index) + '\n')
+    (root / 'audits/queue-handoffs.json').write_text(json.dumps(
+        {"historical-fixture": "blocked by spent fixture"}) + '\n')
+    output = run(sys.executable, 'forge.py', 'next')
+    assert 'open-fixture' in output and 'eligible to plan; not execution-ready' in output
+    assert 'historical-fixture' in output and 'blocked by spent fixture' in output
+    output = run(sys.executable, 'forge.py', 'loop')
+    assert 'Open research questions' in output and 'open-fixture' in output
+    assert 'historical test' in output and 'blocked by spent fixture' in output
     output = run(sys.executable, 'forge.py', 'loop', '--run', '--seconds', '10', '--max-studies', '2')
     assert 'alpha-study: complete' in output and 'bravo-study: complete' in output
     assert (root / 'runs/loop/alpha-study.json').is_file()

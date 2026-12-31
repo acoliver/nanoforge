@@ -7,7 +7,8 @@ This directory holds reusable mathematical statements and their scope. It does n
 - [Model map and proof obligations](../docs/model.md) describes the modeled nanochat computation, its contracts, and the boundary between theorem and implementation.
 - [Full-support tiled-loss model](full-support-tiled-loss.md) gives the equation, assumptions, Lean proof chain, evidence, and current boundary; source declarations are [`tiledCE_spec`](../NanoForge/Vocabulary.lean#L13) and [`tiled_training`](../NanoForge/Vocabulary.lean#L35).
 - [Head-tail sensitivity witness](../studies/optimizer-sensitivity/OptimizerSensitivity.lean#zero_to_small_gradient_witness) is a scalar example of epsilon-sensitive normalized updates. It does not predict the observed model's gradient, drift, or cause of failure. See the [measured comparison](../reports/optimizer-sensitivity.md).
-- [Normalized prefix-count training target](count-teacher-training-screen.md) links the `Counts.lean` scoring/training counterexample to the first frozen d4 screen.
+- [Normalized prefix-count training target](count-teacher-training-screen.md) links the `Counts.lean` scoring/training counterexample to the first frozen d4 screen and its formal outcome.
+- [Count-teacher mass dilution](count-teacher-mass-dilution.md) records the conditional dilution result, failed log-score gate and scope limits.
 - [Independent prefix-count replication](count-teacher-prefix-counts.md) records the three-seed BPB contrasts, Lean lookup boundary, timing and incomplete control gates.
 - [AdamW lazy row replay](adamw-lazy-row-replay.md) proves ordered replay equality and the finite m-step clock law, with a pinned CPU screen and the cost of final flushes.
 - [Past-only count-teacher child](count-teacher-past-only-child.md) links the frozen online-count forecast to its token-byte preflight failure and unmeasured boundary.

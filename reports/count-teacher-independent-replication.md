@@ -27,7 +27,7 @@ The raw primary estimate was about ten times the forecast and positive on all th
 - [Frozen plan](../plans/count-teacher-independent-replication.json)
 - [Prior and forecast](../predictions/count-teacher-independent-replication/forecast.json)
 - [Scored forecast result](../predictions/count-teacher-independent-replication/result.json)
-- [Compact Forge loop record](../runs/loop/count-teacher-independent-replication.json)
+- [Compact study evidence](../studies/count-teacher-independent-replication/evidence.json)
 - [Raw paired evidence](../studies/count-teacher-independent-replication/evidence.json)
 - [Count model and limitations](../models/count-teacher-prefix-counts.md)
 - [Lean statements](../studies/count-teacher-independent-replication/CountTeacherReplication.lean)

@@ -11,7 +11,6 @@
   "evidence": [
     "studies/motion-direction-signed-fresh-shard/result.json",
     "studies/motion-direction-signed-fresh-shard/preflight.json",
-    "runs/loop/motion-direction-signed-fresh-shard.json",
     "plans/motion-direction-signed-fresh-shard.json",
     "tools/motion_direction_signed_fresh_shard.py",
     "studies/motion-direction-signed-independent/SignedAxis.lean#fixed_axis_projection_changes_sign"

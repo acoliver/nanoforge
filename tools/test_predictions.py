@@ -17,6 +17,8 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
     shutil.copy(source / 'forge.py', root)
     shutil.copy(source / 'nanoforge_predictions.py', root)
     (root / 'studies').mkdir()
+    (root / 'audits').mkdir()
+    (root / 'audits/queue-handoffs.json').write_text('{}\n')
     (root / 'studies/index.json').write_text(json.dumps([{
         'id': 'historical', 'state': 'stop', 'claim': 'Earlier finding',
         'finding': 'Recorded before this scorecard.', 'limits': 'One regime.',
@@ -105,7 +107,7 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
     study('observed-equal', 4, 6, 'above', 5, 5)
     study('boundary-prior', 5, 6, 'above', 5, 7)
     exclusions = root / 'audits/predictive-exclusions.json'
-    exclusions.parent.mkdir(parents=True)
+    exclusions.parent.mkdir(parents=True, exist_ok=True)
     exclusions.write_text(json.dumps([{
         'id': 'known-replay', 'reason': 'seed and split evidence already known; descriptive replay only',
         'evidence': 'studies/known-replay-evidence.json', 'prior_commit': base_commit

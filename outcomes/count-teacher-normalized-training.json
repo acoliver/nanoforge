@@ -1,0 +1,20 @@
+{
+  "plan_sha256": "5e3325cd7cb74b5f9a725e94e4a58e33877639c3a0809ce37759f78907dce23c",
+  "revision": "3923145c6da914f62ca577b9cc57ab91a138789a",
+  "observations": "The frozen d4 Apple MPS pair completed 64 updates per arm. Ordinary dense training scored 2.5318674481 BPB and the normalized prefix-count teacher scored 2.5247643555 BPB on 2,477 pooled heldout token-bytes each. Ordinary minus teacher was +0.00710309259 BPB, above the frozen zero threshold and +0.001 point forecast. Normalization, exact bypass, and invalid-distribution controls passed.",
+  "mechanism": "The observed paired contrast is consistent with normalized previous-token counts changing the training target in a way that improved this run's teacher-free dense heldout score. The comparison does not identify which target-distribution property caused the difference. Counts.lean#no_training_implication remains a counterexample to any general implication from scoring gain to training gain.",
+  "quality": "One d4 width-256 model and one seed on one local ClimbMix shard; the result is a small model-only heldout BPB screen. It does not establish repeatability, broader quality, convergence, or time-to-quality.",
+  "cost": "One local Apple MPS run with two arms and 64 optimizer updates per arm. No time-to-quality or end-to-end cost comparison is claimed.",
+  "decision": "replicate",
+  "limits": "Both arms shared copied initialization, train windows, optimizer settings and update count. Evaluation was dense model-only cross-entropy without a teacher. The train and heldout row groups come from one shard, and only eight heldout windows and one seed were scored. No independent sample or seed-population uncertainty is available. The offline 0.00525 BPB scoring midpoint is not a training result or a theorem about this model.",
+  "next": "Run only a new child with fresh paired seeds, a separately sampled heldout set, and a matched target-entropy or shuffled-prefix control. Keep dense teacher-free evaluation and measure runtime separately. Do not tune or reuse this observed sample.",
+  "evidence": [
+    "studies/count-teacher-normalized-training/evidence.json",
+    "plans/count-teacher-normalized-training.json",
+    "predictions/count-teacher-normalized-training/forecast.json",
+    "predictions/count-teacher-normalized-training/result.json",
+    "reports/count-teacher-normalized-training.md",
+    "retrospectives/count-teacher-normalized-training.md",
+    "studies/scale/Counts.lean#no_training_implication"
+  ]
+}
