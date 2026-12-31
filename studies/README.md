@@ -228,6 +228,18 @@ Seed 3121 passed controls. Tile 64 measured 1.341104507446289e-6 and tile 257 me
 
 One synthetic CPU seed, one update, one parameter tensor. No durability, quality or runtime result; Lean does not attribute the measured discrepancy.
 
-**Next.** Run the predeclared fresh durability child with corrected controls at updates 1, 4 and 16 on seeds 3111–3113. Do not profile until it passes.
+**Next.** The queued labels 3111–3113 were reused, so the separate durability disposition is inconclusive. Do not profile. A corrected cycle requires a new child, fresh labels and controls validated before measurement.
 
 [cpu.json](optimizer-sensitivity-measured/cpu.json) · [optimizer-sensitivity-measured.json](../outcomes/optimizer-sensitivity-measured.json) · [optimizer-sensitivity-attempts.json](../archive/predictions/optimizer-sensitivity-attempts.json)
+
+## head-tail-fresh-control-failure · audit
+
+**A fresh durability comparison on unused seeds 4111–4113 was forecast to exceed a normalized gate-violation ratio of 1.0.**
+
+The committed harness stopped in pre-comparison controls with KeyError: 0 for a string-keyed ModuleDict. It recorded zero reserved-seed rows. This is inconclusive, not a forecast miss.
+
+No fresh comparison, durability result, quality, timing or memory result. The Lean witness is a scalar first-step example and does not bound this model. The frozen forecast remains unobserved empirically.
+
+**Next.** Use a new child and fresh seed labels after correcting the ModuleDict lookup and validating every control. Do not retry this study or profile.
+
+[cpu.json](head-tail-fresh/cpu.json) · [notes.md](head-tail-fresh/notes.md) · [head-tail-fresh.json](../plans/head-tail-fresh.json) · [forecast.json](../predictions/head-tail-fresh/forecast.json)
