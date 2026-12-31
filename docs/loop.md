@@ -35,7 +35,33 @@ python3 forge.py loop
 
 A prior without a forecast is `unobserved`. A forecast without a result is `unobserved` and is not authorization to run any command other than the already frozen plan. A failed preflight blocks scoring. A valid measurement below a frozen `below` threshold (or above an `above` threshold) is a `hit`; the independent research decision may still be `stop`. Broken controls are `inconclusive`, not misses. Never revise the threshold or forecast after observing the comparison. A changed question or forecast needs a new ID.
 
-The prediction generator obtains stage revisions from the commit that contains each exact stage file. It checks that the file at HEAD is byte-for-byte identical before returning that commit. For result scoring, the evidence commit must descend from the forecast and be an ancestor of the result commit. Therefore a later unrelated commit does not scramble the prior revision, and an evidence file added after the result is rejected. The loop and scorecard do not run commands from plan JSON.
+The prediction generator obtains stage revisions from the commit that contains each exact stage file. It checks that the file at HEAD is byte-for-byte identical before returning that commit. For result scoring, the evidence commit must descend from the forecast and be an ancestor of the result commit. Therefore a later unrelated commit does not scramble the prior revision, and an evidence file added after the result is rejected. The no-argument loop and scorecard do not run commands from plan JSON.
+
+## Explicit bounded execution
+
+`loop` remains read-only unless `--run` is present. The opt-in path selects committed plans with a frozen prior and post-Lean forecast, no plan outcome, no prediction result, and no prior loop evidence. It orders eligible IDs lexically. Archived, measured, or previously launched studies are not rerun. A plan's `command` must be a JSON-encoded argv array whose first element is `python3` and whose script is a committed, non-symlink `tools/*.py` file. Shell text, environment assignments, absolute script paths, and commands outside that local Python-script boundary are rejected. Review the script and commit it with the plan before execution.
+
+Each child process receives only argv, never a shell. Its stdout must be exactly one JSON object with this adapter shape:
+
+```json
+{"status":"ok","controls_valid":true,"measurement":{"metric":"loss","value":0.25,"unit":"nats"}}
+```
+
+The metric and unit must be nonempty strings and value a finite number. A nonzero exit, timeout, invalid output, or `controls_valid: false` stops the queue with a distinct local status. The loop writes an exclusive `runs/loop/ID.running` marker before launch and a new `runs/loop/ID.json` record afterwards. A leftover `.running` marker means inspect the interrupted process and its side effects; do not delete the marker to retry. Records include argv, stdout, stderr, exit disposition and HEAD, remain local, and are never copied to `outcomes/`. They are evidence for a human to review, not automatic adjudication, promotion, training, or authorization for external compute. The runner checks HEAD and the committed plan, prior, forecast and script before and after every child. It does not change prediction records.
+
+Both bounds are mandatory. `--seconds` is a positive integer wall timeout for each child, and `--max-studies` is the maximum number launched in this invocation. Example after reviewing the eligible queue and scripts:
+
+```sh
+python3 forge.py loop --run --seconds 120 --max-studies 2
+```
+
+Inspect `runs/loop/*.json` and the script's intended output paths. If controls fail or a process fails, leave the record in place, diagnose it, and make a new child study for a changed protocol. For a valid measurement, add the compact observation and evidence to the study through the normal post-forecast commit and adjudication steps; do not treat the loop record as a score or overwrite a prior result. The gate command for `--run` deliberately does not retry existing evidence.
+
+## Score quality and pilot
+
+Run `python3 forge.py score` after every completed forecast/result cycle and periodically review the numeric before-error and after-error alongside the separate research decision. A hit only means the frozen threshold side was met; it does not establish calibration, useful effect size, or durable quality. Compare forecasts with the empirical prior, inspect whether controls and measurement definitions stayed comparable, and report small-sample limitations. The scorecard's five-study review prompt is a reminder, not a statistical calibration test.
+
+A pilot can reject a harness or expose a mistaken implementation assumption. It is not a fresh reserved measurement and must not be replayed as one. Record its controls and stopping point, revise the protocol under a new child ID, and freeze that child's prior and post-Lean forecast before any new comparison. The current head-tail pilot and stopped durability runs below remain closed; this execution feature does not authorize rerunning them.
 
 ## Optimizer sensitivity closeout
 

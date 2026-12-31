@@ -1,12 +1,14 @@
 """One queue for LLxprt and human researchers. Python 3.10+, standard library."""
 from pathlib import Path
 import argparse
+import math
 import hashlib
 import json
 import os
 import re
 import subprocess as sp
 import sys
+import time
 import nanoforge_predictions as predictions
 
 os.chdir(Path(__file__).resolve().parent)
@@ -151,12 +153,126 @@ def loop():
         print('Next forge action: review the research register and select one unblocked question.')
     print('No experiment or external command was run.')
 
+def committed_file(path):
+    name = str(path)
+    require(sp.run(['git', 'cat-file', '-e', 'HEAD:' + name], stdout=sp.DEVNULL,
+                   stderr=sp.DEVNULL).returncode == 0, 'Uncommitted execution input ' + name)
+    require(git('show', 'HEAD:' + name) == path.read_bytes(), 'Changed execution input ' + name)
+
+def execution_command(plan, key):
+    try:
+        argv = json.loads(plan['command'])
+    except (TypeError, json.JSONDecodeError):
+        sys.exit('Execution command must be a JSON argv array for ' + key)
+    require(isinstance(argv, list) and len(argv) >= 2 and all(isinstance(arg, str) and arg for arg in argv),
+            'Execution command must be a nonempty argv array for ' + key)
+    require(argv[0] == 'python3', 'Execution command must start with python3 for ' + key)
+    script = Path(argv[1])
+    require(not script.is_absolute() and script.parts[:1] == ('tools',) and script.suffix == '.py'
+            and script.is_file() and not script.is_symlink()
+            and script.resolve().is_relative_to(Path('tools').resolve()),
+            'Only local tools/*.py scripts may run: ' + key)
+    committed_file(script)
+    return [sys.executable, *argv[1:]], script
+
+def measurement_status(stdout):
+    try:
+        result = json.loads(stdout)
+    except json.JSONDecodeError:
+        return 'invalid-measurement'
+    if (not isinstance(result, dict) or set(result) != {'status', 'controls_valid', 'measurement'}
+            or result['status'] != 'ok' or type(result['controls_valid']) is not bool
+            or not isinstance(result['measurement'], dict)
+            or set(result['measurement']) != {'metric', 'value', 'unit'}):
+        return 'invalid-measurement'
+    measurement = result['measurement']
+    if (not isinstance(measurement['metric'], str) or not measurement['metric'].strip()
+            or type(measurement['value']) not in (int, float) or not math.isfinite(measurement['value'])
+            or not isinstance(measurement['unit'], str) or not measurement['unit'].strip()):
+        return 'invalid-measurement'
+    return 'complete' if result['controls_valid'] else 'controls-failed'
+
+def run_queue(seconds, max_studies):
+    require(type(seconds) is int and seconds > 0, '--seconds must be a positive finite integer')
+    require(type(max_studies) is int and max_studies > 0, '--max-studies must be a positive integer')
+    rows = catalog(history=True)
+    initial_head = git('rev-parse', 'HEAD').decode().strip()
+    archive = Path('archive/predictions/optimizer-sensitivity-attempts.json')
+    archived_ids = {attempt['id'] for attempt in read(archive)} if archive.exists() else set()
+    candidates = [(key, row) for key, row in sorted(rows.items()) if row['state'] == 'planned'
+                  and key not in archived_ids and Path('predictions', key, 'prior.json').is_file()
+                  and Path('predictions', key, 'forecast.json').is_file()
+                  and not Path('predictions', key, 'result.json').exists()]
+    launched = 0
+    root = Path('runs/loop')
+    for key, row in candidates:
+        if launched >= max_studies:
+            break
+        prior = Path('predictions', key, 'prior.json')
+        forecast = Path('predictions', key, 'forecast.json')
+        predictions.score()
+        plan_path = Path('plans', key + '.json')
+        argv, script = execution_command(read(plan_path), key)
+        for path in (plan_path, prior, forecast):
+            committed_file(path)
+        require(git('rev-parse', 'HEAD').decode().strip() == initial_head,
+                'HEAD changed before execution; stop and inspect ' + key)
+        record_path = root / (key + '.json')
+        marker = root / (key + '.running')
+        require(not record_path.exists() and not marker.exists(),
+                'Study already has execution evidence or is running: ' + key)
+        root.mkdir(parents=True, exist_ok=True)
+        with marker.open('x') as f:
+            json.dump({'study': key, 'head': initial_head, 'status': 'running'}, f)
+            f.write('\n')
+        started = time.monotonic()
+        status = 'failed'
+        detail = ''
+        stdout = ''
+        stderr = ''
+        try:
+            proc = sp.run(argv, capture_output=True, text=True, timeout=seconds, check=False)
+            stdout, stderr = proc.stdout, proc.stderr
+            if proc.returncode:
+                detail = 'script exited with status ' + str(proc.returncode)
+            else:
+                status = measurement_status(stdout)
+                detail = ('valid measurement; adjudication remains manual' if status == 'complete'
+                          else 'controls failed' if status == 'controls-failed'
+                          else 'stdout did not match the adapter protocol')
+        except sp.TimeoutExpired as error:
+            status = 'timeout'
+            detail = 'per-run wall budget exceeded'
+            stdout = error.stdout.decode(errors='replace') if isinstance(error.stdout, bytes) else (error.stdout or '')
+            stderr = error.stderr.decode(errors='replace') if isinstance(error.stderr, bytes) else (error.stderr or '')
+        finally:
+            require(git('rev-parse', 'HEAD').decode().strip() == initial_head,
+                    'HEAD changed during execution; stop and inspect ' + key)
+            for path in (plan_path, prior, forecast, script):
+                committed_file(path)
+        evidence = {'study': key, 'head': initial_head, 'status': status, 'detail': detail,
+                    'elapsed_seconds': round(time.monotonic() - started, 3), 'argv': argv,
+                    'stdout': stdout, 'stderr': stderr}
+        with record_path.open('x') as f:
+            json.dump(evidence, f, indent=2, ensure_ascii=False)
+            f.write('\n')
+        marker.unlink()
+        launched += 1
+        print(f'{key}: {status}; {detail}; local evidence {record_path}')
+        if status != 'complete':
+            print('Queue stopped; no later study was launched.')
+            return
+    print(f'Queue finished: {launched} study(s) launched; evidence is local and requires manual adjudication.')
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['list','next','show','new','record','lint','check','history','render',
                                           'prior','forecast','adjudicate','score','loop'])
     parser.add_argument('id', nargs='?')
     parser.add_argument('--parent',default='root')
+    parser.add_argument('--run', action='store_true', help='explicitly run eligible local studies')
+    parser.add_argument('--seconds', type=int, help='finite wall timeout per study')
+    parser.add_argument('--max-studies', type=int, help='maximum studies to launch')
     args = parser.parse_args()
     if args.action == 'prior':
         predictions.create_prior(args.id)
@@ -171,7 +287,14 @@ def main():
         predictions.score()
         return
     if args.action == 'loop':
-        loop()
+        if args.run:
+            require(args.seconds is not None and args.max_studies is not None,
+                    '--run requires --seconds and --max-studies')
+            run_queue(args.seconds, args.max_studies)
+        else:
+            require(args.seconds is None and args.max_studies is None,
+                    '--seconds and --max-studies require --run')
+            loop()
         return
     rows = catalog(args.action == 'history')
     key = args.id
@@ -188,6 +311,7 @@ def main():
         if args.action == 'check':
             sp.run([sys.executable,"tools/test_workflow.py"],check=True)
             sp.run([sys.executable,"tools/test_predictions.py"],check=True)
+            sp.run([sys.executable,"tools/test_loop_execution.py"],check=True)
             sp.run([sys.executable,'tools/check.py'],check=True)
     elif args.action == 'new':
         require(key and slug.fullmatch(key) and key not in rows, 'Supply a fresh lower-case slug')
