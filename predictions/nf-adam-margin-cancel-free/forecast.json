@@ -1,0 +1,10 @@
+{
+  "id": "nf-adam-margin-cancel-free",
+  "prior_commit": "4d8bf48",
+  "forecast_value": 0.0,
+  "measurement": "Maximum absolute error of the pinned CPU FP32 AdamW update read directly from an initial parameter of 0.0 against the 80-digit exact update, checked at eps=1e-8 and 9eps=9e-8. Forecast zero within the declared 16*float32_epsilon*max(lr, exact-update magnitude) budget. The near-unit subtraction negative control is forecast to have greater error at one or both epsilon values. The real applicability gate is coverage fraction of value_embeds.0.weight using same-sign gradients, minimum margin >=9*backend epsilon, and abs gradient delta <=1e-6; each fresh seed and tile width is forecast >=0.80. No update data are observed by this forecast.",
+  "threshold": "Scalar direct update error <= 16*float32_epsilon*max(lr,abs(exact update)); negative-control error > direct-control error in at least one tested epsilon. Every real seed/width coverage >=0.80 before update inspection.",
+  "scope": "The scalar backend comparison starts at parameter zero and compares the resulting update directly with Decimal. The independent near-unit subtraction control is not used for the positive result. The real comparison is conditional on the predeclared covered coordinates only and uses the fixed gradient delta bound 1e-6. It makes no tensor-wide claim.",
+  "assumptions": "Pinned nanochat revision 92d63d4e8bb4df75c3b71618f31ddde2378b2bcd, synthetic CPU inputs, deterministic one-thread FP32, default MuonAdamW target group, no retries or tuning. Seeds 76101-76103 are fresh. Coverage is computed from gradients before any real optimizer step or update read. A failed coverage gate terminates the real stage with no update comparisons.",
+  "controls": "The committed test checks Decimal precision 80, eps/9eps direct backend updates from initial zero, near-unit subtraction independently, equal-gradient scalar identity, finite target gradients, dense repeat, full-tile bypass, and bounded real tensor coverage before updates. Forge exact-parser adapter is required. Test source and forecast are committed before execution."
+}
