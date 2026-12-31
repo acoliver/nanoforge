@@ -1,0 +1,28 @@
+{
+  "status": "stopped-before-measurement",
+  "reason": "The required no-competing-workload preflight failed. No measured-seed command was launched; this is inconclusive, not a speed or forecast result.",
+  "preflight": {
+    "utc": "2026-12-31T16:16:13Z",
+    "cpu_count": 16,
+    "load_averages_1_5_15": [16.19, 23.90, 35.91],
+    "observed_competing_processes": "Multiple unrelated CPU-intensive processes were active; at least five non-study processes each consumed over 80% CPU at the snapshot, including browser, compiler and local test/build workloads.",
+    "decision": "Stop before any fresh measured seed. No retry under the frozen one-shot plan."
+  },
+  "pilot": {
+    "seed": 76410,
+    "disposition": "disposable control pilot only; excluded from score and all forecasts",
+    "details": "Ran the full two-update-per-arm control path through tools/stride_complete_corrected.py --pilot. Forge measurement_status accepted the exact stdout adapter; bypass equality, 14 causal cuts, 512 labels and finite/nonzero candidate gradients passed.",
+    "evidence_path": "ext3 temporary diagnostics, not committed; seed 76410"
+  },
+  "measured_seeds": [],
+  "measured_updates": 0,
+  "timing": null,
+  "cost": {
+    "reserved_budget": "3 fresh seeds x 2 arms x 64 updates, one CPU thread, finite Forge child timeout 5400 seconds",
+    "consumed": "No reserved-seed training or comparison; only disposable pilot, parser tests and preflight",
+    "roi": "Not estimated. No named production workload or monetized value was supplied, and no timing result exists."
+  },
+  "uncertainty": "Unobserved. No seed-level estimate, interval, update cap, speed conclusion or forecast score is valid.",
+  "quality_limit": "No training comparison ran. The planned terminal same-sequence CE would only be a training-loss proxy, not held-out quality or language-model quality.",
+  "method_preservation": "The child harness retains complete AdamW steps, all 512 labels, matched pair initialization, d4 configuration and fresh-seed design; it adds warmup, alternating per-update interleaving, CPU completion via scalar materialization, parser-accepted compact stdout and ext3-only detailed diagnostics."
+}

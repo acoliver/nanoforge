@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "a9425367d8f027a1802d5014b6e630d8462bfdc091d71f971876aef8a6b4229d",
+  "revision": "d2353ca1817576d1336ba26833d52a959bfff49c",
+  "observations": "No fresh measured seed ran. The CPU preflight at 2026-12-31T16:16:13Z found load averages 16.19, 23.90, 35.91 on 16 CPUs and multiple unrelated active workloads, including at least five processes each above 80% CPU. The required isolated timing condition was not met, so execution stopped before launch. Disposable pilot seed 76410 passed harness controls and the Forge parser but is excluded from the score.",
+  "mechanism": "Unobserved. No complete-update timing or speed conclusion can be drawn.",
+  "quality": "Unobserved. No training comparison ran; same-sequence terminal CE and language quality were not measured.",
+  "cost": "No reserved-seed model updates or comparison were run. Pilot and parser-test costs are not used as measurement. No commercial ROI is claimed or estimated.",
+  "decision": "inconclusive",
+  "limits": "No paired result, interval, candidate update cap or forecast score exists. The frozen 5% technical and 10% usefulness thresholds remain untested. Do not score failed-run or pilot seeds. The task-specific environment may later be clear, but this one-shot plan is closed and cannot be retried.",
+  "next": "Close this child as inconclusive. Any new timing attempt requires a new child ID and unused measured seeds, plus a fresh preflight showing no competing CPU workloads.",
+  "evidence": ["studies/stride-four-complete-corrected/measurement.json"]
+}
