@@ -1,0 +1,10 @@
+{
+  "id": "count-teacher-independent-replication",
+  "prior_commit": "fa5d1281ed5cc514557db84af4f13dbda7749024",
+  "forecast_value": 0.001,
+  "measurement": "Mean paired ordinary-minus-count BPB across seeds 713022, 713023, 713024, on the same fresh heldout docs with dense teacher-free evaluation and at least 65,536 valid targets; threshold 0, expected above. Separate count-minus-shuffled-prefix contrast forecast +0.0005 BPB, positive in at least 2/3 seeds.",
+  "lean": "studies/count-teacher-independent-replication/CountTeacherReplication.lean#prefixKey_causal",
+  "lean_sha256": "dc0044ed981c532a25cfa307dd9283d8d622a5b300f698c380ed8ed64c772831",
+  "scope": "The Lean file checks the abstract previous-position lookup is unchanged when token streams agree through the current position. It does not establish tokenizer offsets, training data provenance, distribution normalization, gradients, BPB behavior, or any size of training effect. The empirical prior is the parent's single-seed +0.00710309259 BPB result, discounted to +0.001 for this independent sample. The separate +0.0005 shuffled contrast is an empirical forecast only.",
+  "assumptions": "All three arms for each seed use identical initial tensors, training windows and optimizer updates. Count rows are built only from training documents with document-local adjacent pairs and additive 0.5 smoothing over vocabulary; shuffled control changes only prefix-to-row mapping. Evaluation is dense cross-entropy without teacher inputs. Hashes for pinned code, tokenizer, token-byte table and source shard are checked before data comparisons. No inference about convergence, total time-to-quality or larger models is made."
+}
