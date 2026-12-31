@@ -1,0 +1,10 @@
+{
+  "id": "optimizer-sensitivity-retry",
+  "prior_commit": "7ee6ddb7c0a3bb0a036131042d8e50a608454d31",
+  "forecast_value": 0.000100628,
+  "measurement": "Maximum absolute dense-versus-tiled post-step difference in value_embeds.0.weight after one pinned MuonAdamW update, seed 3121, and at most tile widths 64 and 257; stop at first threshold miss.",
+  "lean": "studies/optimizer-sensitivity/OptimizerSensitivity.lean#zero_to_small_gradient_witness",
+  "lean_sha256": "1414115b156b9f7482aed73f1975348ffcb5a5dafa40019d66265e4a20d68e4d",
+  "scope": "Lean gives an exact rational-form witness for the nonnegative scalar first-step Adam direction g/(g+eps), with zero initial moments. It is not a bound on model parameters or on fused finite-precision execution. This child reruns the unobserved seed after a lookup error that occurred before comparisons.",
+  "assumptions": "Default optimizer state begins at zero; same parameters and labels produce the paired gradients; common learning rate and epsilon. Sign changes, finite-precision arithmetic and Muon-managed tensors are outside the witness. The theorem changes run priority but leaves the numeric estimate unchanged."
+}
