@@ -1,0 +1,9 @@
+{
+  "id": "actual-batch-row-trace",
+  "empirical_prior": "No prior actual-batch trace exists. Frozen null prior is 0 deferred unique row-state transitions for one 8192-token batch; this is a baseline null, not a measured row-activity estimate. The closest empirical evidence is synthetic exact-replay discrepancy 0.0 in two pinned CPU cases, which is not batch-activity evidence.",
+  "prior_value": 0,
+  "metric": "Number of unique logical input/value row-state transitions deferred then replayed over one reserved 8192-token batch and final flush, counted once per (row, schedule step); output-head work is dense and excluded.",
+  "threshold": 0,
+  "expected_side": "above",
+  "control": "Disposable fixture must show exact replay equals dense, clock-only skip differs, no-gap bypass equals dense, and valid adapter JSON. It must not access reserved batch data. Stop with no retry if any control fails."
+}
