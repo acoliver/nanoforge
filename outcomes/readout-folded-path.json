@@ -1,0 +1,20 @@
+{
+  "plan_sha256": "198b6726e37c1d9680a8985c2dc3ea7686bfe82fc2ec342b2395eba7de5c3113",
+  "revision": "95edfe30948739c6cda49124972120d06d101b2f",
+  "observations": "The single frozen synthetic run used seed 20261231, 64 rows and vocabulary 50,304. Direct/folded nested correction and NLL maximum absolute errors were both 0.0. Static rowwise/cache errors were also 0.0. The illegal local-major product control differed by 0.5045216977596283 logit. All nine buckets occurred and all invalid-input controls rejected.",
+  "mechanism": "The remote-major product fold and repeated-bucket cache preserved the fixture's full-vocabulary outputs after production-style dtype conversion and normalization. The illegal product ordering was detected. These results validate the fixture implementation only.",
+  "quality": "No model quality or stored N08 loss parity was measured. No matching fitted coefficient or transform artifact was found, so this result does not establish real fitted parity.",
+  "cost": "One deterministic CPU fixture process. No timing, throughput, training, checkpoint evaluation, new documents or rank sweep. The run was completed after the plan, prior, executable and forecast were committed and pushed.",
+  "decision": "inconclusive",
+  "limits": "The coefficients were synthetic and unrelated to N08. Direct/folded equality on this fixture cannot establish equality for archived fitted heads or match archived NLL arrays. No performance conclusion follows from arithmetic counts.",
+  "next": "Keep static and performance benchmarking gated. A separate frozen replay may reconstruct the nested and nine static heads from the exact 1,024 calibration IDs, archived scorer, frozen checkpoint, tokenizer and local shards, then compare direct/folded scoring against the exact archived rows and NLL arrays. Freeze transforms and heads before scoring; do not call regenerated tensors original unless matched artifacts are established.",
+  "evidence": [
+    "studies/readout-folded-path/measurement.json",
+    "studies/readout-folded-path/notes.md",
+    "tools/readout_folded_fixture.py",
+    "plans/readout-folded-path.json",
+    "predictions/readout-folded-path/prior.json",
+    "predictions/readout-folded-path/forecast.json",
+    "studies/readout-folded-path/Distribute.lean#distribute_remote_over_local"
+  ]
+}
