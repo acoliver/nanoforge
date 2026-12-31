@@ -1,0 +1,9 @@
+{
+  "id": "neighbor-fit-fresh-split",
+  "empirical_prior": "The frozen update-160 attempt produced no scored model probabilities because tensor-to-NumPy conversion failed. Earlier normalized-count scoring reported roughly +0.0047 to +0.0058 BPB overall but degraded unseen pairs, and later count-teacher training did not imply positive heldout model-only gain. This supports a small shrunken offline prior, not a training claim.",
+  "prior_value": 0.001,
+  "metric": "Fresh heldout BPB gain over the strongest valid dense, count, ridge, similarity or shuffled control: control BPB minus fitted-neighbor BPB; positive favors fit.",
+  "threshold": 0.005,
+  "expected_side": "below",
+  "control": "Verify source, checkpoint, pair, tokenizer, shard and sorted text-set SHA-256 fingerprints; zero exact-text overlap; full-support mass; token-byte accounting; synthetic model adapter; parser path; invalid-mass rejection; matched controls."
+}
