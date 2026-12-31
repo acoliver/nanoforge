@@ -104,7 +104,7 @@
     "claim": "Reconstruct embeddings from neighbors.",
     "finding": "The earlier test weighted similarities. It did not fit reconstruction coefficients.",
     "limits": "Design only. Related count counterexample supplies a control.",
-    "next": "Group 49 and 48 are spent: the former stopped in calibration and the latter validly favored counts over fitted neighbors. The committed prospective group-50 plan is still unblocked at prior-only stage; freeze its forecast before any measurement.",
+    "next": "Groups 49 and 48 are spent; group 50 was accessed by the update-160 calibration failure and its prior is retired. Update-256 group 47 stopped at normalization; the FP64 child passed synthetic and disposable checks but timed out before a heldout result. Do not retry or reuse these selectors. Any new test requires a changed child and unused documents.",
     "evidence": [
       "studies/scale/Counts.lean#same_sizes"
     ]
@@ -497,7 +497,7 @@
       "plans/neighbor-fit-update256-frozen-head.json",
       "predictions/neighbor-fit-update256-frozen-head/result.json",
       "outcomes/neighbor-fit-update256-frozen-head.json",
-      "runs/loop/neighbor-fit-update256-frozen-head.json",
+      "reports/neighbor-fit-update256-frozen-head.md",
       "reports/neighbor-fit-update256-frozen-head.md"
     ]
   },

@@ -108,7 +108,7 @@ The earlier test weighted similarities. It did not fit reconstruction coefficien
 
 Design only. Related count counterexample supplies a control.
 
-**Next.** Group 49 and 48 are spent: the former stopped in calibration and the latter validly favored counts over fitted neighbors. The committed prospective group-50 plan is still unblocked at prior-only stage; freeze its forecast before any measurement.
+**Next.** Groups 49 and 48 are spent; group 50 was accessed by the update-160 calibration failure and its prior is retired. Update-256 group 47 stopped at normalization; the FP64 child passed synthetic and disposable checks but timed out before a heldout result. Do not retry or reuse these selectors. Any new test requires a changed child and unused documents.
 
 [same_sizes](scale/Counts.lean#L94)
 
@@ -422,7 +422,7 @@ FP32 versus FP64 synthetic diagnostics came later; the failed checkpoint row sum
 
 **Next.** Use only a separately forecast child if a specific adapter fix is justified; otherwise close the question inconclusively.
 
-[neighbor-fit-update256-frozen-head.json](../plans/neighbor-fit-update256-frozen-head.json) · [result.json](../predictions/neighbor-fit-update256-frozen-head/result.json) · [neighbor-fit-update256-frozen-head.json](../outcomes/neighbor-fit-update256-frozen-head.json) · [neighbor-fit-update256-frozen-head.json](../runs/loop/neighbor-fit-update256-frozen-head.json) · [neighbor-fit-update256-frozen-head.md](../reports/neighbor-fit-update256-frozen-head.md)
+[neighbor-fit-update256-frozen-head.json](../plans/neighbor-fit-update256-frozen-head.json) · [result.json](../predictions/neighbor-fit-update256-frozen-head/result.json) · [neighbor-fit-update256-frozen-head.json](../outcomes/neighbor-fit-update256-frozen-head.json) · [neighbor-fit-update256-frozen-head.md](../reports/neighbor-fit-update256-frozen-head.md) · [neighbor-fit-update256-frozen-head.md](../reports/neighbor-fit-update256-frozen-head.md)
 
 ## neighbor-fit-update256-fp64-child-result · audit
 

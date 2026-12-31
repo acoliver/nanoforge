@@ -9,6 +9,6 @@
   "limits": "No accepted adapter preflight and no statistical controls. Do not retry this launch. No group-47 result, BPB contrast, bootstrap, model-quality claim, or runtime claim.",
   "next": "Diagnose only with artificial nonreserved logits. If that establishes a specific numeric validation defect, freeze a separate child plan and forecast before any new split read; otherwise close this question inconclusively with the unresolved normalization failure as blocker.",
   "evidence": [
-    "runs/loop/neighbor-fit-update256-frozen-head.json"
+    "reports/neighbor-fit-update256-frozen-head.md"
   ]
 }
