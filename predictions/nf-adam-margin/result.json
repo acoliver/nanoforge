@@ -1,0 +1,10 @@
+{
+  "id": "nf-adam-margin",
+  "forecast_commit": "ca5a1f4198ad5645f86a3d31c6b757fa9c398ddb",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "Pilot stopped before adapter output on Decimal DivisionUndefined at the zero-gradient/zero-epsilon boundary. No ratio, backend rounding comparison, or fresh-seed coverage value was observed. Numeric value 0 is unavailable placeholder only.",
+  "value": 0,
+  "evidence": "studies/nf-adam-margin/evidence.json",
+  "evidence_sha256": "b2fe50f132b1472485f234ae03a7099adfb9f8a5bf29bf685c85307a9bf98110"
+}

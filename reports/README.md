@@ -15,6 +15,7 @@ Reports summarize observed work and link to its immutable machine records. Do no
 - [Stride-four centered-spectrum experiment](stride-four-spectrum.md): frozen synthetic forecast, raw gap, failed 9r control, and unscored inconclusive disposition.
 - [Idle-row AdamW replay](row-staging-adamw-replay.md): exact lazy replay proof, two pinned CPU cases, wrong-control discrepancy, and the cost boundary at final flush.
 - [Actual batch row trace series](actual-batch-row-trace-series.md): 64 local ClimbMix batches, activation gaps, replay and flush counts, with an inconclusive provenance disposition.
+- [AdamW margin test](nf-adam-margin.md): a concrete 25x proof check compiled, but the frozen scalar pilot failed before measurement and real coverage remained unobserved.
 
 The older [study register](../studies/README.md) indexes prior work, exclusions, proofs, and source evidence. The prospective process and current scorecard live in [the operator loop](../docs/loop.md) and `python3 forge.py score`.
 

@@ -16,6 +16,7 @@ This directory holds reusable mathematical statements and their scope. It does n
 - [Actual batch row trace series](actual-batch-row-trace-series.md) defines logical row-step accounting over 64 local batches, links the conditional Lean replay theorem, and records the unscored trace boundary.
 - [Head-tail study boundary](../studies/head-tail/HeadTail.lean) records its Lean boundary. The fresh module-map miss is reported in [the study report](../reports/head-tail-fresh-module-map.md) and [retrospective](../retrospectives/head-tail-predictiveness.md).
 - [Synthetic centered-spectrum reconstruction](stride-four-centered-spectrum.md) states the stipulated spectrum arithmetic, Lean scope, unscored raw output, and boundary against real checkpoint claims.
+- [Conditional AdamW margin bound](adamw-margin-bound.md) records the first-step scalar derivation, concrete Lean ratio check and failed numerical applicability pilot.
 
 ## Model record convention
 
