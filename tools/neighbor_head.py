@@ -94,8 +94,8 @@ def frozen_head_probabilities(model, vectors, vocab, chunk_size=32, softcap=15.0
         normalized = F.rms_norm(vectors[start:start + chunk_size], (vectors.shape[-1],))
         logits = head(normalized).float()[..., :vocab]
         logits = softcap * torch.tanh(logits / softcap)
-        rows.append(torch.softmax(logits, dim=-1).cpu().numpy())
-    probabilities = np.concatenate(rows, axis=0) if rows else np.empty((0, vocab), dtype=np.float32)
+        rows.append(torch.softmax(logits.to(torch.float64), dim=-1).cpu().numpy())
+    probabilities = np.concatenate(rows, axis=0) if rows else np.empty((0, vocab), dtype=np.float64)
     if not np.isfinite(probabilities).all() or not np.allclose(probabilities.sum(1), 1.0, atol=2e-6):
         raise ValueError("frozen-head distributions failed full-support normalization")
     return probabilities
