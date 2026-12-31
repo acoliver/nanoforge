@@ -59,9 +59,26 @@ class OnlineShardOneChildTests(unittest.TestCase):
         self.assertEqual(harness.CONFIG['validation_row_group'], 57)
         self.assertEqual(harness.CONFIG['heldout_documents'], 512)
         self.assertEqual(harness.HELDOUT_ROW_GROUPS, (57,))
-        registered = {seed for design in harness.known_count_designs()
-                      for seed in design['seeds']}
-        self.assertTrue(set(harness.SEEDS).isdisjoint(registered))
+
+    def test_completed_design_is_rejected_but_disjoint_design_is_allowed(self):
+        known = harness.known_count_designs()
+        self.assertTrue(any(set(harness.SEEDS) & set(design['seeds']) for design in known))
+        with self.assertRaisesRegex(RuntimeError, 'reuses known seeds'):
+            harness.require_independent_design(
+                harness.SEEDS,
+                f'{harness.DATA.name} row-group {harness.TRAIN_ROW_GROUP}',
+                f'{harness.VALID.name} row-group {harness.HELDOUT_ROW_GROUPS[0]}',
+                known,
+            )
+
+        harness.require_independent_design(
+            [900001],
+            'shard_00001.parquet row-group 20',
+            'shard_06542.parquet row-group 82',
+            [{'seeds': [900002],
+              'train_selector': 'shard_00000.parquet row-group 2',
+              'heldout_selector': 'shard_06542.parquet row-groups 58:70'}],
+        )
 
     def test_uniform_control_has_all_vocabulary_support(self):
         import torch
