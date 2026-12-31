@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "15b2386b1947dedcf6c66ee5e57637d90548eb8ac227483f3fc6aa241494f7a3",
+  "revision": "8d379c978a6bad9f6e365be8298c8b7cdb1f92dd",
+  "observations": "Pinned nanochat 92d63d4e8bb4df75c3b71618f31ddde2378b2bcd, PyTorch 2.9.1 CPU FP32. Fresh seed 31415/width 1 and seed 27182/width 7. Dense and exact replay matched weight, m and v at 0.0 maximum difference; clocks all equaled 4. Bypass differences were 0.0. Clock-only skip differed by 0.024598881602287292 and 0.04790809750556946. Duplicate token gather and full dense output-head controls passed. Evidence: studies/row-staging-adamw-replay/verified-cpu.json.",
+  "mechanism": "Advance. The Lean m-step clock law and ordered exact replay theorem compiled with no added axioms. The study witness includes nonzero initial moments, varied schedules, decoupled decay and reactivation. The complete pinned screen matched dense in both fresh cases and the clock-only negative control failed as expected.",
+  "quality": "No model training, held-out evaluation or quality result.",
+  "cost": "No timing, memory traffic, allocation, optimizer throughput or speed measurement.",
+  "decision": "advance",
+  "limits": "Two synthetic CPU cases, scalar widths 1 and 7, four transitions and two idle steps. No actual local batch activity or integration test. Equal arithmetic does not establish runtime benefit. If all rows are eventually flushed, this exact replay method performs the omitted recurrence transitions eventually. Full output rows remain dense.",
+  "next": "Profile the actual local batch stream read-only. Count distinct input/value rows, idle gaps, immediate updates, replay transitions and full-flush work; keep the output head dense. Use the trace to decide whether a storage-only follow-up is justified. Do not claim speed from these counts.",
+  "evidence": ["studies/row-staging-adamw-replay/verified-cpu.json"]
+}

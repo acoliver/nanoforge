@@ -1,0 +1,10 @@
+{
+  "id": "row-staging-adamw-replay-verified",
+  "forecast_commit": "a7f2debea813cb06147047d78831719f9027b20d",
+  "research_decision": "advance",
+  "control_valid": true,
+  "observation": "For fresh seed 31415/width 1 and seed 27182/width 7, dense and exact lazy replay matched weight, first moment and second moment exactly (max absolute error 0.0); all clocks were 4. The no-gap bypass matched exactly. Clock-only skip max state differences were 0.024598881602287292 and 0.04790809750556946. Duplicate-ID gather and dense output-head controls passed. Forge adapter status was complete.",
+  "value": 0.0,
+  "evidence": "studies/row-staging-adamw-replay/verified-cpu.json",
+  "evidence_sha256": "7a0dfefd14704930fed52af7bbb14bbb71bc69d755474d4e6aa3fd30ba3758a4"
+}
