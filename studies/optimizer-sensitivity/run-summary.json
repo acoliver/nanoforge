@@ -1,0 +1,17 @@
+{
+  "source": "sanitized summary of the local failed CPU process log",
+  "source_sha256": "55147a0d918c8fa0edc03d0a1ad57b8072ea180be878c570cd36192e30eee99d",
+  "study": "optimizer-sensitivity",
+  "status": "failed_before_measurement",
+  "scope": "The invocation reached the optimizer-group lookup and failed before any compared loss, gradient, or update was computed. This is setup failure evidence only; it is not a model measurement.",
+  "failure": {
+    "type": "RuntimeError",
+    "detail": "Tensor equality used while searching optimizer parameter groups raised a shape-mismatch error (size 64 versus 32 at dimension 1).",
+    "location": "tools/optimizer_sensitivity.py:24, called from the parameter lookup in main"
+  },
+  "observed_log_lines": [
+    "Padding vocab_size from 257 to 320 for efficiency",
+    "AdamW learning-rate scaling messages were emitted twice",
+    "Traceback ended in adamw_group while evaluating parameter in group[\"params\"]"
+  ]
+}

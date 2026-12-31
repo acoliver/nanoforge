@@ -1,0 +1,22 @@
+{
+  "source": "sanitized summary of the local Forge loop record",
+  "source_sha256": "40f9b89f87f2cd47c3555fcdf3ec5cf4b80e12e5cef6b848551b14df58aa64ed",
+  "study": "count-teacher-special-byte-valid-child",
+  "head": "b2326bd2e7afaa8a86debcc0449594072b92997c",
+  "status": "complete",
+  "detail": "valid measurement; adjudication remains manual",
+  "elapsed_seconds": 106.264,
+  "command": [
+    "python3",
+    "tools/count_teacher_special_byte.py"
+  ],
+  "result": {
+    "controls_valid": true,
+    "status": "ok",
+    "metric": "mean_paired_ordinary_minus_count_teacher_free_heldout_bpb",
+    "unit": "BPB",
+    "value": -0.010432260918964728
+  },
+  "stderr": "empty",
+  "scope": "The record confirms the launched command, committed head, completion status, adapter result, and elapsed time. Detailed measured values and adjudication remain in the committed study evidence and outcome."
+}
