@@ -1,0 +1,17 @@
+{
+  "parent": "optimizer-sensitivity-final",
+  "boundary": "One fresh deterministic CPU seed and one first-update dense-versus-tiled comparison on pinned nanochat. Measure only the AdamW-managed value_embeds.0.weight tensor.",
+  "claim": "For seed 3121, maximum absolute post-step difference in value_embeds.0.weight will be below 0.0002 for the first completed tile arm. Stop on the first threshold miss or invalid control.",
+  "regime": "Apple Silicon CPU; pinned nanochat commit 92d63d4e8bb4df75c3b71618f31ddde2378b2bcd; local Python 3.10 venv, PyTorch FP32, deterministic algorithms, one thread; GPT d64, three layers, two query heads, one KV head, sequence 16, batch 2, vocabulary 257; seed 3121; tile widths 64 and 257.",
+  "baseline": "Native dense cross-entropy and default MuonAdamW versus tiled cross-entropy from identical model state and independent default optimizer state, with identical inputs and labels.",
+  "mechanism": "The Lean witness shows the scalar first-step Adam direction can change by 1/2 for a gradient change of 1e-8 near zero at epsilon 1e-8. It motivates the comparison but is not a bound on this finite-precision update.",
+  "controls": "Dense repeated loss exactly equal; omitted-class loss gap above 0.001; injected-gradient control moves the target parameter; compared losses, gradients and post-step parameters finite; labels cover 0, 63, 64, 255 and 256; width 257 is the single-tile control.",
+  "metric": "Maximum absolute dense-versus-tiled post-step difference on value_embeds.0.weight, in FP32 parameter units. Also record maximum gradient difference and conditioned coordinate bound/excluded count.",
+  "forecast": "Metric below 0.0002 for seed 3121. No-op difference zero, injected-gradient update positive, omitted-class loss gap above 0.001, all values finite. Stop at first miss or failed control.",
+  "stop": "One seed, one update per arm, at most two tile arms, local CPU, one thread. No accelerator, paid compute, retries, tuning, kernel changes or additional seeds. Preserve partial output and stop at first invalid/nonfinite control or threshold miss.",
+  "holdout": "Seed 3121 remains reserved until plan, prior, corrected harness and forecast are committed; no valid comparison for this seed has been observed.",
+  "budget": "At most two tile arms plus controls on the synthetic d64 fixture. Compact result in studies/optimizer-sensitivity-measured/cpu.json, stdout in runs/optimizer-sensitivity-measured-cpu.log. No corpus, checkpoint or external service.",
+  "command": "TMPDIR=/Volumes/ext3/nanoforge-cache/tmp PYTHONPYCACHEPREFIX=/Volumes/ext3/nanoforge-cache/pycache /Volumes/ext3/acoliver/projects/nanochat-embedding-drift/venv/bin/python tools/optimizer_sensitivity_measured.py /Volumes/ext3/acoliver/projects/nanochat/branch-1/nanochat-pinned",
+  "priority_before": "Medium: the existing failures did not produce a valid optimizer comparison.",
+  "priority_after": "Use this first-update result to decide whether further optimizer investigation is warranted; the Lean witness does not supply the numeric parameter forecast."
+}

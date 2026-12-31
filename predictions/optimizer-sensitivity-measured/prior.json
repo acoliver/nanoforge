@@ -1,0 +1,9 @@
+{
+  "id": "optimizer-sensitivity-measured",
+  "empirical_prior": "The comparable head-tail comparison measured first-update parameter discrepancy 1.00628e-4. Prior optimizer-sensitivity invocations produced no valid comparison and are archived as inconclusive.",
+  "prior_value": 0.000100628,
+  "metric": "Maximum absolute dense-versus-tiled post-step difference on value_embeds.0.weight after one update, in FP32 parameter units.",
+  "threshold": 0.0002,
+  "expected_side": "below",
+  "control": "Dense repeated loss exactly equal; injected-gradient update nonzero; omitted-class loss gap above 0.001; values finite."
+}
