@@ -351,15 +351,3 @@ One d4 width-256 configuration, one train row-group, one heldout block and three
 **Next.** Treat this as descriptive replay only. A future independent test requires disjoint seeds, row-group selectors and verified document hashes; see the replay erratum.
 
 [count-teacher-special-byte-valid-child.json](../plans/count-teacher-special-byte-valid-child.json) · [forecast.json](../predictions/count-teacher-special-byte-valid-child/forecast.json) · [result.json](../predictions/count-teacher-special-byte-valid-child/result.json) · [preflight.json](count-teacher-special-byte-valid-child/preflight.json) · [evidence.json](count-teacher-special-byte-valid-child/evidence.json) · [count-teacher-special-byte-valid-child.json](../outcomes/count-teacher-special-byte-valid-child.json) · [count-teacher-special-byte-valid-child.md](../reports/count-teacher-special-byte-valid-child.md) · [count-teacher-replay-erratum.md](../reports/count-teacher-replay-erratum.md) · [count-teacher-special-byte-valid-child.md](../retrospectives/count-teacher-special-byte-valid-child.md)
-
-## count-teacher-uniform-control · stop
-
-**Uniform smoothing is worse than strict online conditional counts after matched equal-budget training.**
-
-The three-seed mean paired uniform-minus-count result was +0.000199088100 BPB, above the frozen zero threshold. Ordinary-minus-count was negative on each seed. Both teacher arms had materially worse BPB than ordinary CE. The forecast equaled its prior, so the measured directional hit did not improve point-error.
-
-One pinned d4 width-256 model, three seeds, one training and one validation row-group, 64 updates per arm. Document bootstrap intervals condition on the selected documents and seeds, not seed-population uncertainty. The run is a valid local comparison, not a general causal or scale result. Lean proves only midpoint arithmetic.
-
-**Next.** Stop equal-budget updates for this variant. Only reopen with a materially changed teacher or regime, fresh selectors and seeds, and a prior forecast.
-
-[plan](../plans/count-teacher-uniform-control.json) · [prior](../predictions/count-teacher-uniform-control/prior.json) · [forecast](../predictions/count-teacher-uniform-control/forecast.json) · [evidence](count-teacher-uniform-control/evidence.json) · [outcome](../outcomes/count-teacher-uniform-control.json) · [result](../predictions/count-teacher-uniform-control/result.json) · [model](../models/count-teacher-uniform-control.md) · [report](../reports/count-teacher-uniform-control.md) · [retrospective](../retrospectives/count-teacher-uniform-control.md)
