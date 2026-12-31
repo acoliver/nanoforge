@@ -1,0 +1,10 @@
+{
+  "id": "row-staging-adamw-replay",
+  "prior_commit": "02c96ed3f53e28114af81885c28514d6364a9a3c",
+  "forecast_value": 0.0,
+  "measurement": "Maximum absolute difference across materialized weight, first moment and second moment for dense pinned AdamW versus exact lazy replay at reactivation over seeds 1729/2718 and scalar widths 1/7. FP32 threshold is 2e-6; every global clock must match exactly. The clock-only skip is a separate negative control and must exceed tolerance.",
+  "lean": "NanoForge/RowReplay.lean#reactivate_matches_dense",
+  "lean_sha256": "7df772e6776e2914f9256525091b299bd0a6c6e11a5d7c808154aa2c9b4c821c",
+  "scope": "Lean proves that replaying the exact finite list of missed AdamW transitions with their individual schedules, then applying the reactivation transition, equals the dense fold under the same Ops. The m-step clock law follows for every finite schedule list. Separate Lean equations show zero-gradient steps still update moments and apply decoupled weight decay. The study witness has nonzero starting moments, two distinct decay schedules, and later reactivation; clock-only skip changes the resulting weight. The proof predicts exact equality in the abstract recurrence. The 2e-6 finite-precision screen is an empirical conformance threshold for the pinned PyTorch kernel, not a Lean conclusion.",
+  "assumptions": "The pinned fused kernel implements the same scalar recurrence componentwise, uses the same ordered schedule at each global step, and starts paired states identically. Input and value rows may be staged only when their omitted gradients are truly zero for the full dense objective. Output-head rows receive full-softmax gradients and stay dense. This screen does not measure speed, memory traffic, model quality or training convergence."
+}
