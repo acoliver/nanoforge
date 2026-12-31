@@ -1,0 +1,107 @@
+{
+  "device": "Apple MPS",
+  "document_bootstrap_95": {
+    "ordinary_minus_count": [
+      -0.01094047725200653,
+      -0.009884392842650414
+    ],
+    "permuted_minus_count": [
+      0.00024102922179736197,
+      0.000278371328022331
+    ]
+  },
+  "heldout_bytes_per_seed": {
+    "713041": 304567,
+    "713042": 304567,
+    "713043": 304567
+  },
+  "input_sha256": {
+    "data_shard": "054ddbd98abf30d773c54de578fc9d579bafeb6c14e04e97bd36aa90e825bf9b",
+    "dataloader.py": "5cc72d7207931f112d685ba8e04c112e1a4ab7756dbbb29b95bdb4908a21864d",
+    "gpt.py": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+    "optim.py": "7c9b714c6f76e3a9d50fc530044b2767d0cd89391237e609548f1cd730afed8f",
+    "token_bytes.pt": "06cde32ebf11307d4265dfaa164e596597bdbc552c7845686ca81b29d8a89baf",
+    "tokenizer.pkl": "600f65d38c0e5df0bc32e192d6936a84b8309a0f9fa5361d8849a0e059c986b9",
+    "validation_shard": "769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94"
+  },
+  "interpretation": "The child process completed all nine MPS runs and wrote the raw study evidence. Forge marked the launch invalid-measurement because stdout had an extra paired_document_bootstrap_95 top-level field, which is outside the frozen adapter schema. The raw evidence also contains stale locator strings from the parent harness; the committed preflight hashes independently identify the actual selected training row-group 2 and heldout row-groups 58 through 69. No retry or gate edit was made. The numeric comparison is preserved but not Forge-scored.",
+  "observed_mean_bpb": {
+    "count": 2.65061650550844,
+    "ordinary": 2.6401842403972977,
+    "permuted": 2.6508775860914624
+  },
+  "paired_seed_contrasts": {
+    "713041": {
+      "ordinary_minus_count": -0.010433416996482592,
+      "permuted_minus_count": 0.0002689466034744292
+    },
+    "713042": {
+      "ordinary_minus_count": -0.010084193790523166,
+      "permuted_minus_count": 0.00027249737857948375
+    },
+    "713043": {
+      "ordinary_minus_count": -0.010779184546420684,
+      "permuted_minus_count": 0.00024179776701416245
+    }
+  },
+  "preflight_sha256": "9f39433ca5851fced91eca58855084d39b823761d057a2f6c2a0f8e91e21d2d2",
+  "raw_evidence_sha256": "14fe433fb9dcaa87523f6ba31778b04cb95067fae5d2073d5118f4fcdf8822b5",
+  "run": {
+    "detail": "stdout did not match the adapter protocol",
+    "elapsed_seconds": 108.4,
+    "head": "e454f9aaedad7141a2c180d160030bd3acd3f4d7",
+    "sha256": "79aef14699e963c2c429d183a7e44125353c05438e0eda92c2f51fa7f3faeb32",
+    "status": "invalid-measurement"
+  },
+  "seeds": [
+    713041,
+    713042,
+    713043
+  ],
+  "split": {
+    "heldout": "shard_06542.parquet row-groups 58 through 69; first 1,024 eligible documents",
+    "heldout_locations_sha256": "5b3f40b34550e525bfd7f13bc0a5a73ab6de29c4ef74ace229b9d5b80157c9e2",
+    "heldout_token_ids_sha256": "1242b9c391727195cae999112933331dd2d88ebb155a949ad904d6ae03ca2fc4",
+    "preflight_heldout_documents": 1024,
+    "preflight_train_documents": 988,
+    "train_token_ids_sha256": "d641a13a33bfe34eb35cb43d400449227f5e1a1fb20eac1fff17b4da0c3fae53",
+    "training": "shard_00000.parquet row-group 2"
+  },
+  "status": "raw_measurement_observed_but_forge_adapter_rejected",
+  "timing_seconds_by_arm": {
+    "count": 35.223237417056225,
+    "ordinary": 34.43015333299991,
+    "permuted": 34.57186616695253
+  },
+  "token_bytes": {
+    "entries": 32768,
+    "ordinary_min_bytes": 1,
+    "sha256": "06cde32ebf11307d4265dfaa164e596597bdbc552c7845686ca81b29d8a89baf",
+    "zero_byte_ids": [
+      32759,
+      32760,
+      32761,
+      32762,
+      32763,
+      32764,
+      32765,
+      32766,
+      32767
+    ]
+  },
+  "tokenizer": {
+    "special_tokens": {
+      "32759": "<|bos|>",
+      "32760": "<|user_start|>",
+      "32761": "<|user_end|>",
+      "32762": "<|assistant_start|>",
+      "32763": "<|assistant_end|>",
+      "32764": "<|python_start|>",
+      "32765": "<|python_end|>",
+      "32766": "<|output_start|>",
+      "32767": "<|output_end|>"
+    },
+    "vocab_size": 32768
+  },
+  "updates_per_arm": 64
+}
