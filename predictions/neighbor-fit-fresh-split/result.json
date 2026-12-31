@@ -1,0 +1,10 @@
+{
+  "id": "neighbor-fit-fresh-split",
+  "forecast_commit": "563601eabeee0574a447b166770c8b9f0ab3b2c1",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "Calibration scoring reached a final one-token window, but the pinned GPT forward requires input length greater than one. No calibration or heldout BPB was produced. Group 49 was accessed and is retired; the original observation is unchanged.",
+  "value": 0,
+  "evidence": "studies/neighbor-fit-fresh-split/measurement.json",
+  "evidence_sha256": "252724bd6fd7818c5b44aba72c2a236ad110c0329fd2e4ff729f35b9150d290b"
+}
