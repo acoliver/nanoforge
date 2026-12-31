@@ -285,7 +285,8 @@ def run_speculative(filename, function_name, scenario, max_tokens):
         "drafted": drafted,
         "emitted": len(result),
         "calls": calls,
-        "stats": stats,
+        "stats": {key: value for key, value in stats.items()
+                  if key not in {"time", "tok_s", "wall_time", "tokens_per_sec"}},
     }
 
 
