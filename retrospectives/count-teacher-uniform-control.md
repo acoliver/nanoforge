@@ -1,0 +1,15 @@
+# Retrospective: uniform control for the online count teacher
+
+The prior and frozen forecast were both +0.00016417122 BPB, chosen halfway between zero and the earlier permutation-minus-count result of +0.00032834244. The measured uniform-minus-count mean was +0.000199088100 BPB, a directional hit at the zero threshold. Absolute error was 0.000034916880 BPB both before and after forecasting. The outcome therefore does not show forecast improvement over the engineering prior. The midpoint arithmetic in Lean supplied no empirical evidence.
+
+All three paired seed contrasts were positive: +0.000199221686, +0.000195469316 and +0.000202573298 BPB. The document-bootstrap interval [+0.000191484505, +0.000206550772] resamples 512 document identities jointly over the three seeds. It does not cover seed-to-seed uncertainty. Ordinary-minus-count was negative on every seed, between -0.011000153445 and -0.010561404212 BPB. Uniform smoothing was slightly worse than count, but the small contrast does not explain the much larger loss shared by the two teacher arms.
+
+The uniform contrast is smaller than the earlier permutation contrast, and the controls use distinct transformations. This is consistent with a conditional-identity contribution in this specific run, but does not identify it as causal or useful outside this setup. Other explanations for the teacher-arm loss remain open. The matched ordinary arm and identical budgets support the reported contrasts; a new split or seed-population study is not present here.
+
+The existing launch record says Forge accepted controls and the measured result. The portable evidence includes all document sums, seeds, source/data fingerprints, selectors and timings. The focused Python test command was also run after archiving the result. Four tests passed; the frozen-configuration test failed because its current `known_count_designs()` scan includes this now-recorded study's own seeds. This is a post-observation test-state issue, not evidence that the one completed launch failed its recorded preflight. The code and frozen artifacts were not changed in response.
+
+Summed train-plus-evaluation time was 19.066331 seconds ordinary, 20.865970 count and 19.503930 uniform. These measurements do not establish time-to-quality. The Forge loop recorded 63.025 seconds for its single approved launch.
+
+Decision: stop additional equal-budget d4 updates for this variant. The smallest defensible next research step is a new forecasted child only if a material teacher or training-regime change can distinguish a decision-relevant mechanism, with fresh selectors and seeds and matched ordinary and smoothing controls. No new measurement is part of this closeout.
+
+See the [plan](../plans/count-teacher-uniform-control.json), [frozen forecast](../predictions/count-teacher-uniform-control/forecast.json), [compact evidence](../studies/count-teacher-uniform-control/evidence.json), [outcome](../outcomes/count-teacher-uniform-control.json), [report](../reports/count-teacher-uniform-control.md), and [model note](../models/count-teacher-uniform-control.md).

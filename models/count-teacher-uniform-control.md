@@ -1,0 +1,13 @@
+# Model: uniform versus conditional-count training targets
+
+**Claim and regime:** In the frozen three-seed d4 width-256 comparison with 64 updates per arm, mean teacher-free heldout uniform-minus-online-count BPB was predicted above zero on training row-group 21 and validation row-group 57.
+
+**Definition:** For vocabulary size V and target y, the uniform arm uses `0.5 onehot(y) + 0.5/V` for every vocabulary ID. The count arm uses `0.5 onehot(y) + 0.5 q(y|p)`, where q is the add-0.5 smoothed conditional distribution from completed earlier batches only. Ordinary CE is the unmodified baseline. All arms share each seed's initialization, windows, optimizer and 64-update budget. Evaluation removes the teacher and scores model-only BPB, excluding zero-byte special labels from both bits and bytes.
+
+**Forecast and observation:** The frozen point forecast was +0.00016417122 BPB, chosen as half the previous +0.00032834244 permutation-minus-count observation. Observed paired uniform-minus-count contrasts were +0.000199221686, +0.000195469316 and +0.000202573298, mean +0.000199088100. The paired document-bootstrap 95% interval was [+0.000191484505, +0.000206550772]. It conditions on the same 512 validation documents and does not estimate seed-population uncertainty. The [forecast](../predictions/count-teacher-uniform-control/forecast.json), [evidence](../studies/count-teacher-uniform-control/evidence.json), [outcome](../outcomes/count-teacher-uniform-control.json) and [report](../reports/count-teacher-uniform-control.md) give full context.
+
+**Formal source:** [UniformPrior.lean midpoint](../studies/uniform-control/UniformPrior.lean#midpoint) is an arithmetic check only. It does not predict a training effect or establish that the conditional distribution caused the observed difference.
+
+**Boundary:** This is one pinned model, one train row-group, one validation row-group, three seeds and 64 updates. Both teacher arms underperformed ordinary CE by about 0.011 BPB. A small uniform-minus-count difference in this screen cannot establish a useful count-teacher effect, its mechanism, convergence, transfer or time-to-quality.
+
+**Evidence chain:** [plan](../plans/count-teacher-uniform-control.json) · [prior](../predictions/count-teacher-uniform-control/prior.json) · [forecast](../predictions/count-teacher-uniform-control/forecast.json) · [compact evidence](../studies/count-teacher-uniform-control/evidence.json) · [outcome](../outcomes/count-teacher-uniform-control.json) · [report](../reports/count-teacher-uniform-control.md) · [retrospective](../retrospectives/count-teacher-uniform-control.md)

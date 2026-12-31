@@ -1,0 +1,10 @@
+{
+  "id": "count-teacher-uniform-control",
+  "forecast_commit": "465962d6d1e4fa3b410b77c2491fc95b3844a0df",
+  "research_decision": "stop",
+  "control_valid": true,
+  "observation": "Valid controls; mean paired uniform-minus-count BPB was +0.00019908810014908815 over seeds 713051-713053, above frozen threshold 0 BPB; all three seed contrasts were positive. Ordinary-minus-count was negative on all three seeds. The forecast and empirical prior were identical, so point-error before and after was 0.0000349168801491 BPB.",
+  "value": 0.00019908810014908815,
+  "evidence": "studies/count-teacher-uniform-control/evidence.json",
+  "evidence_sha256": "23cafdd677e6eff23d202e32bbb042790304043aafb68dff15dbdc486def77a3"
+}
