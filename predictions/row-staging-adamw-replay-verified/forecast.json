@@ -1,0 +1,10 @@
+{
+  "id": "row-staging-adamw-replay-verified",
+  "prior_commit": "8ddb98194aead423c479a1df0c157409b4543505",
+  "forecast_value": 0.0,
+  "measurement": "Maximum absolute difference across weight, first moment and second moment for dense pinned AdamW versus exact lazy replay on fresh seeds 31415/27182 and widths 1/7. The FP32 threshold is 2e-6 and clocks must equal 4. The no-gap bypass must be exact; clock-only skip must exceed tolerance.",
+  "lean": "NanoForge/RowReplay.lean#reactivate_matches_dense",
+  "lean_sha256": "7df772e6776e2914f9256525091b299bd0a6c6e11a5d7c808154aa2c9b4c821c",
+  "scope": "Lean proves equality under the abstract AdamW recurrence when the exact missed transitions and per-step schedules are replayed in order. It proves the m-step clock law and exposes idle moment/decay transitions. Its witness separates clock-only skipping with nonzero moments, distinct schedules, decay and reactivation. The prediction for pinned CPU FP32 is an empirical conformance claim. No theorem or screen result predicts speed, memory traffic or training quality.",
+  "assumptions": "Pinned fused AdamW follows the modeled recurrence componentwise. Idle input/value rows receive zero dense gradients; the output head remains active and dense. Fresh seeds are 31415/27182; earlier labels 1729/2718 are excluded. The output must satisfy forge's exact adapter schema, and all controls must pass before numeric scoring."
+}
