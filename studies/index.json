@@ -301,6 +301,23 @@
     ]
   },
   {
+    "id": "stride-four-complete-corrected-audit",
+    "state": "audit",
+    "claim": "A corrected d4 complete-update child screens fresh CPU timing under fixed thresholds.",
+    "finding": "Inconclusive before measurement: a preflight found heavy competing CPU workloads and stopped the one-shot run. Disposable pilot 76410 passed controls and Forge parsing, but was excluded.",
+    "limits": "No reserved seed, paired timing, uncertainty estimate, cost cap, quality comparison or ROI was measured. The 5% technical and 10% usefulness thresholds remain untested.",
+    "next": "Do not retry this one-shot child. A new attempt needs a new ID, fresh unused seeds and a clean preflight.",
+    "evidence": [
+      "studies/stride-four-complete-corrected/measurement.json",
+      "plans/stride-four-complete-corrected.json",
+      "predictions/stride-four-complete-corrected/forecast.json",
+      "predictions/stride-four-complete-corrected/result.json",
+      "outcomes/stride-four-complete-corrected.json",
+      "reports/stride-four-complete-corrected.md",
+      "retrospectives/stride-four-complete-corrected.md"
+    ]
+  },
+  {
     "id": "actual-batch-row-trace-parent-audit",
     "state": "audit",
     "claim": "One pinned local 8192-token batch contains repeated input/value row activity after idle gaps.",
