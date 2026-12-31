@@ -1,0 +1,10 @@
+{
+  "id": "nf-adam-margin-epsilon",
+  "forecast_commit": "13f4a332dad38d151db679b00d4842b54747e204",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "Lean general bound proof passed. Frozen scalar backend check failed its FP32 rounding budget because near-unit parameter subtraction quantized the small difference. No backend agreement, model coverage, or optimizer comparison is accepted. Numeric value is unavailable; zero is the required placeholder.",
+  "value": 0,
+  "evidence": "studies/nf-adam-margin-epsilon/evidence.json",
+  "evidence_sha256": "33dcbe8c14590e5dee23feba9dc28ce9b2df97ff6270a7cd68ba4f616f653373"
+}
