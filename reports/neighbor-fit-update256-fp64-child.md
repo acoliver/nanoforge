@@ -1,0 +1,7 @@
+# Update-256 FP64 child
+
+The parent update-256 launch failed its full-support row-sum check before scoring. A nonreserved artificial-logit test found FP32 softmax row-sum errors up to 9.655952453613281e-6, above the unchanged 2e-6 acceptance tolerance. FP64 softmax on the same 256 × 32,768 logit shape had maximum row-sum error 7.993605777301127e-15 and strictly positive probabilities. That supports, but does not prove, FP32 accumulation as the cause of the parent failure.
+
+The adapter now computes full-vocabulary softmax in FP64 and retains the same 2e-6 check. The actual checkpoint adapter passed a disposable 64-row full-shape test, and Forge's measurement parser accepted the output. The frozen child used training groups 52/53, heldout group 44 after its in-run exclusion check, and seeds 76901–76903. Its only launch timed out at the 900-second shell ceiling before emitting a receipt or measurement file. The exact phase and whether the split exclusion check completed are unknown. No BPB comparison or forecast score exists; no retry was made.
+
+See the [plan](../plans/neighbor-fit-update256-fp64-child.json), [forecast](../predictions/neighbor-fit-update256-fp64-child/forecast.json), [outcome](../outcomes/neighbor-fit-update256-fp64-child.json), [run receipt](../runs/loop/neighbor-fit-update256-fp64-child.json), [notes](../studies/neighbor-fit-update256-fp64-child/notes.md), and [retrospective](../retrospectives/neighbor-fit-update256-fp64-child.md).

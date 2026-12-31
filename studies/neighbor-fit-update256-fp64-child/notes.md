@@ -1,0 +1,5 @@
+# FP64 child notes
+
+The artificial full-vocabulary diagnostic used bounded softcap-15 logits with shape 256 × 32,768. FP32 softmax row sums exceeded the unchanged 2e-6 tolerance on all rows, maximum absolute error 9.655952453613281e-6. FP64 softmax had maximum absolute row-sum error 7.993605777301127e-15 and minimum probability 2.4975785283729343e-14. This supports the hypothesis that FP32 reduction/accumulation can trip the parent adapter check while FP64 preserves numerical full support. It does not establish that these were the failed parent logits.
+
+The unit test and actual checkpoint disposable adapter preflight passed at full (64, model_width) input and (64, tokenizer_vocab) output shapes. Forge accepted its JSON as `complete`. The single reserved child launch exceeded the 900-second shell ceiling without stdout/stderr or a measurement file. No retry was made. Because the runner has no progress receipt, the timeout does not establish whether groups 52/53 and group 44 were read or exclusions completed. No BPB result is available.

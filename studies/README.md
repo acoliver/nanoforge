@@ -351,3 +351,27 @@ One d4 width-256 configuration, one train row-group, one heldout block and three
 **Next.** Treat this as descriptive replay only. A future independent test requires disjoint seeds, row-group selectors and verified document hashes; see the replay erratum.
 
 [count-teacher-special-byte-valid-child.json](../plans/count-teacher-special-byte-valid-child.json) · [forecast.json](../predictions/count-teacher-special-byte-valid-child/forecast.json) · [result.json](../predictions/count-teacher-special-byte-valid-child/result.json) · [preflight.json](count-teacher-special-byte-valid-child/preflight.json) · [evidence.json](count-teacher-special-byte-valid-child/evidence.json) · [count-teacher-special-byte-valid-child.json](../outcomes/count-teacher-special-byte-valid-child.json) · [count-teacher-special-byte-valid-child.md](../reports/count-teacher-special-byte-valid-child.md) · [count-teacher-replay-erratum.md](../reports/count-teacher-replay-erratum.md) · [count-teacher-special-byte-valid-child.md](../retrospectives/count-teacher-special-byte-valid-child.md)
+
+## neighbor-fit-update256-frozen-head-result · audit
+
+**The update-256 frozen-head neighbor reconstruction mixture improves group-47 model-only BPB by at least 0.005 over matched controls.**
+
+The sole committed launch stopped at the adapter's full-support normalization check before producing any probabilities or score. The result is unscored and is not retried.
+
+FP32 versus FP64 synthetic diagnostics came later; the failed checkpoint row sums were not captured. No heldout comparison or model-quality result.
+
+**Next.** Use only a separately forecast child if a specific adapter fix is justified; otherwise close the question inconclusively.
+
+[neighbor-fit-update256-frozen-head.json](../plans/neighbor-fit-update256-frozen-head.json) · [result.json](../predictions/neighbor-fit-update256-frozen-head/result.json) · [neighbor-fit-update256-frozen-head.json](../outcomes/neighbor-fit-update256-frozen-head.json) · [neighbor-fit-update256-frozen-head.json](../runs/loop/neighbor-fit-update256-frozen-head.json) · [neighbor-fit-update256-frozen-head.md](../reports/neighbor-fit-update256-frozen-head.md)
+
+## neighbor-fit-update256-fp64-child-result · audit
+
+**With the frozen-head mapping computed in FP64, neighbor reconstruction improves group-44 heldout BPB by at least 0.005 over matched controls.**
+
+Synthetic FP32 row sums exceeded 2e-6 on all 256 rows; FP64 passed with maximum error 7.993605777301127e-15 and positive full support. The actual checkpoint disposable full-shape adapter and Forge parser passed. The only reserved launch timed out at 900 seconds without a measurement artifact, so the forecast is unscored.
+
+The artificial arithmetic does not establish the parent checkpoint's failed row sums. Timeout phase and group-exclusion completion are unknown. No BPB result or retry.
+
+**Next.** Close without another launch. Any new comparison requires a changed frozen plan and forecast and untouched evaluation data.
+
+[neighbor-fit-update256-fp64-child.json](../plans/neighbor-fit-update256-fp64-child.json) · [forecast.json](../predictions/neighbor-fit-update256-fp64-child/forecast.json) · [neighbor-fit-update256-fp64-child.json](../outcomes/neighbor-fit-update256-fp64-child.json) · [neighbor-fit-update256-fp64-child.json](../runs/loop/neighbor-fit-update256-fp64-child.json) · [notes.md](neighbor-fit-update256-fp64-child/notes.md) · [neighbor-fit-update256-fp64-child.md](../reports/neighbor-fit-update256-fp64-child.md) · [neighbor-fit-update256-fp64-child.md](../retrospectives/neighbor-fit-update256-fp64-child.md)
