@@ -101,13 +101,10 @@ class Draft:
     def __call__(self, input_ids, cache=None):
         ids = input_ids.value.reshape(-1).tolist()
         self.calls += 1
-        if cache is not None and cache.length == 0:
-            values = [11] if self.scenario == "first_reject" else [10]
-        elif cache is not None and cache.length == 1:
-            values = [10, 20, 30, 40][:len(ids)]
-        else:
-            values = [10, 20, 30, 40][:len(ids)]
         if cache is not None:
+            next_by_prefix = {0: [11] if self.scenario == "first_reject" else [10],
+                              1: [20], 2: [30], 3: [40], 4: [50]}
+            values = next_by_prefix.get(cache.length, [10])
             cache.length += len(ids)
             return logits(values)
         return Tensor([11, 20, 30, 40] if self.scenario == "first_reject" else [10, 20, 30, 40])
