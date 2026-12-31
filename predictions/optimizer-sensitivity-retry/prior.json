@@ -1,0 +1,9 @@
+{
+  "id": "optimizer-sensitivity-retry",
+  "empirical_prior": "The nearest earlier comparison recorded a 1.00628e-4 first-update parameter discrepancy. The first optimizer-sensitivity invocation failed in parameter-group lookup before any loss, gradient, or update comparison, so seed 3121 remains unobserved.",
+  "prior_value": 0.000100628,
+  "metric": "Maximum absolute post-step parameter difference on value_embeds.0.weight for seed 3121, in FP32 parameter units.",
+  "threshold": 0.0002,
+  "expected_side": "below",
+  "control": "Dense no-op exact; injected-gradient positive update nonzero; omission-class loss gap greater than 0.001; single-tile control within the threshold."
+}
