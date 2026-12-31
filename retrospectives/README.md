@@ -12,6 +12,7 @@ A retrospective explains prediction quality and process choices after the outcom
 
 - [Past-only count-teacher child](count-teacher-past-only-child.md): reviews the +0.005 BPB forecast as untested after a token-byte preflight failure and sets a no-rerun next action.
 - [Online count-teacher fresh-shard child](count-teacher-online-shard1-child.md): reviews the numerical hit, corrected data-digest transcription, quality loss and charged arm timing.
+- [Count-unigram objective](count-unigram-objective.md): reviews the +0.006 BPB forecast hit, paired-document uncertainty, conditional reference arms, recorded cost and missing realized-permutation artifact.
 - [Uniform smoothing count-teacher control](count-teacher-uniform-control.md): reviews the small conditional contrast, unchanged prior-to-forecast error, charged costs and post-observation selector-test failure.
 - [Special-byte count-teacher child](count-teacher-special-byte-child.md): reviews the raw reverse-direction contrast, Forge's adapter rejection, and the split-locator reporting defect.
 - [Count-teacher replay erratum](../reports/count-teacher-replay-erratum.md): removes false prospective credit from the reused seed and split comparison.

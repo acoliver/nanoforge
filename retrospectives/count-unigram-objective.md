@@ -1,0 +1,11 @@
+# Retrospective: count-unigram objective
+
+The frozen forecast was +0.006 BPB ordinary-minus-unigram. The recorded mean was +0.028500469601136984 across three seeds, about 4.75 times the point forecast. All three seed contrasts were positive. The paired-document interval [+0.02658432,+0.03051264] excludes zero, but it resamples documents jointly and says nothing about seed-population uncertainty. Forge scores the directional forecast as a hit; the research decision remains bounded explanatory advance, not broad adoption.
+
+The matched conditional-count arm also scored worse than unigram by 0.01412–0.01713 BPB per seed. The continuation-permuted conditional arm was worse than count by about 0.097 BPB in every seed. This is consistent with the frozen reference roles but does not turn conditional counts into a promotion candidate. Actual q row parity follows from the frozen assignment operation, which moves q values through a bijection; the focused test covers that helper behavior. The evidence omitted the realized permutation and per-row q values, so there is no archived actual-table parity dump.
+
+The harness gives causal chronology: teacher targets are made from count state before the current update; only after `optimizer.step()` are the batch continuation pairs added. The q and mixed targets are checked for finite, nonnegative normalized mass. The focused unit tests passed. The evidence contains seven SHA-256 fingerprints for pinned source, tokenizer, token-byte and data inputs, plus per-document sums. However, there is no separate retained preflight transcript. That limits independent audit of the originally executed controls; it does not change the raw recorded contrasts.
+
+Recorded summed arm durations were 28.4624 s ordinary, 20.2766 s unigram, 17.8530 s count and 17.5995 s permuted. Shared startup and data/tokenizer loading were excluded, so these are descriptive harness costs only. No time-to-quality conclusion follows.
+
+Do not rerun. Do not authorize conditional-teacher promotion. A generalization claim needs a new forecast and genuinely fresh seeds/selectors; retain actual permutation metadata and preflight output if that child intends to claim realized teacher parity.

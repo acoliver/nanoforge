@@ -1,0 +1,18 @@
+{
+  "plan_sha256": "3a9477de25604ae2c8c12fda240a110cec8f0775cfe2134bf66ac062da6de69f",
+  "revision": "15b76bf4d2e07aff8a5994adb6e5655d4fb8877e",
+  "observations": "The pre-existing Forge receipt reports one complete run: 3 seeds x 4 arms x 64 updates on Apple MPS. Ordinary-minus-unigram heldout model-only BPB was +0.0293917393, +0.0273870447, +0.0287226248 per seed, mean +0.028500469601136984. Pooled paired-document 95% interval [+0.0265843160,+0.0305126403]. Count-minus-unigram was +0.0171272361,+0.0141223886,+0.0165633823; ordinary-minus-count was +0.0122645032,+0.0132646561,+0.0121592425; permuted-minus-count was +0.0967338142,+0.0970802602,+0.0969813969. All arms scored 256 documents and 75,621 bytes per seed.",
+  "mechanism": "The train-only unigram target improved teacher-free heldout BPB against ordinary CE in all three paired seeds and exceeded the frozen +0.006 point forecast. The conditional-count and continuation-permuted arms were references; the observation does not establish a conditional-count benefit.",
+  "quality": "The predeclared primary value is positive and its paired-document interval excludes zero. This is a bounded 64-update d4 screen on one training and one heldout row-group, not a seed-population estimate or generalization claim.",
+  "cost": "Recorded summed per-arm load, training and heldout-score durations: ordinary 28.4624 s, unigram 20.2766 s, count 17.8530 s, permuted 17.5995 s across three seeds. Shared startup/data/tokenizer load was excluded. Descriptive only, not time-to-quality or speed evidence.",
+  "decision": "advance",
+  "limits": "The 2,000-draw paired-document bootstrap resamples document IDs jointly across arms and seeds; it is not seed-population uncertainty. Evidence records pinned source/tokenizer/token-byte/data/validation SHA-256 values and per-document results, but not a separate preflight transcript or the realized permutation vector/actual q rows. Permutation parity is supported by the frozen production assignment and focused helper test as a structural value permutation, not by an archived full-table parity dump. Teacher distributions are normalized in the production path; count/unigram targets use completed earlier batches and update only after each optimizer step. Current focused tests pass. No training rerun was made.",
+  "next": "No rerun and no conditional-teacher promotion. Further generalization requires a separately frozen child forecast, fresh seeds and selectors, and a retained preflight/parity artifact if exact realized teacher rows are claimed.",
+  "evidence": [
+    "studies/count-unigram-objective/evidence.json",
+    "plans/count-unigram-objective.json",
+    "predictions/count-unigram-objective/forecast.json",
+    "predictions/count-unigram-objective/result.json",
+    "reports/count-unigram-objective.md"
+  ]
+}

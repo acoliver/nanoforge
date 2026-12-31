@@ -12,6 +12,7 @@ This directory holds reusable mathematical statements and their scope. It does n
 - [AdamW lazy row replay](adamw-lazy-row-replay.md) proves ordered replay equality and the finite m-step clock law, with a pinned CPU screen and the cost of final flushes.
 - [Past-only count-teacher child](count-teacher-past-only-child.md) links the frozen online-count forecast to its token-byte preflight failure and unmeasured boundary.
 - [Online count-teacher fresh-shard child](count-teacher-online-shard1-child.md) records the new split, forecast hit, three-seed BPB contrasts and scope limits.
+- [Count-unigram objective](count-unigram-objective.md) records the online unigram target, matched four-arm BPB results, cost and bounded inference limits.
 - [Uniform count-teacher control](count-teacher-uniform-control.md) compares the uniform smoothing arm with conditional counts, separates the observed contrast from its arithmetic prior, and records its boundaries.
 - [Actual batch row trace series](actual-batch-row-trace-series.md) defines logical row-step accounting over 64 local batches, links the conditional Lean replay theorem, and records the unscored trace boundary.
 - [Head-tail study boundary](../studies/head-tail/HeadTail.lean) records its Lean boundary. The fresh module-map miss is reported in [the study report](../reports/head-tail-fresh-module-map.md) and [retrospective](../retrospectives/head-tail-predictiveness.md).
