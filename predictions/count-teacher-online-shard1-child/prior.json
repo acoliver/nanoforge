@@ -1,0 +1,7 @@
+{
+  "id": "count-teacher-online-shard1-child",
+  "empirical_prior": "Before this child's new split, code changes, or measurements, the closest completed three-seed online count-teacher study reported ordinary-minus-count teacher-free heldout BPB contrasts of -0.01043341598, -0.01008418757, and -0.01077917920 (mean -0.01043226092). This is evidence for an initial ordinary-favoring prior, not an independent replication and not a claim that the new ClimbMix shard will have the same effect.",
+  "source": "outcomes/count-teacher-special-byte-valid-child.json; studies/count-teacher-special-byte-valid-child/evidence.json",
+  "metric": "ordinary-minus-online-count teacher-free model-only heldout BPB, BPB; negative favors online count-teacher",
+  "scope": "Transport prior only. New training corpus must be ClimbMix shard_00001, new seeds 713044-713046, and a separately preflighted validation selector. Prior is frozen before any new math or measurement."
+}
