@@ -1,0 +1,9 @@
+{
+  "id": "gradient-interference-probe",
+  "empirical_prior": "Closest completed online-count screen on fresh seeds 713044-713046 measured ordinary-minus-count teacher-free heldout BPB -0.011928067638110829. Re-expressed only as a rough sign/scale prior for count-vs-ordinary probe degradation: count minus ordinary is +0.011928067638110829 BPB, or +0.008270 nats/token using BPB = nats/ln(2). This is a 64-update endpoint on different train/validation groups, not a measured one-step gradient statistic; the scale transport is explicitly weak.",
+  "prior_value": 0.008270,
+  "metric": "candidate-minus-ordinary probe cross-entropy change in nats/token after one output-layer SGD step; positive means extra supervision harms the ordinary step",
+  "threshold": 0,
+  "expected_side": "above",
+  "control": "The empirical sign comes from count-teacher-online-shard1-child (seeds 713044-713046, train row-group 20, validation row-group 82); this prospective test uses unused seeds 713060-713062, train row-groups 24-26, and validation shard_06542 row-group 54. No direct gradient-level prior exists; the numerical transport is not assumed as calibration."
+}
