@@ -1,0 +1,10 @@
+{
+  "id": "neighbor-fit-160-checkpoint",
+  "forecast_commit": "c0adac9ada3a604c38eed8386d561177a5620c41",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "One frozen Forge launch failed on the first calibration output because the scoring tensor required gradients during NumPy conversion. No heldout probability or BPB comparison was produced. The registered heldout documents were accessed; no retry is allowed.",
+  "value": 0,
+  "evidence": "studies/neighbor-fit-160-checkpoint/measurement.json",
+  "evidence_sha256": "a1cbfa498c7823dac053492f00b4105c1ecb989a372c39493520b9a8d72e2844"
+}

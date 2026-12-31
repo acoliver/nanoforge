@@ -1,0 +1,19 @@
+{
+  "plan_sha256": "7fb5a4f4f8d733f8ef8f593f3ca67eee0ee88c1f578ae6dca870bd9073cabf0c",
+  "revision": "e113d531f8167eb2023a3e9d9dc7b155098bf984",
+  "observations": "One Forge launch exited status 1 after 287.847 seconds. The first calibration probability conversion raised RuntimeError because its tensor required gradients. No heldout model probability, BPB, contrast, coefficient result or interval was emitted. Numeric result is unavailable, not zero.",
+  "mechanism": "Inconclusive. The failure is an adapter execution defect, not evidence for or against neighbor reconstruction.",
+  "quality": "No quality result. The test was offline scoring of one frozen checkpoint and did not train a model.",
+  "cost": "No runtime comparison or end-to-end training cost was measured. The one adapter launch took 287.847 seconds and ended during calibration.",
+  "decision": "inconclusive",
+  "limits": "The registered training and heldout documents were accessed before the failure. The update-160 checkpoint and pair-count fingerprints matched. No model-only heldout BPB was calculated. Synthetic controls and the Lean full-mass identity passed but did not exercise no-grad conversion in the real scorer.",
+  "next": "Do not rerun this child or its consumed heldout group. A future child needs fresh untouched data, exact fingerprints, an inference-mode regression through the scorer, then a new frozen forecast before comparison.",
+  "evidence": [
+    "studies/neighbor-fit-160-checkpoint/fingerprints.json",
+    "studies/neighbor-fit-160-checkpoint/measurement.json",
+    "runs/loop/neighbor-fit-160-checkpoint.json",
+    "studies/neighbor-fit-prospective/NeighborFit.lean#convexMixturePreservesMass",
+    "reports/neighbor-fit-160-checkpoint.md",
+    "retrospectives/neighbor-fit-160-checkpoint.md"
+  ]
+}
