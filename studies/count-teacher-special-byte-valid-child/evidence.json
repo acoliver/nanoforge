@@ -1,0 +1,142 @@
+{
+  "measurement": {
+    "metric": "mean_paired_ordinary_minus_count_teacher_free_heldout_bpb",
+    "value": -0.010432260918964728,
+    "unit": "BPB"
+  },
+  "device": "Apple MPS",
+  "seeds": [
+    713041,
+    713042,
+    713043
+  ],
+  "updates_per_arm": 64,
+  "batch_size": 2,
+  "sequence_length": 64,
+  "architecture": "pinned nanochat GPT d4 width256",
+  "arms": {
+    "713041": {
+      "ordinary": {
+        "bpb": 2.640681979907588,
+        "bits": 804264.5885745143,
+        "bytes": 304567,
+        "documents": 1024
+      },
+      "count": {
+        "bpb": 2.6511153958921687,
+        "bits": 807442.2627806901,
+        "bytes": 304567,
+        "documents": 1024
+      },
+      "permuted": {
+        "bpb": 2.6513843432184308,
+        "bits": 807524.1752610079,
+        "bytes": 304567,
+        "documents": 1024
+      }
+    },
+    "713042": {
+      "ordinary": {
+        "bpb": 2.6414122609995268,
+        "bits": 804487.0080958429,
+        "bytes": 304567,
+        "documents": 1024
+      },
+      "count": {
+        "bpb": 2.651496448574058,
+        "bits": 807558.3188528552,
+        "bytes": 304567,
+        "documents": 1024
+      },
+      "permuted": {
+        "bpb": 2.6517689479764495,
+        "bits": 807641.3131783433,
+        "bytes": 304567,
+        "documents": 1024
+      }
+    },
+    "713043": {
+      "ordinary": {
+        "bpb": 2.6384584870789984,
+        "bits": 803587.3860341894,
+        "bytes": 304567,
+        "documents": 1024
+      },
+      "count": {
+        "bpb": 2.6492376662767803,
+        "bits": 806870.3683049201,
+        "bytes": 304567,
+        "documents": 1024
+      },
+      "permuted": {
+        "bpb": 2.649479469826108,
+        "bits": 806944.0136865283,
+        "bytes": 304567,
+        "documents": 1024
+      }
+    }
+  },
+  "paired_seed_contrasts": {
+    "713041": {
+      "ordinary_minus_count": -0.010433415984580918,
+      "permuted_minus_count": 0.00026894732626203677
+    },
+    "713042": {
+      "ordinary_minus_count": -0.010084187574531445,
+      "permuted_minus_count": 0.0002724994023912686
+    },
+    "713043": {
+      "ordinary_minus_count": -0.010779179197781819,
+      "permuted_minus_count": 0.00024180354932790138
+    }
+  },
+  "paired_document_bootstrap_95": {
+    "ordinary_minus_count": [
+      -0.010940473526716232,
+      -0.009884383529424667
+    ],
+    "permuted_minus_count": [
+      0.00024103684700094163,
+      0.0002783733361866325
+    ]
+  },
+  "seed_contrast_summary": {
+    "ordinary_minus_count": {
+      "mean": -0.010432260918964728,
+      "min": -0.010779179197781819,
+      "max": -0.010084187574531445
+    },
+    "permuted_minus_count": {
+      "mean": 0.0002610834259937356,
+      "min": 0.00024180354932790138,
+      "max": 0.0002724994023912686
+    }
+  },
+  "train_documents": 988,
+  "heldout_documents": 1024,
+  "train_locator": "shard_00000.parquet row-group 2, all eligible unique documents",
+  "heldout_locator": "shard_06542.parquet row-groups 58:70, first 1024 eligible unique documents",
+  "heldout_row_group_indices_sha256": "5b3f40b34550e525bfd7f13bc0a5a73ab6de29c4ef74ace229b9d5b80157c9e2",
+  "sha256": {
+    "gpt.py": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+    "optim.py": "7c9b714c6f76e3a9d50fc530044b2767d0cd89391237e609548f1cd730afed8f",
+    "dataloader.py": "5cc72d7207931f112d685ba8e04c112e1a4ab7756dbbb29b95bdb4908a21864d",
+    "tokenizer.pkl": "600f65d38c0e5df0bc32e192d6936a84b8309a0f9fa5361d8849a0e059c986b9",
+    "token_bytes.pt": "06cde32ebf11307d4265dfaa164e596597bdbc552c7845686ca81b29d8a89baf",
+    "data_shard": "054ddbd98abf30d773c54de578fc9d579bafeb6c14e04e97bd36aa90e825bf9b",
+    "validation_shard": "769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94"
+  },
+  "timing_seconds_by_arm": {
+    "ordinary": 32.5770154169295,
+    "count": 34.53284870804055,
+    "permuted": 34.7866048750584
+  },
+  "loop_elapsed_seconds": 106.264,
+  "teacher": "online prior-batch previous-token counts with additive 0.5 smoothing; target is 0.5 one-hot plus 0.5 q; permutation changes continuation columns only; no teacher during heldout evaluation",
+  "controls": {
+    "forge_adapter_status": "complete",
+    "zero_byte_special_labels_excluded_from_bits_and_bytes": true,
+    "heldout_evaluation_teacher_free": true,
+    "all_three_seeds_completed_64_updates_per_arm": true
+  }
+}
