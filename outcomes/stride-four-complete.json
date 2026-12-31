@@ -1,0 +1,17 @@
+{
+  "plan_sha256": "daa7f55872f31b4d64fefd69b31da63b18a9686c4156d4f89110adb64aa3a074",
+  "revision": "304845f5bc73b4c0d0bb792ae1586e62e5edbbdb",
+  "observations": "One bounded launch completed all three paired seeds and 64 complete updates per arm. Forge returned invalid-measurement because the script emitted full JSON rather than the exact adapter wrapper. Raw, unscored mean savings were -13.1%, -48.0%, and -152.7% per seed; aggregate -71.3%, seed-level 95% t interval [-251.7%, 109.2%]. Raw measured 5%-target cap was 36 candidate updates versus 64 baseline, per-seed cap range 24-53.",
+  "mechanism": "Raw bypass, 14 future-isolation cuts, all 512 labels, finite/nonzero candidate gradients, and paired initialization controls passed. The complete-update timing includes zero_grad, forward, all-position loss, backward, and AdamW step. The observed variation is too large for a stable speed estimate; Forge's measurement gate failed.",
+  "quality": "Terminal synthetic training CE was lower for stride four in all three pairs, but no heldout quality was measured. This cannot establish equal-quality update demand or time-to-quality.",
+  "cost": "Candidate had 83,968 more parameters and 167,939 more Adam state tensor elements. Estimated FP32 parameter, gradient, and Adam-moment storage increased by 1,343,488 bytes, excluding activations and allocator overhead. The 5%-target time cap was 36 candidate updates for 64 baseline updates, but quality equivalence is unverified.",
+  "decision": "inconclusive",
+  "limits": "Forge marked the sole launch invalid-measurement because stdout violated the exact wrapper schema. Preserve the raw diagnostics but suppress forecast scoring. Seed 76211 had an earlier two-step smoke before the protocol freeze, so the seed-level interval is not fully untouched. This synthetic d4 result does not address d6 centered rank.",
+  "next": "Do not retry this comparison. If this method is reopened, make the script emit the exact Forge adapter wrapper and validate the actual Forge parser in a separate pilot before freezing a new child with untouched seeds. Keep d6 r32/r48 as a separate question.",
+  "evidence": [
+    "studies/stride-four-complete/measurement.json",
+    "runs/loop/stride-four-complete.json",
+    "tools/stride_complete.py",
+    "studies/stride-four-complete/StrideComplete.lean#five_percent_cap"
+  ]
+}

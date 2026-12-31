@@ -14,6 +14,8 @@ Reports summarize observed work and link to its immutable machine records. Do no
 - [Special-byte count-teacher child](count-teacher-special-byte-child.md): special labels were masked from both BPB sums; MPS comparisons were retained as raw evidence after Forge rejected an extra adapter field.
 - [Exclude the known count-teacher replay from predictive credit](count-teacher-replay-erratum.md): records the seed, split and measurement overlap, scorecard exclusion, and metadata-only disjoint-selector candidate.
 - [Optimizer sensitivity comparison](optimizer-sensitivity.md): the measured one-step scalar comparison, four invalid attempts, and why a score hit still led to a stop decision.
+- [Corrected complete-update stride-four child](stride-four-complete-corrected.md): exact Forge adapter pilot passed, but reserved timing stopped before launch on an actively contended CPU.
+- [Complete-update stride-four screen](stride-four-complete.md): one-shot CPU AdamW run, invalid Forge adapter output, and retained unscored timing diagnostics.
 - [Stride-four centered-spectrum experiment](stride-four-spectrum.md): frozen synthetic forecast, raw gap, failed 9r control, and unscored inconclusive disposition.
 - [Independent signed-direction study](motion-direction-signed-independent.md): adverse raw gate values with an inconclusive adjudication after a pre-score fixture gap.
 - [Idle-row AdamW replay](row-staging-adamw-replay.md): exact lazy replay proof, two pinned CPU cases, wrong-control discrepancy, and the cost boundary at final flush.

@@ -11,6 +11,7 @@ A retrospective explains prediction quality and process choices after the outcom
 - [Why head-tail durability was not predictive in magnitude](head-tail-predictiveness.md): separates the invalid interrupted attempt from the valid fresh module-map miss, reviews scorecard before/after error, and sets a bounded next trigger.
 - [Idle-row AdamW replay](row-staging-adamw-replay.md): reviews the weak prior, exact synthetic match, two runner defects, and the need to count eventual flush work.
 - [Actual batch row trace series](actual-batch-row-trace-series.md): reviews the weak count forecast, large observed replay total, and unscored data-digest protocol miss.
+- [Corrected stride-four complete-update child](stride-four-complete-corrected.md): reviews the parser fix and no-retry stop after a contended-CPU preflight.
 - [Stride-four spectrum forecast](stride-four-spectrum.md): reviews the unscored raw gap, wrong 9r-control expectation, and the decision not to retry.
 - [Independent signed-direction forecast](motion-direction-signed-independent.md): reviews the adverse held-out MSE, failed per-seed gates, and the decision to stop without retuning.
 - [Signed-motion fresh-shard child](motion-direction-signed-fresh-shard.md): reviews the valid matched-horizon measurement, forecast miss, and decision to stop this mechanism.

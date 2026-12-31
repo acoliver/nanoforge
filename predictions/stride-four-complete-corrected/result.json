@@ -1,0 +1,10 @@
+{
+  "id": "stride-four-complete-corrected",
+  "forecast_commit": "d2353ca1817576d1336ba26833d52a959bfff49c",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "No reserved-seed measurement occurred. Required isolated-CPU preflight failed under active unrelated CPU workloads, so the one-shot run stopped before seed 76411. Do not treat the forecast value 0 as an observation or score. Disposable pilot seed 76410 is excluded.",
+  "value": 0,
+  "evidence": "studies/stride-four-complete-corrected/measurement.json",
+  "evidence_sha256": "76efdf45e8b69deff2b54d78563a29e55ebe9fdc3f65a981c73310f551393021"
+}

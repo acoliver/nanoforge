@@ -304,6 +304,18 @@ Designed spectrum only. No natural checkpoint, trained decoder, model quality, t
 
 [measurement.json](stride-four-spectrum/measurement.json) · [notes.md](stride-four-spectrum/notes.md) · [stride-four-spectrum.json](../plans/stride-four-spectrum.json) · [forecast.json](../predictions/stride-four-spectrum/forecast.json) · [stride-four-spectrum.json](../outcomes/stride-four-spectrum.json) · [stride-four-centered-spectrum.md](../models/stride-four-centered-spectrum.md) · [stride-four-spectrum.md](../reports/stride-four-spectrum.md) · [stride-four-spectrum.md](../retrospectives/stride-four-spectrum.md)
 
+## stride-four-complete-corrected-audit · audit
+
+**A corrected d4 complete-update child screens fresh CPU timing under fixed thresholds.**
+
+Inconclusive before measurement: a preflight found heavy competing CPU workloads and stopped the one-shot run. Disposable pilot 76410 passed controls and Forge parsing, but was excluded.
+
+No reserved seed, paired timing, uncertainty estimate, cost cap, quality comparison or ROI was measured. The 5% technical and 10% usefulness thresholds remain untested.
+
+**Next.** Do not retry this one-shot child. A new attempt needs a new ID, fresh unused seeds and a clean preflight.
+
+[measurement.json](stride-four-complete-corrected/measurement.json) · [stride-four-complete-corrected.json](../plans/stride-four-complete-corrected.json) · [forecast.json](../predictions/stride-four-complete-corrected/forecast.json) · [result.json](../predictions/stride-four-complete-corrected/result.json) · [stride-four-complete-corrected.json](../outcomes/stride-four-complete-corrected.json) · [stride-four-complete-corrected.md](../reports/stride-four-complete-corrected.md) · [stride-four-complete-corrected.md](../retrospectives/stride-four-complete-corrected.md)
+
 ## actual-batch-row-trace-parent-audit · audit
 
 **One pinned local 8192-token batch contains repeated input/value row activity after idle gaps.**

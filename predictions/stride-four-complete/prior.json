@@ -1,0 +1,9 @@
+{
+  "id": "stride-four-complete",
+  "empirical_prior": "Closest prior is the paired d4 random-weight CPU forward/loss/backward screen: s4 median paired savings were 9.20% and 9.58% in two runs, but both omitted optimizer steps and used two threads. Complete-update overhead and seed-to-seed variation could erase this apparent saving.",
+  "prior_value": 9.39,
+  "metric": "Mean percent reduction in complete AdamW update wall time versus matched dense baseline across the three fresh paired seeds; positive favors stride four.",
+  "threshold": 5.0,
+  "expected_side": "above",
+  "control": "This is a prospective transport prior, not a measurement. The historical figures are per-run medians, not the same statistic or protocol. Lean can establish the budget inequality but cannot predict this runtime."
+}
