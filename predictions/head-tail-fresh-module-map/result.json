@@ -1,0 +1,10 @@
+{
+  "id": "head-tail-fresh-module-map",
+  "forecast_commit": "93a4340513b1dc19beec77a684fdfb7d96a6cc4e",
+  "research_decision": "stop",
+  "control_valid": true,
+  "observation": "Controls passed. At seed 5111/tile 64/update 1, parameter lm_head.weight first crossed its gate: 0.002288034651428461 versus 0.0002, normalized ratio 11.440173257142305. Second-input logits also crossed their gate at 0.004798084497451782. The harness stopped; no other tile or seed ran.",
+  "value": 11.440173257142305,
+  "evidence": "studies/head-tail-fresh-module-map/cpu.json",
+  "evidence_sha256": "0a4cb79886a90702b5c9edd4a112bc9484f5bf55e34972a356c60308fbb78b6f"
+}

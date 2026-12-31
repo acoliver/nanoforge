@@ -1,0 +1,21 @@
+{
+  "plan_sha256": "af14f4ead0ed21e888527d755aa65984ccceec290cd49c4d2854c359bafc422a",
+  "revision": "93a4340513b1dc19beec77a684fdfb7d96a6cc4e",
+  "observations": "Frozen forecast 1.25 above 1.0; observed max normalized ratio 11.440173257142305, so prediction score is hit while research decision is stop. First miss was seed 5111/tile 64/update 1, parameter category, lm_head.weight difference 0.002288034651428461 against 0.0002. Second-input logits were 0.004798084497451782 against 0.002; CE was 4.76837158203125e-7, gradient 2.9802322387695312e-8, optimizer tensor 3.3527612686157227e-8. All compared values were finite and clocks matched. No later arm or seed ran.",
+  "mechanism": "The comparison establishes a finite-precision durability gate miss in this fixture. It does not establish the cause of the discrepancy. Lean's scalar witness is not an explanation or bound for this model result.",
+  "quality": "No training-quality metric or corpus was measured.",
+  "cost": "Synthetic CPU only, one thread. No timing, memory profiling, accelerator or external service measurement.",
+  "decision": "stop",
+  "limits": "Only seed 5111/tile 64/update 1 was reached. Seeds 5112 and 5113, tile 257, later updates, quality and runtime remain unobserved. The result is limited to the pinned synthetic model and gates. The process log under runs/ is ignored by Git and could not be staged without overriding the repository's ignore rule; the committed compact JSON preserves all measured values.",
+  "next": "Do not continue this frozen plan or profile. Any further durability question requires a new child, a newly validated harness and unused seeds.",
+  "evidence": [
+    "studies/head-tail-fresh-module-map/cpu.json",
+    "studies/head-tail-fresh-module-map/pilot.json",
+    "studies/head-tail-fresh-module-map/notes.md",
+    "plans/head-tail-fresh-module-map.json",
+    "predictions/head-tail-fresh-module-map/prior.json",
+    "predictions/head-tail-fresh-module-map/forecast.json",
+    "predictions/head-tail-fresh-module-map/result.json",
+    "tools/head_tail_module_map.py"
+  ]
+}

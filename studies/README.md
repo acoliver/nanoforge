@@ -243,3 +243,15 @@ No fresh comparison, durability result, quality, timing or memory result. The Le
 **Next.** Use a new child and fresh seed labels after correcting the ModuleDict lookup and validating every control. Do not retry this study or profile.
 
 [cpu.json](head-tail-fresh/cpu.json) · [notes.md](head-tail-fresh/notes.md) · [head-tail-fresh.json](../plans/head-tail-fresh.json) · [forecast.json](../predictions/head-tail-fresh/forecast.json)
+
+## head-tail-fresh-module-map-result · stop
+
+**For fresh synthetic seeds 5111–5113, dense versus tiled training will first exceed a frozen numerical gate by update 16, or finish with maximum normalized gate ratio above 1.0.**
+
+After all controls passed, seed 5111/tile 64/update 1 first crossed the parameter gate on lm_head.weight: 0.002288034651428461 against 0.0002, ratio 11.440173257142305. The second-input-logit gate also failed. The strict stop ran; no later tile or seed was measured. The empirical forecast 1.25 scored hit, while the research decision is stop.
+
+One new seed, one tile width and the first checkpoint only. No later updates, other seeds, training quality, timing or memory result. A nonstudy throwaway pilot was only harness validation. Lean's scalar witness does not explain or bound the observed model result.
+
+**Next.** Do not continue this frozen plan or profile. Any further durability question needs a new child, unused seeds and a corrected frozen output path.
+
+[cpu.json](head-tail-fresh-module-map/cpu.json) · [pilot.json](head-tail-fresh-module-map/pilot.json) · [notes.md](head-tail-fresh-module-map/notes.md) · [head-tail-fresh-module-map.json](../outcomes/head-tail-fresh-module-map.json) · [head-tail-fresh-module-map.json](../plans/head-tail-fresh-module-map.json) · [forecast.json](../predictions/head-tail-fresh-module-map/forecast.json)

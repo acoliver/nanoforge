@@ -49,7 +49,9 @@ The evidence is one synthetic seed, one update and one tensor on the pinned CPU 
 
 The queued `head-tail-durability` plan labels 3111–3113 were already measured by the earlier head-tail screen. That plan is recorded as unrun and inconclusive; its frozen claim was not edited. The fresh child `head-tail-fresh` froze labels 4111–4113, a Lean-backed forecast and a hard-stop harness before comparison. Its pre-comparison real-model control stopped with `KeyError: 0` on the pinned string-keyed `ModuleDict`, with zero reserved-seed rows. It is inconclusive, not a forecast miss, and must not be retried.
 
-The smallest next action is a new child with corrected ModuleDict lookup and all controls validated before any fresh seed is assigned. It must use unused labels, a separate frozen forecast and a committed harness. Preserve the current gates: CE 2e-6, gradients 2e-5, parameters 2e-4, optimizer-state tensors 2e-4, exact scalar clocks and second-input logits 2e-3. No profiling until a new durability cycle passes.
+The new child `head-tail-fresh-module-map` fixed the identity lookup, passed its real-model controls on throwaway seed 990731, and froze labels 5111–5113 before comparison. The pilot stopped on its own update-4 parameter miss and earned no hit. The committed comparison stopped on its first valid miss at seed 5111/tile 64/update 1: `lm_head.weight` difference 0.002288034651428461 against 0.0002, normalized ratio 11.440173257142305; second-input logits also exceeded their gate. The forecast score is a hit and the research decision is stop. No later tile or seed ran.
+
+Do not continue this frozen plan or profile. Any later durability question needs a new child with unused labels and a separately committed protocol. Preserve the current gates: CE 2e-6, gradients 2e-5, parameters 2e-4, optimizer-state tensors 2e-4, exact scalar clocks and second-input logits 2e-3.
 
 ## Local Mac bridge
 
