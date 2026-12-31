@@ -1,0 +1,10 @@
+{
+  "id": "head-tail-fresh",
+  "prior_commit": "bdeb84c78a1d683b4fe11654ce26895025811483",
+  "forecast_value": 1.25,
+  "measurement": "For new seeds 4111–4113 and tiles 64/257, record maximum category discrepancy divided by its frozen gate at the first gate miss, stopping globally immediately; if no miss, record the maximum over all completed checkpoints. Gates are CE 2e-6, gradient 2e-5, parameter 2e-4, optimizer tensor 2e-4, and second-input logits 2e-3; clocks must match exactly. Primary score is that ratio, with 1.0 as the above threshold.",
+  "lean": "studies/optimizer-sensitivity/OptimizerSensitivity.lean#zero_to_small_gradient_witness",
+  "lean_sha256": "1414115b156b9f7482aed73f1975348ffcb5a5dafa40019d66265e4a20d68e4d",
+  "scope": "Lean checks the exact scalar first-step Adam-coordinate witness 0/(0+1)=0 and 1/(1+1)=1/2. It demonstrates that an epsilon-scale positive gradient perturbation can change a normalized direction by one half near zero moments. This is a witness, not a bound on the pinned optimizer, network, finite-precision gradients, later updates or the probability and sign of fresh-seed failures. The empirical forecast stays at 1.25, above the 1.0 gate, because the theorem does not refine the reused-seed point estimate or establish transfer to fresh seeds. It does not imply a quality or speed effect.",
+  "assumptions": "Synthetic inputs and paired model parameters are identical between dense and tiled arms; pinned code and CPU arithmetic are unchanged; controls pass; the observation is a numerical durability screen only. Reused seed labels 3111–3113 are excluded. The all-ignored sequence row is paired with a valid sequence so mean loss remains defined. Any control failure is inconclusive and stops immediately."
+}
