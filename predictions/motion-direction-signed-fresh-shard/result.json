@@ -1,0 +1,10 @@
+{
+  "id": "motion-direction-signed-fresh-shard",
+  "forecast_commit": "2365509d0be3d2a5602356491d2379dbc05f534e",
+  "research_decision": "stop",
+  "control_valid": true,
+  "observation": "Signed projection relative MSE reduction averaged -0.07186648 across the three frozen analysis seeds; all failed the 5% reduction gate, positive bootstrap lower-bound gate and frequency-matched shuffle gate. The committed preflight and Forge adapter controls passed.",
+  "value": -0.0718664819039553,
+  "evidence": "studies/motion-direction-signed-fresh-shard/result.json",
+  "evidence_sha256": "8e2b6e32c8273848f139a2ae386577518202ac88a144f69557d52a4238c88d0c"
+}
