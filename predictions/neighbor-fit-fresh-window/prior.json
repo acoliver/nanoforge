@@ -1,0 +1,9 @@
+{
+  "id": "neighbor-fit-fresh-window",
+  "empirical_prior": "Earlier offline count scoring showed about +0.0047 to +0.0058 BPB overall but degraded unseen pairs; later training evidence did not imply positive model-only generalization. The group-49 child failed before any BPB. The shrunken positive offline prior therefore remains +0.001 BPB.",
+  "prior_value": 0.001,
+  "metric": "Fresh heldout model-only BPB gain over strongest valid dense, count, ridge, similarity or shuffled control; control BPB minus fitted-neighbor BPB.",
+  "threshold": 0.005,
+  "expected_side": "below",
+  "control": "Verify all frozen data/model/tokenizer/pair fingerprints, zero text overlap, full model preflight through parser, inference-mode scoring, simplex and full-mass distributions, positive-byte BPB accounting, and invalid-mass rejection."
+}
