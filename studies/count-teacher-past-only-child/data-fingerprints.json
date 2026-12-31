@@ -1,0 +1,14 @@
+{
+  "algorithm": "SHA-256",
+  "scope": "Frozen inputs for count-teacher-past-only-child; fingerprint-only preflight, no data/tokenizer contents read during manifest creation",
+  "inputs": {
+    "nanochat-pinned/nanochat/gpt.py": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+    "nanochat-pinned/nanochat/optim.py": "7c9b714c6f76e3a9d50fc530044b2767d0cd89391237e609548f1cd730afed8f",
+    "nanochat-pinned/nanochat/dataloader.py": "5cc72d7207931f112d685ba8e04c112e1a4ab7756dbbb29b95bdb4908a21864d",
+    "nanochat-embedding-drift/tokenizer/tokenizer.pkl": "600f65d38c0e5df0bc32e192d6936a84b8309a0f9fa5361d8849a0e059c986b9",
+    "nanochat-embedding-drift/tokenizer/token_bytes.pt": "06cde32ebf11307d4265dfaa164e596597bdbc552c7845686ca81b29d8a89baf",
+    "nanochat-embedding-drift/base_data_climbmix/shard_00000.parquet": "054ddbd98abf30d773c54de578fc9d579bafeb6c14e04e97bd36aa90e825bf9b",
+    "nanochat-embedding-drift/base_data_climbmix/shard_06542.parquet": "769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94"
+  },
+  "verified_with": "shasum -a 256"
+}

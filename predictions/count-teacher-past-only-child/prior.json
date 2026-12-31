@@ -1,0 +1,9 @@
+{
+  "id": "count-teacher-past-only-child",
+  "empirical_prior": "Transport the parent count-teacher empirical prior of +0.005 BPB from offline normalized scoring to this strictly online past-only training child. The point estimate is deliberately not discounted again here; training benefit remains uncertain and the registered controls distinguish continuation identity from generic soft-target effects.",
+  "prior_value": 0.005,
+  "metric": "Mean paired teacher-free heldout model-only BPB improvement, ordinary minus count, after 64 updates per arm on the same fixed documents and three fresh paired seeds; positive favors count.",
+  "threshold": 0,
+  "expected_side": "above",
+  "control": "The full synthetic adapter pilot must pass all three arms, finite loss and gradients, online update ordering, prefix causality, normalized targets, permutation row entropy and aggregate mass-multiset invariance, invalid-distribution rejection, zero-weight ordinary-path equivalence, and dense teacher-free scoring. Frozen source, tokenizer, token-byte table and corpus fingerprints and all split exclusions must also pass before reserved-seed scoring."
+}
