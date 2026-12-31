@@ -55,6 +55,8 @@ class PastOnlyHarnessTests(unittest.TestCase):
                 f'{harness.VALID.name} row-groups 58:70',
                 known,
             )
+        with self.assertRaisesRegex(RuntimeError, 'reuses known seeds'):
+            harness.independent_design_preflight()
 
     def test_full_toy_adapter_all_arms_and_output(self):
         result = harness.toy_model_run()

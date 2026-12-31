@@ -463,13 +463,17 @@ def known_count_designs():
     ]
 
 
-def metadata_preflight():
+def independent_design_preflight():
     require_independent_design(
         SEEDS,
         f'{DATA.name} row-group {TRAIN_ROW_GROUP}',
         f'{VALID.name} row-groups {HELDOUT_ROW_GROUPS[0]}:{HELDOUT_ROW_GROUPS[-1] + 1}',
         known_count_designs(),
     )
+
+
+def metadata_preflight():
+    independent_design_preflight()
     hashes = fingerprints()
     sys.path.insert(0, str(ROOT))
     import pyarrow.parquet as pq
@@ -519,6 +523,7 @@ def main():
         report['pilot'] = toy_model_run()
         print(json.dumps(report, sort_keys=True))
         return
+    independent_design_preflight()
     hashes = fingerprints()
     run_real(hashes)
 
