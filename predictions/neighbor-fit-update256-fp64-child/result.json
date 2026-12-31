@@ -1,0 +1,10 @@
+{
+  "id": "neighbor-fit-update256-fp64-child",
+  "forecast_commit": "b3c8dc6915bd0b6455ceab54746dd606f700cbb0",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "The only reserved launch timed out before writing a measurement artifact. Synthetic normalization and the disposable full-shape adapter passed, but the exact phase and completion of group-exclusion checks are unknown. No BPB result exists; the numeric value is unavailable and the forecast receives no predictive credit.",
+  "value": 0,
+  "evidence": "runs/loop/neighbor-fit-update256-fp64-child.json",
+  "evidence_sha256": "bc2a89991e67fe75fe1bc59592249d355ad3ec7301d1c085aedfebfca70a4194"
+}

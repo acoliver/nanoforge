@@ -7,8 +7,8 @@
   },
   {
     "id": "neighbor-fit-update256-fp64-child",
-    "reason": "No predictive credit: the published child forecast predates the current Lean-linked forecast schema and has no Lean source or digest. Do not retrofit a proof link or score after the child launch. The outcome remains inconclusive because its sole launch timed out without measurement.",
-    "evidence": "predictions/neighbor-fit-update256-fp64-child/forecast.json; outcomes/neighbor-fit-update256-fp64-child.json; runs/loop/neighbor-fit-update256-fp64-child.json",
+    "reason": "No predictive credit: the published child forecast predates the current Lean-linked forecast schema and has no Lean source or digest. Do not retrofit a proof link or score after the child launch. A current-schema result records that timeout as inconclusive; the measurement value is unavailable.",
+    "evidence": "predictions/neighbor-fit-update256-fp64-child/forecast.json; predictions/neighbor-fit-update256-fp64-child/result.json; outcomes/neighbor-fit-update256-fp64-child.json; runs/loop/neighbor-fit-update256-fp64-child.json",
     "prior_commit": "b3c8dc6915bd0b6455ceab54746dd606f700cbb0"
   },
   {
