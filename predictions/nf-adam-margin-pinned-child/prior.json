@@ -1,0 +1,9 @@
+{
+  "id": "nf-adam-margin-pinned-child",
+  "empirical_prior": "The existing AdamW studies provide no valid result for the corrected pinned import path or fresh-coordinate coverage; use neutral scalar backend discrepancy ratio 1.0. This is not a tensor coverage estimate.",
+  "prior_value": 1.0,
+  "metric": "Cancellation-free direct scalar backend update error divided by the declared FP32 rounding budget, dimensionless",
+  "threshold": 1.0,
+  "expected_side": "below",
+  "control": "Recorded before the corrected pin call, exact scalar outcomes, or real model gradients are examined. The intended path is the explicit sibling checkout, not a revision string interpreted as a directory. Seeds 76201-76203 remain reserved."
+}
