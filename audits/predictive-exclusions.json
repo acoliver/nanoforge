@@ -16,5 +16,17 @@
     "reason": "No predictive credit: the retained forecast was followed by a legacy result record that does not satisfy the current result schema, and the underlying launch stopped before scoring. The normalization failure is inconclusive; do not reconstruct a score from the adapter exception.",
     "evidence": "predictions/neighbor-fit-update256-frozen-head/result.json; outcomes/neighbor-fit-update256-frozen-head.json; reports/neighbor-fit-update256-frozen-head.md",
     "prior_commit": "89b79b4fe98f10412962187f1a494add5f8a87aa"
+  },
+  {
+    "id": "count-teacher-mass-dilution",
+    "reason": "Historical numerical threshold hit only, excluded from protocol-eligible predictive credit. The continuation permutation in the measured adapter was built from the per-class old smoothing rule, while the forecast required the single-total rule. The recorded +0.022592 BPB contrast therefore does not score continuation identity under the frozen claim. Preserve the forecast, result and measurement unchanged.",
+    "evidence": "plans/count-teacher-mass-dilution.json; predictions/count-teacher-mass-dilution/forecast.json; predictions/count-teacher-mass-dilution/result.json; studies/count-teacher-mass-dilution/evidence.json; tools/count_teacher_mass_dilution.py; retrospectives/count-teacher-mass-dilution.md; audits/forecast-review-03-control-audit.md",
+    "prior_commit": "959e82b1de31074dfbff91ffe8bf4e89a53b1c4b"
+  },
+  {
+    "id": "count-unigram-objective",
+    "reason": "Historical numerical threshold hit only, excluded from protocol-eligible predictive credit. The actual production bypass test computes cross-entropy twice instead of exercising the zero-weight production bypass. The retained controls do not establish every frozen condition; arm order is fixed; the ordinary arm still performs count-table maintenance; and evidence metadata overstates the selector as all eligible training documents although execution uses the first 128. The observation remains descriptive and does not establish adoption, population generalization, or time-to-quality. Preserve the frozen forecast and all measurements unchanged.",
+    "evidence": "plans/count-unigram-objective.json; predictions/count-unigram-objective/forecast.json; predictions/count-unigram-objective/result.json; studies/count-unigram-objective/evidence.json; tools/count_unigram_objective.py; tools/test_count_unigram_objective.py; reports/count-unigram-objective.md; retrospectives/count-unigram-objective.md; audits/forecast-review-03-control-audit.md",
+    "prior_commit": "f25312a15bf23a9d5545e5fe39fb0ce00466fcec"
   }
 ]
