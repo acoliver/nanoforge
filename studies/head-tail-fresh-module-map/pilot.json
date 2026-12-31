@@ -1,0 +1,59 @@
+{
+  "purpose": "Nonstudy end-to-end harness fixture; this throwaway seed is excluded from every prediction and comparison.",
+  "seed": 990731,
+  "torch": "2.9.1",
+  "device": "cpu",
+  "threads": 1,
+  "pinned_nanochat": "92d63d4e8bb4df75c3b71618f31ddde2378b2bcd",
+  "fixture": {
+    "n_embd": 64,
+    "n_layer": 3,
+    "n_head": 2,
+    "n_kv_head": 1,
+    "sequence_len": 16,
+    "batch": 2,
+    "configured_vocab": 257,
+    "inputs_shape": [2, 16],
+    "labels_shape": [2, 16],
+    "logits_shape": [2, 16, 257]
+  },
+  "controls": {
+    "dense_repeat": 0.0,
+    "omitted_class_129_gap": 0.0038957595825195312,
+    "single_tile_loss_gap": 4.76837158203125e-07,
+    "injected_gradient_change": 0.34716010093688965,
+    "group_kind": "adamw",
+    "group_lookup": "parameter identity",
+    "all_ignored_sequence_with_valid_peer": true,
+    "labels": [0, 63, 64, 255, 256, 63, 256],
+    "optimizer_clock_check": "exact equality during comparison"
+  },
+  "comparison_rows": [
+    {
+      "tile": 64,
+      "step": 1,
+      "loss": 4.76837158203125e-07,
+      "gradient": 1.4901161193847656e-08,
+      "parameter": 7.613562047481537e-07,
+      "optimizer_state": 9.406358003616333e-08,
+      "logits_second_input": 1.125037670135498e-06,
+      "normalized_violation_ratio": 0.2384185791015625,
+      "finite": true
+    },
+    {
+      "tile": 64,
+      "step": 4,
+      "loss": 4.76837158203125e-07,
+      "gradient": 3.2782554626464844e-07,
+      "parameter": 0.00023651123046875,
+      "parameter_tensor": "transformer.wte.weight",
+      "optimizer_state": 1.862645149230957e-07,
+      "logits_second_input": 3.139674663543701e-05,
+      "normalized_violation_ratio": 1.18255615234375,
+      "first_gate": "parameter",
+      "finite": true
+    }
+  ],
+  "stopping": "Harness returned at first miss in seed 990731/tile 64/update 4; no tile-257 comparison or further seed was run.",
+  "disclosure": "Pilot is not heldout evidence and earns no prediction hit. An earlier pilot run before shape assertion passed controls and observed the same first miss. The first added shape assertion incorrectly expected 320 logits and failed because the actual pinned model returned 257; the assertion was corrected to the configured vocabulary and the final pilot then passed all controls. The failed assertion is fixture correction, not a model comparison result."
+}

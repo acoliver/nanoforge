@@ -181,9 +181,15 @@ def score():
         actual_digest = hashlib.sha256(evidence_path.read_bytes()).hexdigest()
         require(actual_digest == result['evidence_sha256'], 'Changed evidence ' + key)
         require(result['observation'].strip(), 'Missing compact observation ' + key)
+        if not result['control_valid']:
+            print(f'{key}: inconclusive; research={result["research_decision"]}; '
+                  'numerical comparison suppressed because controls are invalid')
+            print(f'  {result["observation"]}; numeric status unavailable')
+            adjudicated += 1
+            continue
         hit = (result['value'] > prior['threshold'] if prior['expected_side'] == 'above'
                else result['value'] < prior['threshold'])
-        status = 'inconclusive' if not result['control_valid'] else 'hit' if hit else 'miss'
+        status = 'hit' if hit else 'miss'
         before = abs(prior['prior_value'] - result['value'])
         after = abs(forecast['forecast_value'] - result['value'])
         no_change = prior['prior_value'] == forecast['forecast_value']

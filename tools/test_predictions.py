@@ -100,7 +100,9 @@ with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
     output = run(sys.executable, 'forge.py', 'score')
     assert 'positive-hit: hit; research=stop; before-error=3; after-error=1; no-change=false' in output
     assert 'negative-hit: hit' in output and 'negative-miss: miss' in output
-    assert 'failed-control: inconclusive' in output and 'research=stop' in output
+    assert 'failed-control: inconclusive; research=advance; numerical comparison suppressed because controls are invalid' in output
+    assert 'failed-control:' not in output or 'before-error=' not in output.split('failed-control:', 1)[1].splitlines()[0]
+    assert 'failed-control' in output and 'numeric status unavailable' in output
     assert 'no-change: hit; research=advance; before-error=1; after-error=1; no-change=true' in output
     assert 'Review due: 5 adjudicated studies' in output
     assert 'Archived inconclusive attempts: 1 (excluded from score)' in output
