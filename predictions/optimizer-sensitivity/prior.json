@@ -1,0 +1,9 @@
+{
+  "id": "optimizer-sensitivity",
+  "empirical_prior": "The parent head-tail record measured a first-update parameter max difference of 1.00628e-4 in the one-step paired CPU comparison; its later first frozen threshold miss was 3.10242e-4 at step 4. This prior is an observed update discrepancy, not an optimizer sensitivity coefficient.",
+  "prior_value": 0.000100628,
+  "metric": "Maximum absolute parameter-update discrepancy on the designated AdamW-managed value_embeds.0.weight after one update, in FP32 parameter units.",
+  "threshold": 0.0002,
+  "expected_side": "below",
+  "control": "Dense-vs-dense must be bitwise no-op; an intentionally perturbed gradient must produce a nonzero update; the class-omission mutant must change the loss by more than 0.001; the tiled size-257 single tile must agree with dense within the frozen threshold."
+}
