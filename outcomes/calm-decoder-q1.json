@@ -1,0 +1,17 @@
+{
+  "plan_sha256": "eac40a5c24346a361c44d713e9fea726ce0374861758b3e5059cfb030156dd63",
+  "revision": "01dc038ed9e6109c84b1de49e5fc7a96d2c2f9b6",
+  "observations": "Exact AST bodies from the five pinned sources were invoked with deterministic stubs. The exact training batch helper shifted [1,10,11,12,13,2,0,0] to [10,11,12,13,2,0,0,0]. Exact NanoConceptLM.generate left-padded the six-token prompt to eight tokens and emitted from rows 8..11, while the training shift for those rows targets 9..12; prompt EOS did not stop generation. Across both speculative helpers, first rejection credited 0 while emitting a correction, later rejection credited correction tokens, all-match credited 5 for 4 proposals, and max_tokens=2 still credited 5 while emitting 2. Per-case counts and calls are in studies/calm-decoder/notes.md and runs/calm-decoder-q1.json.",
+  "mechanism": "Observed source paths are inconsistent with counting reported accepted values as verifier matches or actual emissions. NanoConceptLM generation has the traced one-row offset relative to the training target shift. NanoCALM v1's fixed-latent source path samples four positions independently; the deterministic fixture is compatible with conditional factorization, not a trained-model result.",
+  "quality": "No trained-model quality, sequence reconstruction, or holdout comparison was run. This identified retrospective source issue earns no predictive credit.",
+  "cost": "One local CPU process with NumPy deterministic stubs. No throughput, MLX cost, training, model weights, corpus access, or heavy downloads.",
+  "decision": "stop",
+  "limits": "MLX is unavailable in the configured environment. The helper bodies ran directly from reviewed pinned source ASTs, but tensor/cache stubs do not certify production cache behavior, trained weights or device execution. NanoCALM factorization was a fixed-latent algebra fixture; random-latent marginal behavior was not measured. Q7 is blocked by missing encoder/decoder weights, fixed bit budget and unseen sequences.",
+  "next": "Do not infer predictive value or benchmark speed. A future implementation fix must have its own plan and run supported MLX tests on controlled weights, checking aligned teacher-forced and incremental prefixes plus corrected match/emission accounting. Q7 requires the registered unseen-sequence, fixed-bit-budget decoder comparison.",
+  "evidence": [
+    "studies/calm-decoder/notes.md",
+    "studies/calm-decoder/DecoderTrace.lean",
+    "studies/calm-decoder/source.sha256",
+    "runs/calm-decoder-q1.json"
+  ]
+}
