@@ -1,0 +1,47 @@
+{
+  "id": "optimizer-sensitivity-measured",
+  "pinned_nanochat_commit": "92d63d4e8bb4df75c3b71618f31ddde2378b2bcd",
+  "torch": "2.9.1",
+  "device": "cpu",
+  "threads": 1,
+  "seed": 3121,
+  "metric": "Maximum absolute dense-versus-tiled post-step difference on value_embeds.0.weight (FP32 parameter units)",
+  "threshold": 0.0002,
+  "arms": [
+    {
+      "tile": 64,
+      "loss_difference": 0.0,
+      "target_gradient_max_difference": 2.546585164964199e-11,
+      "target_update_max_difference": 0.000001341104507446289,
+      "conditioned_coordinate_bound_max": 0.0000013656793953487067,
+      "coordinates_without_same_sign_positive_margin": 9312,
+      "adamw_lr": 0.3464101615137755,
+      "adamw_eps": 1e-10,
+      "omission_gap": 0.0038890838623046875,
+      "dense_repeat": 0.0,
+      "conditioned_actual_max": 0.000001341104507446289,
+      "conditioned_bound_excess_max": 5.960452043041187e-8,
+      "finite": true
+    },
+    {
+      "tile": 257,
+      "loss_difference": 0.0,
+      "target_gradient_max_difference": 1.0913936421275139e-11,
+      "target_update_max_difference": 0.0000019371509552001953,
+      "conditioned_coordinate_bound_max": 0.0000019272365534561686,
+      "coordinates_without_same_sign_positive_margin": 9312,
+      "adamw_lr": 0.3464101615137755,
+      "adamw_eps": 1e-10,
+      "omission_gap": 0.0038890838623046875,
+      "dense_repeat": 0.0,
+      "conditioned_actual_max": 0.0000019371509552001953,
+      "conditioned_bound_excess_max": 5.960457727383073e-8,
+      "finite": true
+    }
+  ],
+  "known_positive_update": 0.34640979766845703,
+  "controls_valid": true,
+  "observation": "Both tile arms had zero loss difference; maximum parameter differences were 1.341104507446289e-6 (tile 64) and 1.9371509552001953e-6 (tile 257), both below 2e-4. Dense repeat was exact, class-omission gap exceeded 0.001, injected-gradient update was nonzero, and all recorded values were finite.",
+  "interpretation": "The observed metric is below forecast threshold. This is one pinned CPU seed and one update on one named tensor; Lean's scalar witness is not attribution of the measured result.",
+  "command": "TMPDIR=/Volumes/ext3/nanoforge-cache/tmp PYTHONPYCACHEPREFIX=/Volumes/ext3/nanoforge-cache/pycache /Volumes/ext3/acoliver/projects/nanochat-embedding-drift/venv/bin/python tools/optimizer_sensitivity_measured.py /Volumes/ext3/acoliver/projects/nanochat/branch-1/nanochat-pinned"
+}
