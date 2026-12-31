@@ -1,0 +1,9 @@
+{
+  "id": "count-teacher-special-byte-valid-child",
+  "empirical_prior": "The preceding child completed three paired seeds and 64 updates per arm but its adapter stdout was invalid, so these are unscored raw observations. Its ordinary-minus-count teacher-free heldout BPB was -0.01043226511; the prior is transported in the same units and direction without adjustment.",
+  "prior_value": -0.01043226511,
+  "metric": "mean paired ordinary-minus-count teacher-free heldout BPB across the three registered seeds",
+  "threshold": -0.005,
+  "expected_side": "below",
+  "control": "The previous child used 1,024 heldout documents and the same d4, 64-update arms, but its locator diagnostics were stale and top-level stdout violated forge's exact schema. This new child must independently validate split locators and hashes, mixed zero-byte exclusion, all controls, the actual output writer, and the real forge parser before its reserved run."
+}
