@@ -1,0 +1,9 @@
+{
+  "id": "head-tail-fresh-module-map",
+  "empirical_prior": "The first valid miss in the earlier reused-seed screen was seed 3111, tile 64, update 4: parameter max difference 0.0003102421760559082 divided by its unchanged 0.0002 gate, ratio 1.551210880279541. Use this recorded first-miss ratio as the empirical prior; the continuation after that miss is excluded.",
+  "prior_value": 1.551210880279541,
+  "metric": "Maximum category absolute-difference ratio at first valid gate miss, or maximum across completed checkpoints if no miss; fixed thresholds are CE 2e-6, gradient 2e-5, parameter 2e-4, optimizer-state tensor 2e-4, and second-input logits 2e-3.",
+  "threshold": 1.0,
+  "expected_side": "above",
+  "control": "All real-model controls must pass before comparison. Any failed control or nonfinite result is inconclusive and stops the run."
+}
