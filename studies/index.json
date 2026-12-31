@@ -365,5 +365,26 @@
       "reports/count-teacher-past-only-child.md",
       "retrospectives/count-teacher-past-only-child.md"
     ]
+  },
+  {
+    "id": "count-teacher-special-byte-child-audit",
+    "state": "audit",
+    "claim": "A past-only conditional count teacher improves fresh-seed d4 model-only heldout BPB over ordinary and continuation-permuted training after special-token-aware BPB accounting.",
+    "finding": "Nine zero-byte table entries exactly matched the tokenizer special tokens and were excluded from both BPB bits and bytes. The sole Forge launch completed all arms but was rejected because child stdout had an extra top-level diagnostic field. Raw ordinary-minus-count was -0.01043226511 BPB and raw permuted-minus-count was +0.00026108058 BPB; these remain unscored.",
+    "limits": "One MPS device, three seeds, d4 and one shard. Forge marked the adapter invalid, so the +0.005 prior and frozen forecast are not scored. Raw evidence contains stale split locator strings; preflight separately records actual split groups and hashes. No time-to-quality claim.",
+    "next": "A future child needs exact adapter-schema output and verified evidence locators before freeze. Do not rerun this child.",
+    "evidence": [
+      "plans/count-teacher-special-byte-child.json",
+      "predictions/count-teacher-special-byte-child/prior.json",
+      "predictions/count-teacher-special-byte-child/forecast.json",
+      "predictions/count-teacher-special-byte-child/result.json",
+      "outcomes/count-teacher-special-byte-child.json",
+      "studies/count-teacher-special-byte-child/preflight.json",
+      "studies/count-teacher-special-byte-child/evidence.json",
+      "studies/count-teacher-special-byte-child/execution-review.json",
+      "models/count-teacher-special-byte-child.md",
+      "reports/count-teacher-special-byte-child.md",
+      "retrospectives/count-teacher-special-byte-child.md"
+    ]
   }
 ]

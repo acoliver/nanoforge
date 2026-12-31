@@ -6,6 +6,7 @@ Reports summarize observed work and link to its immutable machine records. Do no
 
 - [Fresh head-tail module-map durability](head-tail-fresh-module-map.md): corrected controls, a fresh forecast, first valid miss at seed 5111, and the limits of the result.
 - [Past-only count-teacher child](count-teacher-past-only-child.md): one frozen launch stopped on token-byte validation before model execution; no BPB contrast was measured.
+- [Special-byte count-teacher child](count-teacher-special-byte-child.md): special labels were masked from both BPB sums; MPS comparisons were retained as raw evidence after Forge rejected an extra adapter field.
 - [Optimizer sensitivity comparison](optimizer-sensitivity.md): the measured one-step scalar comparison, four invalid attempts, and why a score hit still led to a stop decision.
 - [Stride-four centered-spectrum experiment](stride-four-spectrum.md): frozen synthetic forecast, raw gap, failed 9r control, and unscored inconclusive disposition.
 - [Idle-row AdamW replay](row-staging-adamw-replay.md): exact lazy replay proof, two pinned CPU cases, wrong-control discrepancy, and the cost boundary at final flush.

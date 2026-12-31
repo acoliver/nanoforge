@@ -327,3 +327,15 @@ No paired BPBs, permutation contrast, statistical interval, model-arm cost, or m
 **Next.** A new child must inspect token-byte special-token semantics, define BPB-consistent handling for zero-byte tokens, test the case, and freeze a new forecast before comparison.
 
 [count-teacher-past-only-child.json](../plans/count-teacher-past-only-child.json) · [forecast.json](../predictions/count-teacher-past-only-child/forecast.json) · [result.json](../predictions/count-teacher-past-only-child/result.json) · [evidence.json](count-teacher-past-only-child/evidence.json) · [count-teacher-past-only-child.md](../models/count-teacher-past-only-child.md) · [count-teacher-past-only-child.md](../reports/count-teacher-past-only-child.md) · [count-teacher-past-only-child.md](../retrospectives/count-teacher-past-only-child.md)
+
+## count-teacher-special-byte-child-audit · audit
+
+**A past-only conditional count teacher improves fresh-seed d4 model-only heldout BPB over ordinary and continuation-permuted training after special-token-aware BPB accounting.**
+
+Nine zero-byte table entries exactly matched the tokenizer special tokens and were excluded from both BPB bits and bytes. The sole Forge launch completed all arms but was rejected because child stdout had an extra top-level diagnostic field. Raw ordinary-minus-count was -0.01043226511 BPB and raw permuted-minus-count was +0.00026108058 BPB; these remain unscored.
+
+One MPS device, three seeds, d4 and one shard. Forge marked the adapter invalid, so the +0.005 prior and frozen forecast are not scored. Raw evidence contains stale split locator strings; preflight separately records actual split groups and hashes. No time-to-quality claim.
+
+**Next.** A future child needs exact adapter-schema output and verified evidence locators before freeze. Do not rerun this child.
+
+[count-teacher-special-byte-child.json](../plans/count-teacher-special-byte-child.json) · [prior.json](../predictions/count-teacher-special-byte-child/prior.json) · [forecast.json](../predictions/count-teacher-special-byte-child/forecast.json) · [result.json](../predictions/count-teacher-special-byte-child/result.json) · [count-teacher-special-byte-child.json](../outcomes/count-teacher-special-byte-child.json) · [preflight.json](count-teacher-special-byte-child/preflight.json) · [evidence.json](count-teacher-special-byte-child/evidence.json) · [execution-review.json](count-teacher-special-byte-child/execution-review.json) · [count-teacher-special-byte-child.md](../models/count-teacher-special-byte-child.md) · [count-teacher-special-byte-child.md](../reports/count-teacher-special-byte-child.md) · [count-teacher-special-byte-child.md](../retrospectives/count-teacher-special-byte-child.md)
