@@ -1,0 +1,13 @@
+{
+  "study": "nf-adam-margin-cancel-free",
+  "frozen_head": "2aee9079fa3cebb8185cc8f13dddd630e322de12",
+  "command": ["/Volumes/ext3/acoliver/projects/nanochat-embedding-drift/venv/bin/python3", "tools/adam_margin_cancel_free.py"],
+  "forge_status": "failed",
+  "elapsed_seconds": 0.527,
+  "stdout": "",
+  "stderr": "FileNotFoundError: pin(\"92d63d4e8bb4df75c3b71618f31ddde2378b2bcd\") treated the revision string as a checkout directory and looked for /Volumes/ext3/acoliver/projects/nanochat/branch-1/nanoforge/92d63d4e8bb4df75c3b71618f31ddde2378b2bcd/nanochat/gpt.py.",
+  "scalar_controls": "Not executed; pinning failed before imports.",
+  "real_coverage": "Not measured. No gradients, coverage fractions, optimizer steps, or update values were inspected.",
+  "decision": "inconclusive",
+  "notes": "The one authorized bounded launch stopped in the pin setup before model initialization. The test expected an explicit local checkout path; this was absent from its frozen argv. No retry or post-forecast test edit was made. The child does not establish or refute conditional applicability."
+}
