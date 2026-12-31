@@ -4,6 +4,8 @@ A retrospective explains prediction quality and process choices after the outcom
 
 ## Current
 
+- [Forecast review 02](forecast-review-02.md): decisions 11–27, the count control mismatch, and the limits of the gradient and AdamW tests.
+
 - [Queue integration inventory](../reports/nf-queue-20261231.md): records the integrated published topics and their separate result, scope, and eligibility limits.
 - [Gradient interference forecast review](gradient-interference-probe.md): reviews the directional hit, 2,365x scale miss, empty certified set and stop decision.
 - [Neighbor-fit fresh window](neighbor-fit-fresh-window.md): reviews the negative group-48 gain, the valid controls, the unchanged prior/forecast, and why this result does not resolve training or runtime value.
