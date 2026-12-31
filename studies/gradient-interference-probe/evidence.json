@@ -1,0 +1,240 @@
+{
+  "device": "Apple MPS",
+  "pinned_nanochat": "92d63d4e8bb4df75c3b71618f31ddde2378b2bcd",
+  "seeds": [
+    713060,
+    713061,
+    713062
+  ],
+  "training_row_groups": [
+    24,
+    25,
+    26
+  ],
+  "probe_row_group": 54,
+  "updates": 1,
+  "scope": "SGD on output-layer weight only; all transformer hidden states frozen",
+  "learning_rate": 0.0002,
+  "count_mix_weight": 0.5,
+  "hashes": {
+    "gpt.py": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+    "optim.py": "7c9b714c6f76e3a9d50fc530044b2767d0cd89391237e609548f1cd730afed8f",
+    "dataloader.py": "5cc72d7207931f112d685ba8e04c112e1a4ab7756dbbb29b95bdb4908a21864d",
+    "tokenizer.pkl": "600f65d38c0e5df0bc32e192d6936a84b8309a0f9fa5361d8849a0e059c986b9",
+    "token_bytes.pt": "06cde32ebf11307d4265dfaa164e596597bdbc552c7845686ca81b29d8a89baf",
+    "train_shard": "d4cfe1de19f4fd976022a9047458655968bc5583582ec5fa714801ec2be2c93c",
+    "validation_shard": "769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94"
+  },
+  "metric": {
+    "metric": "mean_count_minus_ordinary_one_step_probe_cross_entropy",
+    "value": 3.4968058268229165e-06,
+    "unit": "nats_per_token"
+  },
+  "rows": [
+    {
+      "seed": 713060,
+      "train_row_group": 24,
+      "train_hashes": [
+        "aa14844d6f4908d79df215d505c5b6324b225ae01e059665d62bacd06a5f52b8",
+        "1d7de1bcd7a1ad2d5a07fa350879db7615162fbf1b894a6f783328a79a682697",
+        "c23a39bb18dd2a2b486abc449826e4edd7a830afe9fe8fb71b4e4b645ee7f3a2",
+        "b8dfa441e2f2c65b71ce43ae95818318faabb156f0937ba35cd6fb2b53e525b2"
+      ],
+      "probe_hashes": [
+        "1c7d8ff54e7cb601b3b488e3b2d85b44e08571ca5522ded70cbc3ff86d3b3f5c",
+        "6176448a3de6a5df93c94bdf291e32b43147fa51e858b636dfaf5510089c9baf",
+        "5017714ddf60d6c46d591ea80c41d28d773a2a23c37eafd44376e08039e65151",
+        "4ac1d4d09336e1412f2916cc8a4ea9bdee105ac414f2e3689fa0bc48c92f59d2",
+        "dff1a78efba04254afadd4b305ffc2b3df175ea2f183ac71d0780957cbe2180e",
+        "e4b9cf03729c37685338a98d7f7eb6ad8a9463feb3398fb89227f8ce5bc71cfe",
+        "4b3d31b9ff11479454688c67aee653eeda4765a8b9300cd6d5e3435b4a21d040",
+        "f280ffa81917bb063b1f956a2eb5617a71c4f23a54192a894695fa2cf6690e8b",
+        "41069285cf0ae8067f95221028f061554d1d39e7e3146a37cfa94487dd0a0cd6",
+        "e165013d0c96aefd3b174813a644aabb8a96eff89a5731dac76bb03d7bc1a16a",
+        "415086626a3b2632cf5a505f1cd389c4c29989b66cb97ccc99d188a7f25c9ea0",
+        "41247667d0d262a2343e312059c7e32e3a1ed60f1c22dd344e5a1fa55e4363a2",
+        "4f923acefc6270238cfe16e5c0cb5f009defdd4ca2013dab76bf01ae27166f1f",
+        "5ac385a806567a01d4cd8152412c740da52ce36d449a349d84feb3bf40b2481b",
+        "8bc6b1b2a14b99c28f86bcd97e8cce878e23f7d178b8042e9b280658feece798",
+        "5da2cadea8cb792b9f9723875eaa3d86486f487922aa7509bd7cefc705445f1b"
+      ],
+      "arms": {
+        "count": {
+          "ordinary_train_loss_nats": 10.399166107177734,
+          "probe_initial_loss_nats": 10.39735221862793,
+          "first_order_prediction_nats_per_token": 3.8115303963422775e-06,
+          "observed_auxiliary_minus_ordinary_probe_loss_nats_per_token": 4.76837158203125e-06,
+          "taylor_remainder_nats_per_token": 9.568411856889725e-07,
+          "curvature_bound_nats_per_token": 6.653540527050463e-06,
+          "bound_covers_remainder": true,
+          "bound_certified": false,
+          "prediction_sign_matches": true,
+          "certified_sign_correct": true,
+          "gradient_norms": {
+            "ordinary": 1.4419516324996948,
+            "auxiliary": 0.7209815382957458,
+            "probe": 0.5681556463241577
+          },
+          "hidden_max_squared_norm": 256.0000305175781
+        },
+        "uniform": {
+          "ordinary_train_loss_nats": 10.399166107177734,
+          "probe_initial_loss_nats": 10.39735221862793,
+          "first_order_prediction_nats_per_token": 3.8141682744026186e-06,
+          "observed_auxiliary_minus_ordinary_probe_loss_nats_per_token": 4.76837158203125e-06,
+          "taylor_remainder_nats_per_token": 9.542033076286314e-07,
+          "curvature_bound_nats_per_token": 6.653519927682773e-06,
+          "bound_covers_remainder": true,
+          "bound_certified": false,
+          "prediction_sign_matches": true,
+          "certified_sign_correct": true,
+          "gradient_norms": {
+            "ordinary": 1.4419516324996948,
+            "auxiliary": 0.720975935459137,
+            "probe": 0.5681556463241577
+          },
+          "hidden_max_squared_norm": 256.0000305175781
+        }
+      }
+    },
+    {
+      "seed": 713061,
+      "train_row_group": 25,
+      "train_hashes": [
+        "8c1f8bf456fbd8e19f2269640c0cef8e4f2c73f14e41d995faf6c0249da5201e",
+        "5151c608312ffdb8f2164970871a9efefffa96d86f05c8094ad2a72dfbc720ae",
+        "ce450439f88d15cdc966449d80aa9518cd8da6e0d14081ef242ac86c4167eaf4",
+        "6774ecd17ae585bea4a01ce3a2ed2ad7599ee6b398a583394a16dfeccc959fa7"
+      ],
+      "probe_hashes": [
+        "1c7d8ff54e7cb601b3b488e3b2d85b44e08571ca5522ded70cbc3ff86d3b3f5c",
+        "6176448a3de6a5df93c94bdf291e32b43147fa51e858b636dfaf5510089c9baf",
+        "5017714ddf60d6c46d591ea80c41d28d773a2a23c37eafd44376e08039e65151",
+        "4ac1d4d09336e1412f2916cc8a4ea9bdee105ac414f2e3689fa0bc48c92f59d2",
+        "dff1a78efba04254afadd4b305ffc2b3df175ea2f183ac71d0780957cbe2180e",
+        "e4b9cf03729c37685338a98d7f7eb6ad8a9463feb3398fb89227f8ce5bc71cfe",
+        "4b3d31b9ff11479454688c67aee653eeda4765a8b9300cd6d5e3435b4a21d040",
+        "f280ffa81917bb063b1f956a2eb5617a71c4f23a54192a894695fa2cf6690e8b",
+        "41069285cf0ae8067f95221028f061554d1d39e7e3146a37cfa94487dd0a0cd6",
+        "e165013d0c96aefd3b174813a644aabb8a96eff89a5731dac76bb03d7bc1a16a",
+        "415086626a3b2632cf5a505f1cd389c4c29989b66cb97ccc99d188a7f25c9ea0",
+        "41247667d0d262a2343e312059c7e32e3a1ed60f1c22dd344e5a1fa55e4363a2",
+        "4f923acefc6270238cfe16e5c0cb5f009defdd4ca2013dab76bf01ae27166f1f",
+        "5ac385a806567a01d4cd8152412c740da52ce36d449a349d84feb3bf40b2481b",
+        "8bc6b1b2a14b99c28f86bcd97e8cce878e23f7d178b8042e9b280658feece798",
+        "5da2cadea8cb792b9f9723875eaa3d86486f487922aa7509bd7cefc705445f1b"
+      ],
+      "arms": {
+        "count": {
+          "ordinary_train_loss_nats": 10.396526336669922,
+          "probe_initial_loss_nats": 10.398736953735352,
+          "first_order_prediction_nats_per_token": 1.941545307636261e-06,
+          "observed_auxiliary_minus_ordinary_probe_loss_nats_per_token": 1.9073486328125e-06,
+          "taylor_remainder_nats_per_token": -3.4196674823761174e-08,
+          "curvature_bound_nats_per_token": 6.5132007105825325e-06,
+          "bound_covers_remainder": true,
+          "bound_certified": false,
+          "prediction_sign_matches": true,
+          "certified_sign_correct": true,
+          "gradient_norms": {
+            "ordinary": 1.426655888557434,
+            "auxiliary": 0.7133520245552063,
+            "probe": 0.569754421710968
+          },
+          "hidden_max_squared_norm": 256.00006103515625
+        },
+        "uniform": {
+          "ordinary_train_loss_nats": 10.396526336669922,
+          "probe_initial_loss_nats": 10.398736953735352,
+          "first_order_prediction_nats_per_token": 1.9461454823613166e-06,
+          "observed_auxiliary_minus_ordinary_probe_loss_nats_per_token": 1.9073486328125e-06,
+          "taylor_remainder_nats_per_token": -3.8796849548816636e-08,
+          "curvature_bound_nats_per_token": 6.513112362172797e-06,
+          "bound_covers_remainder": true,
+          "bound_certified": false,
+          "prediction_sign_matches": true,
+          "certified_sign_correct": true,
+          "gradient_norms": {
+            "ordinary": 1.426655888557434,
+            "auxiliary": 0.7133278846740723,
+            "probe": 0.569754421710968
+          },
+          "hidden_max_squared_norm": 256.00006103515625
+        }
+      }
+    },
+    {
+      "seed": 713062,
+      "train_row_group": 26,
+      "train_hashes": [
+        "4cfd3fc264b428e8f6f1c3b0e22829cd0759f5a730ad7354c74d4a360b53dda5",
+        "aa5b2c6a5d13f6f36b9f3cdff0d68e7b13833b456b0c0d5efa8b6f564d42eef4",
+        "e9d89c85f26ffa609d077f375007031e2b35c4dff27e5b5d53808927e770ec99",
+        "06e1b0d56fe42cc465e55325ac764284f8109769f890e38019e208f197cff62c"
+      ],
+      "probe_hashes": [
+        "1c7d8ff54e7cb601b3b488e3b2d85b44e08571ca5522ded70cbc3ff86d3b3f5c",
+        "6176448a3de6a5df93c94bdf291e32b43147fa51e858b636dfaf5510089c9baf",
+        "5017714ddf60d6c46d591ea80c41d28d773a2a23c37eafd44376e08039e65151",
+        "4ac1d4d09336e1412f2916cc8a4ea9bdee105ac414f2e3689fa0bc48c92f59d2",
+        "dff1a78efba04254afadd4b305ffc2b3df175ea2f183ac71d0780957cbe2180e",
+        "e4b9cf03729c37685338a98d7f7eb6ad8a9463feb3398fb89227f8ce5bc71cfe",
+        "4b3d31b9ff11479454688c67aee653eeda4765a8b9300cd6d5e3435b4a21d040",
+        "f280ffa81917bb063b1f956a2eb5617a71c4f23a54192a894695fa2cf6690e8b",
+        "41069285cf0ae8067f95221028f061554d1d39e7e3146a37cfa94487dd0a0cd6",
+        "e165013d0c96aefd3b174813a644aabb8a96eff89a5731dac76bb03d7bc1a16a",
+        "415086626a3b2632cf5a505f1cd389c4c29989b66cb97ccc99d188a7f25c9ea0",
+        "41247667d0d262a2343e312059c7e32e3a1ed60f1c22dd344e5a1fa55e4363a2",
+        "4f923acefc6270238cfe16e5c0cb5f009defdd4ca2013dab76bf01ae27166f1f",
+        "5ac385a806567a01d4cd8152412c740da52ce36d449a349d84feb3bf40b2481b",
+        "8bc6b1b2a14b99c28f86bcd97e8cce878e23f7d178b8042e9b280658feece798",
+        "5da2cadea8cb792b9f9723875eaa3d86486f487922aa7509bd7cefc705445f1b"
+      ],
+      "arms": {
+        "count": {
+          "ordinary_train_loss_nats": 10.396563529968262,
+          "probe_initial_loss_nats": 10.398238182067871,
+          "first_order_prediction_nats_per_token": 2.7416506782174113e-06,
+          "observed_auxiliary_minus_ordinary_probe_loss_nats_per_token": 3.814697265625e-06,
+          "taylor_remainder_nats_per_token": 1.0730465874075887e-06,
+          "curvature_bound_nats_per_token": 8.063314758136949e-06,
+          "bound_covers_remainder": true,
+          "bound_certified": false,
+          "prediction_sign_matches": true,
+          "certified_sign_correct": true,
+          "gradient_norms": {
+            "ordinary": 1.5873713493347168,
+            "auxiliary": 0.7937151789665222,
+            "probe": 0.5658265352249146
+          },
+          "hidden_max_squared_norm": 256.00006103515625
+        },
+        "uniform": {
+          "ordinary_train_loss_nats": 10.396563529968262,
+          "probe_initial_loss_nats": 10.398238182067871,
+          "first_order_prediction_nats_per_token": 2.751351706683636e-06,
+          "observed_auxiliary_minus_ordinary_probe_loss_nats_per_token": 3.814697265625e-06,
+          "taylor_remainder_nats_per_token": 1.063345558941364e-06,
+          "curvature_bound_nats_per_token": 8.063194824026322e-06,
+          "bound_covers_remainder": true,
+          "bound_certified": false,
+          "prediction_sign_matches": true,
+          "certified_sign_correct": true,
+          "gradient_norms": {
+            "ordinary": 1.5873713493347168,
+            "auxiliary": 0.7936856746673584,
+            "probe": 0.5658265352249146
+          },
+          "hidden_max_squared_norm": 256.00006103515625
+        }
+      }
+    }
+  ],
+  "controls": {
+    "same_initialized_model_per_seed": true,
+    "matched_train_batch": true,
+    "disjoint_train_probe_text": true,
+    "uniform_auxiliary_arm": true,
+    "curvature_bound_checked": true
+  }
+}
