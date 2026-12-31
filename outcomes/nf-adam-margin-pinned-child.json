@@ -1,0 +1,15 @@
+{
+  "plan_sha256": "d0b06a3c66aa7d89900266e98fb2d847de3b3c8858d9f26ef20d3c4c425b9feb",
+  "revision": "c0170664b335c359146435d125d2aa05ea1a61cb",
+  "observations": "One corrected reserved run completed on seeds 76201-76203. The scalar control passed; each of six coverage cells failed the 0.80 gate. No real optimizer steps or update values were inspected.",
+  "mechanism": "The path-based pin call fixed import setup. Direct zero-origin scalar AdamW agrees with the 80-digit update within the frozen FP32 budget, while the near-unit subtraction control shows larger error. Real model gradients do not satisfy the required coverage rate under the fixed same-sign, 9-epsilon and delta criteria.",
+  "quality": "Inconclusive for the combined forecast. The scalar backend control passed, but all six real coverage cells failed. This does not refute the conditional bound and supports no update claim.",
+  "cost": "One local CPU launch; one pre-freeze throwaway pilot. No downloads, training, or reserved update steps.",
+  "decision": "inconclusive",
+  "limits": "One pinned model revision, PyTorch 2.9.1 CPU, one target tensor, three reserved seeds and two tile widths. No optimizer update comparison, tensor-wide guarantee, quality, runtime or generalization result.",
+  "next": "Stop this regime. Any changed coverage threshold or gradient regime needs a separate child and forecast before measurement. Do not inspect updates from this run.",
+  "evidence": [
+    "studies/nf-adam-margin-pinned-child/evidence.json",
+    "studies/nf-adam-margin-pinned-child/notes.md"
+  ]
+}

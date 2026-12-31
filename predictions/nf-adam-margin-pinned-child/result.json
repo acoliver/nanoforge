@@ -1,0 +1,10 @@
+{
+  "id": "nf-adam-margin-pinned-child",
+  "forecast_commit": "e5e29750c21e638befedbb9a2326de2f80bc0f2d",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "Scalar direct-update error 1.3038516e-11 passed its 5.7220459e-9 budget, and the near-unit subtraction negative control lost more precision. Corrected pinned imports and Forge schema passed. Reserved coverage across six seed/width cells was 0.0193\u20130.0969, below 0.80 in every cell; no model updates were inspected.",
+  "value": 0,
+  "evidence": "studies/nf-adam-margin-pinned-child/evidence.json",
+  "evidence_sha256": "43eec934502676c5c46b7f53a48a1fc591a24713e64a40f0ac21672529d5ab0e"
+}
