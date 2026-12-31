@@ -422,7 +422,7 @@ FP32 versus FP64 synthetic diagnostics came later; the failed checkpoint row sum
 
 **Next.** Use only a separately forecast child if a specific adapter fix is justified; otherwise close the question inconclusively.
 
-[neighbor-fit-update256-frozen-head.json](../plans/neighbor-fit-update256-frozen-head.json) · [result.json](../predictions/neighbor-fit-update256-frozen-head/result.json) · [neighbor-fit-update256-frozen-head.json](../outcomes/neighbor-fit-update256-frozen-head.json) · [neighbor-fit-update256-frozen-head.md](../reports/neighbor-fit-update256-frozen-head.md) · [neighbor-fit-update256-frozen-head.md](../reports/neighbor-fit-update256-frozen-head.md)
+[neighbor-fit-update256-frozen-head.json](../plans/neighbor-fit-update256-frozen-head.json) · [result.json](../predictions/neighbor-fit-update256-frozen-head/result.json) · [neighbor-fit-update256-frozen-head.json](../outcomes/neighbor-fit-update256-frozen-head.json) · [neighbor-fit-update256-frozen-head.md](../reports/neighbor-fit-update256-frozen-head.md)
 
 ## neighbor-fit-update256-fp64-child-result · audit
 

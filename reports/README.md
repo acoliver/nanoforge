@@ -5,6 +5,9 @@ Reports summarize observed work and link to its immutable machine records. Do no
 ## Current reports
 
 - [Queue integration inventory](nf-queue-20261231.md): links the published study records, outcomes, reports, model notes, retrospectives, and outstanding boundaries from the 829382b register through this integration.
+- [Count-unigram objective](count-unigram-objective.md): matched four-arm d4 screen with a forecast hit, paired-document interval, and no conditional-teacher promotion claim.
+- [Update-256 neighbor FP64 child](neighbor-fit-update256-fp64-child.md): synthetic and disposable adapter checks passed, but the only reserved launch timed out before measurement; no BPB result or forecast credit.
+- [Synthetic N08 production parity preflight](n08-production-parity-preflight.md): deterministic toy tensor checks only; no N08 checkpoint, Q2 reproduction, or performance measurement.
 - [Gradient interference probe](gradient-interference-probe.md): a one-step output-head screen hit the positive threshold side, but the transported magnitude missed by about 2,365x and no sign was certified by the curvature bound.
 - [Neighbor-fit fresh-window result](neighbor-fit-fresh-window.md): valid group-48 measurement stopped after fitted neighbors scored worse than counts; the preceding group-49 failure remains inconclusive.
 - [Q1 decoder correctness trace](calm-decoder-q1.md): exact pinned helper execution found concept target alignment and speculative counter/emission discrepancies, with no predictive or throughput claim.

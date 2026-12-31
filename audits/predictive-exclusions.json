@@ -4,5 +4,17 @@
     "reason": "Descriptive replay only, excluded from predictive credit. The plan reuses seeds 713041–713043 and the identical train and heldout row-group selectors from count-teacher-special-byte-child, and the published BPB measurements match at displayed precision, with only final-digit differences in raw aggregates. Prior record: commit 944f1cb58bd676879d605b67529a00672cede44f.",
     "evidence": "studies/count-teacher-special-byte-valid-child/evidence.json; studies/count-teacher-special-byte-valid-child/preflight.json; studies/count-teacher-special-byte-child/evidence.json; studies/count-teacher-special-byte-child/preflight.json",
     "prior_commit": "944f1cb58bd676879d605b67529a00672cede44f"
+  },
+  {
+    "id": "neighbor-fit-update256-fp64-child",
+    "reason": "No predictive credit: the published child forecast predates the current Lean-linked forecast schema and has no Lean source or digest. Do not retrofit a proof link or score after the child launch. The outcome remains inconclusive because its sole launch timed out without measurement.",
+    "evidence": "predictions/neighbor-fit-update256-fp64-child/forecast.json; outcomes/neighbor-fit-update256-fp64-child.json; runs/loop/neighbor-fit-update256-fp64-child.json",
+    "prior_commit": "b3c8dc6915bd0b6455ceab54746dd606f700cbb0"
+  },
+  {
+    "id": "neighbor-fit-update256-frozen-head",
+    "reason": "No predictive credit: the retained forecast was followed by a legacy result record that does not satisfy the current result schema, and the underlying launch stopped before scoring. The normalization failure is inconclusive; do not reconstruct a score from the adapter exception.",
+    "evidence": "predictions/neighbor-fit-update256-frozen-head/result.json; outcomes/neighbor-fit-update256-frozen-head.json; reports/neighbor-fit-update256-frozen-head.md",
+    "prior_commit": "89b79b4fe98f10412962187f1a494add5f8a87aa"
   }
 ]
