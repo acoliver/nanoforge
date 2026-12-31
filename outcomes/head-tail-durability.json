@@ -1,0 +1,15 @@
+{
+  "plan_sha256": "f82a82482aba48ce16e799ae9d3c55a7c02f5f76e2b166f3fdc802dff02ac90a",
+  "revision": "bdeb84c78a1d683b4fe11654ce26895025811483",
+  "observations": "Not run. The reserved labels 3111–3113 had already been measured in the earlier head-tail screen, so they are not fresh holdout seeds. No comparison was run under this queued plan and no observation is attributed to it.",
+  "mechanism": "Inconclusive because the claimed prospective holdout was not untouched. The earlier reused-seed measurements remain available only as empirical prior evidence; they do not validate or test this plan.",
+  "quality": "No new quality measurement. The existing data are synthetic CPU fixtures and do not assess language-model learning.",
+  "cost": "No new experiment cost or timing was measured.",
+  "decision": "inconclusive",
+  "limits": "The frozen claim and thresholds are unchanged. Labels 3111–3113 are excluded from any prospective child; the old plan was not executed.",
+  "next": "Use a separately named child from the current HEAD, state a new holdout and freeze its prior, mathematical forecast, harness and controls before any reserved comparison. Do not profile.",
+  "evidence": [
+    "studies/head-tail/cpu.json",
+    "plans/head-tail-durability.json"
+  ]
+}
