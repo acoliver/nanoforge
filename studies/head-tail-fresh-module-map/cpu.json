@@ -1,0 +1,71 @@
+{
+  "torch": "2.9.1",
+  "device": "cpu",
+  "threads": 1,
+  "status": "valid_gate_miss",
+  "seeds": [
+    5111,
+    5112,
+    5113
+  ],
+  "rows": [
+    {
+      "seed": 5111,
+      "tile": 64,
+      "step": 1,
+      "values": {
+        "loss": 4.76837158203125e-07,
+        "gradient": 2.9802322387695312e-08,
+        "parameter": 0.002288034651428461,
+        "optimizer_state": 3.3527612686157227e-08,
+        "logits_second_input": 0.004798084497451782
+      },
+      "first_gradient_tensor": "lm_head.weight",
+      "parameter_tensor": "lm_head.weight",
+      "optimizer_tensor": "optimizer.state.9.second_momentum_buffer",
+      "finite": true,
+      "normalized_violation_ratio": 11.440173257142305
+    }
+  ],
+  "controls": {
+    "dense_repeat": 0.0,
+    "omitted_class_129_gap": 0.0038957595825195312,
+    "single_tile_loss_gap": 4.76837158203125e-07,
+    "injected_gradient_change": 0.34716010093688965,
+    "group_kind": "adamw",
+    "all_ignored_sequence_with_valid_peer": true,
+    "inputs_shape": [
+      2,
+      16
+    ],
+    "labels_shape": [
+      2,
+      16
+    ],
+    "logits_shape": [
+      2,
+      16,
+      257
+    ],
+    "configured_vocab": 257,
+    "output_vocab": 257
+  },
+  "first_miss": {
+    "seed": 5111,
+    "tile": 64,
+    "step": 1,
+    "values": {
+      "loss": 4.76837158203125e-07,
+      "gradient": 2.9802322387695312e-08,
+      "parameter": 0.002288034651428461,
+      "optimizer_state": 3.3527612686157227e-08,
+      "logits_second_input": 0.004798084497451782
+    },
+    "first_gradient_tensor": "lm_head.weight",
+    "parameter_tensor": "lm_head.weight",
+    "optimizer_tensor": "optimizer.state.9.second_momentum_buffer",
+    "finite": true,
+    "normalized_violation_ratio": 11.440173257142305,
+    "category": "parameter"
+  }
+}
