@@ -1,0 +1,9 @@
+{
+  "id": "neighbor-fit-update256-frozen-head",
+  "empirical_prior": "The latest valid update-160 full-support comparison on group 48 measured -0.034683738 BPB for fitted-neighbor transfer versus counts, with all registered controls valid. An earlier neighbor-fit run stopped as an adapter defect, and the retired update-256 prior had no score. This one-point checkpoint result favors a negative, strongly shrunk estimate for a new update-256 frozen-head mapping; it does not establish a general training effect.",
+  "prior_value": -0.005,
+  "metric": "Heldout BPB gain = strongest valid matched control BPB minus frozen-head neighbor-reconstruction BPB; positive favors reconstruction.",
+  "threshold": 0.005,
+  "expected_side": "below",
+  "control": "Valid matching split hashes and zero exact-text overlap; frozen checkpoint adapter parity; all methods normalized on full support; same positive-byte labels and calibration; finite mapping outputs; controls include dense, direct counts, ridge, similarity and shuffled graph."
+}
