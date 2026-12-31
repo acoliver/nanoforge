@@ -1,0 +1,10 @@
+{
+  "id": "actual-batch-row-trace-series",
+  "prior_commit": "8a4a16bbbeef555eebc095414d7e0fa37ca93db4",
+  "forecast_value": 1,
+  "measurement": "Unique deferred logical row-state transitions replayed across the 64 sequential 8192-token batches and final flush, counted once per (table,row,optimizer step); unit row-step.",
+  "lean": "studies/actual-batch-row-trace-series/RowTraceSeries.lean#active_idle_active_replay_is_dense",
+  "lean_sha256": "31768751871adab9832ad7f570c413c43c18dbe7d50b7247ed0db31f7504c230",
+  "scope": "The forecast is the minimum positive integer under the data conjecture that at least one row absent from the first batch appears later. The theorem proves only that a missed schedule is replayed for exact state; it does not prove real batch activity. The empirical prior 0.0 was a different synthetic state-error metric and is not comparable to this count. Full flush is charged. No eliminated work, timing, or speed is predicted.",
+  "assumptions": "Pinned local loader emits exactly 64 consecutive 16x512 training batches; all input/value tables use the batch input token IDs; one batch is one row-state schedule step; row activation is deduplicated within each batch; all observed rows are flushed at the end. Initial embedding parameters are not assumed zero. Positive embedding/value weight decay and optimizer schedules mean zero-gradient transitions cannot be called identity without an explicit proof. The real-data premise is a forecasted empirical assumption, not a Lean result."
+}
