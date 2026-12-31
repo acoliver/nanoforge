@@ -435,3 +435,15 @@ The artificial arithmetic does not establish the parent checkpoint's failed row 
 **Next.** Close without another launch. Any new comparison requires a changed frozen plan and forecast and untouched evaluation data.
 
 [neighbor-fit-update256-fp64-child.json](../plans/neighbor-fit-update256-fp64-child.json) · [forecast.json](../predictions/neighbor-fit-update256-fp64-child/forecast.json) · [neighbor-fit-update256-fp64-child.json](../outcomes/neighbor-fit-update256-fp64-child.json) · [neighbor-fit-update256-fp64-child.json](../runs/loop/neighbor-fit-update256-fp64-child.json) · [notes.md](neighbor-fit-update256-fp64-child/notes.md) · [neighbor-fit-update256-fp64-child.md](../reports/neighbor-fit-update256-fp64-child.md) · [neighbor-fit-update256-fp64-child.md](../retrospectives/neighbor-fit-update256-fp64-child.md)
+
+## q2-reproduction-closeout · audit
+
+**A one-shot replay from frozen source 13ab264 reproduces the stored Q2 arrays within the frozen parity gates.**
+
+The run timed out after calibration progress 1024/1024 and last reported evaluation progress 64/512, not an exact count. The supervisor marked failure and exited 1. Split and exclusion records match reference; reconstructed heads have a fingerprint only. NLL arrays and parity are missing, so no numerical comparison was possible. The post-run CPU decision was 'uncertain process command line'; no child or timing result exists.
+
+Inconclusive with no forecast credit. No evidence establishes CPU contention or a clean host, and the head fingerprint makes no claim about array contents.
+
+**Next.** Do not retry. Keep static as comparator and Q5 blocked.
+
+[evidence.json](q2-reproduction-closeout/evidence.json) · [q2-reproduction-closeout.md](../reports/q2-reproduction-closeout.md) · [q2-reproduction-closeout.md](../retrospectives/q2-reproduction-closeout.md)

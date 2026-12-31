@@ -1,5 +1,9 @@
 # Q2 reproduction plan
 
+## Closeout
+
+The one-shot replay and post-run CPU preflight are closed inconclusive, with no forecast credit and no retry. No numerical parity comparison was possible. See the [closeout report](q2-reproduction-closeout.md), [compact evidence](../studies/q2-reproduction-closeout/evidence.json), and [retrospective](../retrospectives/q2-reproduction-closeout.md). Static remains the comparator; Q5 remains blocked.
+
 Reproduce Intel 08 (38fe854), nested scorer only. The [fixture](readout-folded-path.md) used 50,304 outputs. The step 256 manifest specifies 32,768. Use the archived scorer's default MPS float32 profile and its CPU ridge and scoring code. The training manifest also names MPS. Neither record proves the historical invocation or bitwise recovery of missing tensors.
 
 Run [q2_replay.py](../tools/q2_replay.py) once with a new output directory under external TMPDIR. Allow 14,400 seconds on the local 128 GiB Mac with at least 16 GiB free disk. Require the archived ordered split and exclusions before loading weights. Fit once on 1,024 calibration documents and persist transforms, penalties and heads before evaluation. No pilot scoring, backbone updates, tuning, fresh rows or timing comparison.

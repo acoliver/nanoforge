@@ -4,6 +4,7 @@ A retrospective explains prediction quality and process choices after the outcom
 
 ## Current
 
+- [Q2 reproduction closeout](q2-reproduction-closeout.md): reviews the timeout, missing parity outputs, blocked CPU preflight, and no-retry disposition.
 - [Forecast review 03](forecast-review-03.md): the update-256 neighbor normalization/timeout records receive no predictive credit; the count-unigram screen is one hit with limits on seed generalization and conditional-teacher promotion.
 - [Forecast review 02](forecast-review-02.md): decisions 11–27, the count control mismatch, and the limits of the gradient and AdamW tests.
 

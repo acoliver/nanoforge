@@ -1,0 +1,40 @@
+{
+  "schema": "nanoforge.q2-reproduction-closeout.v1",
+  "source_revision": "13ab264",
+  "runtime_limit_seconds": 14400,
+  "replay": {
+    "terminal": "timeout",
+    "calibration_progress": "1024/1024",
+    "last_reported_evaluation_progress": "64/512",
+    "evaluation_count_exact": false,
+    "failure_marker": "Q2 FAILED",
+    "supervisor_exit": 1,
+    "missing_outputs": ["nll-arrays.npz", "parity.json"],
+    "numerical_parity_comparison_possible": false,
+    "closeout_verifier": "tools/q2_closeout.py",
+    "closeout_status": "failed",
+    "closeout_credit": false,
+    "closeout_reason": "supervisor reported failure"
+  },
+  "replay_integrity": {
+    "ordered_split_matches_reference": true,
+    "calibration_documents": 1024,
+    "evaluation_documents": 512,
+    "exclusion_records_match_reference": true,
+    "heads_sha256_fingerprint": "7a5b35aee466eeaa1c4778d0efeef871159126c74a83913afbb42e1e65ebc368",
+    "heads_contents_inspected": false
+  },
+  "post_run_cpu_preflight": {
+    "status": "blocked",
+    "decision": "uncertain process command line",
+    "contention_evidence": false,
+    "clean_host_evidence": false,
+    "child_launched": false,
+    "timing_result": false
+  },
+  "decision": "inconclusive",
+  "forecast_credit": false,
+  "retry_authorized": false,
+  "static_comparator": "retained",
+  "q5": "blocked"
+}
