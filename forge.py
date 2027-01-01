@@ -137,6 +137,37 @@ def queue_status(key, row, handoffs):
     return 'forecast frozen; execution requires manual review and explicit --run'
 
 
+def execution_prerequisite_status(key):
+    audit_path = Path('audits/execution-prerequisites.json')
+    if not audit_path.exists():
+        return None
+    prerequisites = read(audit_path)
+    if key not in prerequisites:
+        return None
+    prerequisite = prerequisites[key]
+    manifest = Path(prerequisite['manifest'])
+    approval = Path(prerequisite['approval'])
+    for path in (manifest, approval):
+        if not path.is_file():
+            return 'waiting for committed ' + str(path)
+        try:
+            committed_file(path)
+        except SystemExit:
+            return 'waiting for committed ' + str(path)
+    manifest_digest = digest(manifest)
+    approval_data = read(approval)
+    digest_field = prerequisite['manifest_digest_field']
+    reviewer = approval_data.get(prerequisite['reviewer_field'])
+    author = approval_data.get(prerequisite['author_field'])
+    if (approval_data.get(prerequisite['approved_field']) is not True
+            or approval_data.get(digest_field) != manifest_digest
+            or approval_data.get(prerequisite['independent_field']) is not True
+            or not isinstance(reviewer, str) or not reviewer.strip()
+            or not isinstance(author, str) or not author.strip() or reviewer == author):
+        return 'waiting for valid independent approval of exact ordered-identities.json digest'
+    return None
+
+
 def loop():
     rows = catalog()
     excluded_ids = set(predictions.audit_exclusions())
@@ -156,6 +187,9 @@ def loop():
         if row['state'] == 'open':
             continue
         status = queue_status(key, row, handoffs)
+        prerequisite = execution_prerequisite_status(key)
+        if prerequisite:
+            status += ' · ' + prerequisite
         print(f"  {key}: {status} · {row.get('claim', '')}")
 
     print('Prediction phase preflight and forecast scorecard:')
@@ -174,8 +208,12 @@ def loop():
             elif not forecast_path.exists():
                 pending.append((key, f'python3 forge.py forecast {key}'))
             elif not result_path.exists():
-                pending.append((key, f'Run only the frozen plan for {key}; commit evidence, then run '
-                                     f'`python3 forge.py adjudicate {key}`'))
+                prerequisite = execution_prerequisite_status(key)
+                if prerequisite:
+                    pending.append((key, 'waiting: ' + prerequisite))
+                else:
+                    pending.append((key, f'Run only the frozen plan for {key}; commit evidence, then run '
+                                         f'`python3 forge.py adjudicate {key}`'))
     if pending:
         print('Next prediction-stage actions:')
         for key, action in pending:
@@ -252,7 +290,12 @@ def run_queue(seconds, max_studies):
                   and key not in archived_ids and key not in excluded_ids and key not in handoffs
                   and Path('predictions', key, 'prior.json').is_file()
                   and Path('predictions', key, 'forecast.json').is_file()
+                  and execution_prerequisite_status(key) is None
                   and not Path('predictions', key, 'result.json').exists()]
+    waiting = [(key, execution_prerequisite_status(key)) for key, row in sorted(rows.items())
+               if row['state'] == 'planned' and execution_prerequisite_status(key) is not None]
+    for key, reason in waiting:
+        print(f'{key}: waiting; {reason}; no command launched.')
     launched = 0
     root = Path('runs/loop')
     for key, row in candidates:
@@ -356,7 +399,11 @@ def main():
                 continue
             if args.action == 'next':
                 exclusion = ' · excluded from predictive credit' if name in excluded_ids else ''
-                print(f"{r['state']:13} {name:24} {queue_status(name, r, handoffs)}{exclusion} · {r.get('claim', '')}")
+                status = queue_status(name, r, handoffs)
+                prerequisite = execution_prerequisite_status(name)
+                if prerequisite:
+                    status += ' · waiting: ' + prerequisite
+                print(f"{r['state']:13} {name:24} {status}{exclusion} · {r.get('claim', '')}")
             else:
                 print(f"{r['state']:13} {name:24} {r['claim']}")
     elif args.action == 'render':

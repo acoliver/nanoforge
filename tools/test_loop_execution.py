@@ -173,4 +173,80 @@ try:
 finally:
     temp.cleanup()
 
+temp, root, run, commit, ready = fixture()
+try:
+    ready(valid)
+    (root / 'audits/queue-handoffs.json').write_text(json.dumps({'bravo-study': 'fixture blocked'}) + '\n')
+    commit('block unrelated fixture study')
+    key = 'alpha-study'
+    manifest = root / 'studies/count-unigram-committed256/ordered-identities.json'
+    approval = root / 'studies/count-unigram-committed256/approval.json'
+    manifest.parent.mkdir(parents=True)
+    (root / 'audits/execution-prerequisites.json').write_text(json.dumps({key: {
+        'manifest': str(manifest.relative_to(root)), 'approval': str(approval.relative_to(root)),
+        'manifest_digest_field': 'manifest_sha256', 'approval_required': True,
+        'approved_field': 'approved', 'reviewer_field': 'reviewer',
+        'author_field': 'author', 'independent_field': 'independent',
+        'independent_reviewer_required': True}}) + '\n')
+
+    output = run(sys.executable, 'forge.py', 'next')
+    assert key in output and 'waiting for committed' in output
+    output = run(sys.executable, 'forge.py', 'loop')
+    assert key in output and 'waiting for committed' in output
+    assert 'Run only the frozen plan for ' + key not in output
+    output = run(sys.executable, 'forge.py', 'loop', '--run', '--seconds', '10', '--max-studies', '1')
+    assert key + ': waiting;' in output and 'Queue finished: 0 study(s) launched' in output, output
+    assert not (root / 'runs/loop/alpha-study.json').exists()
+
+    manifest.write_text('{"ordered_ids":["fixture"]}\n')
+    digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    approval.write_text(json.dumps({'approved': True, 'manifest_sha256': digest,
+                                    'independent': True, 'reviewer': 'Reviewer',
+                                    'author': 'Author'}) + '\n')
+    output = run(sys.executable, 'forge.py', 'next')
+    assert 'waiting for committed' in output
+    output = run(sys.executable, 'forge.py', 'loop', '--run', '--seconds', '10', '--max-studies', '1')
+    assert key + ': waiting;' in output
+    commit('commit prerequisite files')
+
+    manifest.write_text('{"ordered_ids":["tampered"]}\n')
+    output = run(sys.executable, 'forge.py', 'next')
+    assert 'waiting for committed' in output
+    commit('tamper manifest')
+    output = run(sys.executable, 'forge.py', 'loop')
+    assert 'waiting for valid independent approval' in output
+    output = run(sys.executable, 'forge.py', 'loop', '--run', '--seconds', '10', '--max-studies', '1')
+    assert key + ': waiting;' in output
+    assert not (root / 'runs/loop/alpha-study.json').exists()
+
+    digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    approval.write_text(json.dumps({'approved': False, 'manifest_sha256': digest,
+                                    'independent': True, 'reviewer': 'Reviewer',
+                                    'author': 'Author'}) + '\n')
+    commit('reject tampered manifest')
+    output = run(sys.executable, 'forge.py', 'next')
+    assert 'waiting for valid independent approval' in output
+
+    approval.write_text(json.dumps({'approved': True, 'manifest_sha256': digest,
+                                    'independent': True, 'reviewer': 'Author',
+                                    'author': 'Author'}) + '\n')
+    commit('reject self approval')
+    output = run(sys.executable, 'forge.py', 'next')
+    assert 'waiting for valid independent approval' in output
+
+    output = run(sys.executable, 'forge.py', 'loop', '--run', '--seconds', '10', '--max-studies', '1')
+    assert key + ': waiting;' in output
+    assert not (root / 'runs/loop/alpha-study.json').exists()
+
+    approval.write_text(json.dumps({'approved': True, 'manifest_sha256': digest,
+                                    'independent': True, 'reviewer': 'Reviewer',
+                                    'author': 'Author'}) + '\n')
+    commit('approve exact manifest')
+    output = run(sys.executable, 'forge.py', 'next')
+    assert key in output and 'waiting:' not in output
+    output = run(sys.executable, 'forge.py', 'loop', '--run', '--seconds', '10', '--max-studies', '1')
+    assert key + ': complete' in output
+finally:
+    temp.cleanup()
+
 print('Bounded execution loop checks passed')

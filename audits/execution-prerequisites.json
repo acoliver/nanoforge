@@ -1,0 +1,13 @@
+{
+  "count-unigram-committed256": {
+    "manifest": "studies/count-unigram-committed256/ordered-identities.json",
+    "approval": "studies/count-unigram-committed256/approval.json",
+    "manifest_digest_field": "manifest_sha256",
+    "approval_required": true,
+    "approved_field": "approved",
+    "reviewer_field": "reviewer",
+    "author_field": "author",
+    "independent_field": "independent",
+    "independent_reviewer_required": true
+  }
+}
