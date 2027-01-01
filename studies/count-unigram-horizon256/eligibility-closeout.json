@@ -1,0 +1,9 @@
+{
+  "study_id": "count-unigram-horizon256",
+  "disposition": "inconclusive",
+  "reason": "The committed eligibility implementation now requires a pre-provisioned external Ed25519 signer pair. The one-shot prerequisite is absent. The key-pair check runs before inventory, fingerprint verification, tokenizer access, candidate row reads, or model initialization. No candidate rows were read and no training started.",
+  "plan_language": "The frozen plan described ordered split digests as signed-off. The implementation imposed a more specific prerequisite: an already-provisioned private/public signer pair. That implementation constraint is the immediate blocker; the plan wording alone did not require a credential or external signing service.",
+  "measurement": "No eligibility census, candidate selection, forecast, BPB, cost, or numerical result exists. No zero-valued measurement is implied.",
+  "preservation": "The original plan and +0.003 prior remain unchanged. Groups 37 and 42 and seeds 77901, 77902, and 77903 are retired for this study and must not be reused.",
+  "scope": "This closeout records the prerequisite defined by committed code and the reported missing provisioned pair. It contains no key material, private data, local paths, or reserved-input contents."
+}

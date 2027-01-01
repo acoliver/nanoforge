@@ -1,0 +1,17 @@
+{
+  "plan_sha256": "882326c568b2d3d4e107fc9d098c3a26731f0ec54bc4ce5b7791edc38d58fbee",
+  "revision": "782b115a36d99cfab1e22f61c687c4de9e43be4c",
+  "observations": "The committed eligibility implementation requires a pre-provisioned external Ed25519 signer pair before it performs inventory or accesses candidate rows. The required pair was missing. This prerequisite stopped eligibility before any candidate rows were read and before model initialization or training.",
+  "mechanism": "Untested. No eligible split was constructed and no training comparison occurred.",
+  "quality": "No forecast and no numerical result exist. No BPB values, paired contrasts, intervals, or seed outcomes were observed.",
+  "cost": "No model-arm runtime or memory result exists. The eligibility step was not launched in this closeout.",
+  "decision": "inconclusive",
+  "limits": "The implementation-imposed prerequisite is a pre-provisioned signer pair. This is more specific than the frozen plan's 'signed-off' wording. Preserve the plan and prior unchanged. Retire groups 37 and 42 and seeds 77901-77903; do not retry this study. No key or real data was accessed.",
+  "next": "Use the distinct prospective count-unigram-committed256 child, with a revised approval contract that does not require credentials or an external signing service. Freeze its prior and complete protocol before predictive math, code, or data. No eligibility launch is authorized by this closeout.",
+  "evidence": [
+    "plans/count-unigram-horizon256.json",
+    "predictions/count-unigram-horizon256/prior.json",
+    "tools/horizon_split.py",
+    "studies/count-unigram-horizon256/eligibility-closeout.json"
+  ]
+}
