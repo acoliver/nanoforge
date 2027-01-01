@@ -1,0 +1,93 @@
+import math
+import random
+import sys
+import unittest
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import count_unigram_committed256 as driver
+
+
+class Committed256DriverTests(unittest.TestCase):
+    def test_unigram_prior_has_total_pseudocount_half(self):
+        q = driver.unigram_distribution({2: 2, 7: 1}, 8)
+        expected = torch.full((8,), .5 / 8 / 3.5)
+        expected[2] += 2 / 3.5
+        expected[7] += 1 / 3.5
+        self.assertTrue(torch.allclose(q, expected, atol=1e-7, rtol=0))
+        self.assertAlmostEqual(float(q.sum()), 1.0, places=7)
+
+    def test_production_bypass_is_none_and_uniform_target_is_exact(self):
+        labels = torch.tensor([[1, 2]], dtype=torch.long)
+        self.assertIsNone(driver.target_for('ordinary', {}, labels, 4))
+        self.assertIsNone(driver.target_for('unigram', {3: 9}, labels, 4, weight=0))
+        expected = .5 * F.one_hot(labels, 4).float() + .125
+        self.assertTrue(torch.equal(driver.target_for('uniform', {}, labels, 4), expected))
+
+    def test_invalid_controls_fail_closed(self):
+        labels = torch.tensor([[1]], dtype=torch.long)
+        for counts in ({4: 1}, {-1: 1}, {1: -1}):
+            with self.assertRaisesRegex(RuntimeError, 'count state'):
+                driver.unigram_distribution(counts, 4)
+        for arm, weight in (('bad', .5), ('unigram', 1.1)):
+            with self.assertRaises(RuntimeError):
+                driver.target_for(arm, {}, labels, 4, weight)
+        for q in (torch.tensor([[float('nan'), 0.]]), torch.tensor([[-.1, 1.1]]), torch.tensor([[.2, .2]])):
+            with self.assertRaisesRegex(RuntimeError, 'invalid teacher distribution'):
+                driver.validate_distribution(q)
+
+    def test_document_bytes_exclude_zero_byte_special_labels(self):
+        table = torch.tensor([0, 1, 2, 0])
+        driver.validate_token_bytes(table, 4, {0, 3})
+        bpb, bits, byte_count = driver.model_only_bpb(torch.tensor([100., 2., 8., 50.]),
+                                                       torch.tensor([0, 1, 2, 3]), table)
+        self.assertEqual(byte_count, 3)
+        self.assertTrue(math.isclose(bits, 10 / math.log(2), rel_tol=0, abs_tol=1e-12))
+        self.assertTrue(math.isclose(bpb, bits / 3, rel_tol=0, abs_tol=1e-12))
+
+    def test_pairing_denominators_and_two_bootstrap_contrasts(self):
+        arms = {name: [{'document_id': index, 'bits': float(i + index), 'bytes': 1 + index % 2} for index in range(4)]
+                for name, i in (('ordinary', 3), ('unigram', 1), ('uniform', 2))}
+        interval = driver.paired_bootstrap(arms)
+        self.assertEqual(set(interval), {'ordinary_minus_unigram', 'uniform_minus_unigram'})
+        self.assertEqual(len(interval['ordinary_minus_unigram']), 2)
+        arms['uniform'][0]['bytes'] += 1
+        with self.assertRaisesRegex(RuntimeError, 'different document IDs or byte denominators'):
+            driver.paired_bootstrap(arms)
+        arms['uniform'][0]['bytes'] -= 1
+        arms['uniform'].pop()
+        with self.assertRaisesRegex(RuntimeError, 'identical'):
+            driver.paired_bootstrap(arms)
+
+    def test_balanced_order_and_adapter_contract(self):
+        orders = driver.latin_orders()
+        self.assertEqual(set(orders), set(driver.SEEDS))
+        self.assertEqual({tuple(sorted(order)) for order in orders.values()}, {tuple(sorted(driver.ARMS))})
+        self.assertTrue(driver.validate_adapter())
+        self.assertEqual(set(driver.adapter_payload({'metric': 'x', 'value': 1, 'unit': 'BPB'})),
+                         {'status', 'controls_valid', 'measurement'})
+
+    def test_window_count_and_teacher_free_scoring_boundary(self):
+        train = torch.arange(512 * 65, dtype=torch.long).reshape(512, 65) % 17
+        windows = driver.windows_from_split(train, 78101)
+        self.assertEqual(len(windows), 256)
+        self.assertEqual(tuple(windows[0][0].shape), (2, 64))
+        self.assertTrue(torch.equal(windows[0][0][:, 1:], windows[0][1][:, :-1]))
+        order = list(range(512))
+        random.Random(78101).shuffle(order)
+        expected_docs = train[order[:2]]
+        self.assertTrue(torch.equal(windows[0][0], expected_docs[:, :-1]))
+        self.assertTrue(torch.equal(windows[0][1], expected_docs[:, 1:]))
+        model = torch.nn.Sequential(torch.nn.Embedding(17, 6), torch.nn.Linear(6, 17))
+        heldout = [torch.arange(65, dtype=torch.long) % 17 for _ in range(2)]
+        bytes_table = torch.ones(17, dtype=torch.long)
+        rows = driver.score_model(model, heldout, bytes_table, 17, 'cpu', expected_documents=2)
+        self.assertEqual([row['document_id'] for row in rows], [0, 1])
+        self.assertTrue(all(row['bytes'] == 64 for row in rows))
+
+
+if __name__ == '__main__':
+    unittest.main()
