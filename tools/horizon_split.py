@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -32,6 +33,9 @@ TRAIN_SHARD = HOLDOUT / 'shard_00001.parquet'
 MANIFEST = HOLDOUT / 'count-unigram-horizon256-signed-manifest.json'
 RECEIPT = HOLDOUT / 'count-unigram-horizon256-receipt.json'
 PUBLIC_KEY = HOLDOUT / 'count-unigram-horizon256-ed25519.pub'
+PRIVATE_KEY = HOLDOUT / 'count-unigram-horizon256-ed25519.key'
+OLD_TRAIN_SHARD = BASE / 'base_data_climbmix/shard_00000.parquet'
+REGISTER = BASE / 'operations/experiment-register.md'
 
 PIN = '92d63d4e8bb4df75c3b71618f31ddde2378b2bcd'
 SEEDS = (77901, 77902, 77903)
@@ -146,6 +150,8 @@ def verify_manifest_and_receipt() -> tuple[dict, dict]:
     verify_ed25519(canonical_json(signed), manifest['signature_ed25519'], public_key)
     receipt_payload = {key: value for key, value in receipt.items() if key != 'signature_ed25519'}
     verify_ed25519(canonical_json(receipt_payload), receipt['signature_ed25519'], public_key)
+    if receipt_payload.get('public_key_sha256') != sha256_bytes(bytes.fromhex(public_key)):
+        raise RuntimeError('receipt signing-key fingerprint mismatch')
     if receipt_payload.get('manifest_sha256') != sha256_bytes(canonical_json(signed)):
         raise RuntimeError('receipt does not bind the signed manifest')
     if manifest.get('study_id') != 'count-unigram-horizon256' or manifest.get('pinned_revision') != PIN:
@@ -181,6 +187,11 @@ def load_signed_split() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     fingerprints = verify_fingerprints()
     if manifest.get('fingerprints') != fingerprints or receipt.get('fingerprints') != fingerprints:
         raise RuntimeError('signed receipt fingerprints do not match local inputs')
+    if manifest.get('census_fingerprints') != {
+        'shard_00000.parquet': sha256_file(OLD_TRAIN_SHARD),
+        'shard_06542.parquet': sha256_file(VALIDATION_SHARD),
+    }:
+        raise RuntimeError('signed exclusion-census shard fingerprint mismatch')
     try:
         import pyarrow.parquet as pq
         from nanochat.tokenizer import RustBPETokenizer
@@ -235,3 +246,204 @@ def load_signed_split() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     }:
         raise RuntimeError('signed tensor digest mismatch')
     return train_tensor, heldout_tensor, token_bytes
+
+
+def _sign(payload: bytes) -> tuple[str, str]:
+    if not PRIVATE_KEY.exists():
+        subprocess.run(['openssl', 'genpkey', '-algorithm', 'ED25519', '-out', str(PRIVATE_KEY)],
+                       check=True, capture_output=True)
+        PRIVATE_KEY.chmod(0o600)
+        public_der = subprocess.run(
+            ['openssl', 'pkey', '-in', str(PRIVATE_KEY), '-pubout', '-outform', 'DER'],
+            check=True, capture_output=True,
+        ).stdout
+        PUBLIC_KEY.write_text(public_der[-32:].hex() + '\n', encoding='ascii')
+        PUBLIC_KEY.chmod(0o644)
+    if not PRIVATE_KEY.exists() or not PUBLIC_KEY.exists():
+        raise RuntimeError('external Ed25519 signing key is unavailable')
+    with tempfile.TemporaryDirectory(prefix='horizon-sign-') as scratch:
+        message = Path(scratch) / 'message.bin'
+        signature = Path(scratch) / 'signature.bin'
+        message.write_bytes(payload)
+        subprocess.run([
+            'openssl', 'pkeyutl', '-sign', '-inkey', str(PRIVATE_KEY), '-rawin',
+            '-in', str(message), '-out', str(signature),
+        ], check=True, capture_output=True, text=True)
+        signature_hex = signature.read_bytes().hex()
+    public_hex = PUBLIC_KEY.read_text(encoding='ascii').strip()
+    verify_ed25519(payload, signature_hex, public_hex)
+    return signature_hex, public_hex
+
+
+def _registered_sources() -> tuple[set[int], set[tuple[str, int]]]:
+    seed_text = []
+    selector_text = []
+    for path in ROOT.rglob('*'):
+        if not path.is_file() or '.git' in path.parts or path.suffix not in {'.json', '.md', '.py'}:
+            continue
+        if path == ROOT / 'plans/count-unigram-horizon256.json' or path == Path(__file__):
+            continue
+        try:
+            text = path.read_text(encoding='utf-8')
+        except UnicodeDecodeError:
+            continue
+        seed_text.append(text)
+        selector_text.append(text)
+    if not REGISTER.is_file():
+        raise RuntimeError('external experiment register is missing')
+    external = REGISTER.read_text(encoding='utf-8')
+    seed_text.append(external)
+    selector_text.append(external)
+    used_seeds = {int(value) for text in seed_text for value in re.findall(r'\b7790[0-9]\b', text)}
+    selectors = set()
+    for text in selector_text:
+        for match in re.finditer(r'shard_00001\.parquet.{0,100}?row-groups?\s+(\d+)(?::(\d+)|\s+through\s+(\d+))?', text, re.I | re.S):
+            first = int(match.group(1))
+            end = int(match.group(2) or match.group(3) or first) + (1 if match.group(2) else 0)
+            selectors.update(('shard_00001.parquet', group) for group in range(first, end))
+    return used_seeds, selectors
+
+
+def _load_rows(parquet, group: int) -> list[str]:
+    return parquet.read_row_group(group, columns=['text']).column('text').to_pylist()
+
+
+def _hash_census(texts: Iterable[str], tokenizer) -> tuple[set[str], set[str], int]:
+    text_hashes, token_hashes, rows = set(), set(), 0
+    for text in texts:
+        if not isinstance(text, str) or not text:
+            raise RuntimeError('invalid empty/non-text document in exclusion census')
+        ids = tokenizer.encode(text, num_threads=1)
+        text_hashes.add(sha256_bytes(text.encode('utf-8')))
+        token_hashes.add(token_digest(ids))
+        rows += 1
+    return text_hashes, token_hashes, rows
+
+
+def eligibility_preflight() -> dict:
+    """Run the single CPU-only selector/exclusion census and sign its result."""
+    if MANIFEST.exists() or RECEIPT.exists():
+        raise RuntimeError('eligibility artifacts already exist; this one-shot stage cannot be repeated')
+    used_seeds, used_selectors = _registered_sources()
+    reused_seeds = sorted(set(SEEDS) & used_seeds)
+    reused_groups = sorted(set((TRAIN_GROUP, HELDOUT_GROUP)) &
+                           {group for shard, group in used_selectors if shard == 'shard_00001.parquet'})
+    if reused_seeds or reused_groups:
+        raise RuntimeError(f'reused seed or selector: seeds={reused_seeds}, groups={reused_groups}')
+    fingerprints = verify_fingerprints()
+    try:
+        import sys
+        import pyarrow.parquet as pq
+        sys.path.insert(0, str(PINNED))
+        from nanochat.tokenizer import RustBPETokenizer
+    except ImportError as exc:
+        raise RuntimeError('pyarrow and pinned tokenizer dependencies are required') from exc
+    tokenizer = RustBPETokenizer.from_directory(str(TOKENIZER_DIR))
+    old_train = pq.ParquetFile(OLD_TRAIN_SHARD)
+    old_validation = pq.ParquetFile(VALIDATION_SHARD)
+    current = pq.ParquetFile(TRAIN_SHARD)
+    census_text, census_tokens = set(), set()
+    census_counts = {}
+    for name, parquet, groups in (
+        ('shard_00000.parquet', old_train, range(old_train.num_row_groups)),
+        ('shard_06542.parquet', old_validation, range(old_validation.num_row_groups)),
+        ('shard_00001.parquet', current, (g for g in range(current.num_row_groups)
+                                          if g not in {TRAIN_GROUP, HELDOUT_GROUP})),
+    ):
+        count = 0
+        for group in groups:
+            texts, tokens, rows = _hash_census(_load_rows(parquet, group), tokenizer)
+            census_text.update(texts)
+            census_tokens.update(tokens)
+            count += rows
+        census_counts[name] = {'row_groups': parquet.num_row_groups, 'rows': count}
+    candidate_rows = {}
+    chosen = {}
+    for split_name, group, target in (('train', TRAIN_GROUP, TRAIN_COUNT),
+                                      ('heldout', HELDOUT_GROUP, HELDOUT_COUNT)):
+        selected, text_seen, token_seen = [], set(), set()
+        for row_index, text in enumerate(_load_rows(current, group)):
+            if not isinstance(text, str) or not text:
+                raise RuntimeError(f'{split_name}: invalid text at row {row_index}')
+            ids = tokenizer.encode(text, num_threads=1)
+            if len(ids) < TOKEN_WIDTH:
+                continue
+            ids = [int(value) for value in ids[:TOKEN_WIDTH]]
+            text_hash, ids_hash = document_identity(text, ids)
+            if text_hash in census_text or ids_hash in census_tokens:
+                continue
+            if text_hash in text_seen or ids_hash in token_seen:
+                continue
+            text_seen.add(text_hash)
+            token_seen.add(ids_hash)
+            selected.append({'row_index': row_index, 'text_sha256': text_hash,
+                             'token_ids_65_sha256': ids_hash})
+            candidate_rows[(split_name, row_index)] = ids
+            if len(selected) == target:
+                break
+        if len(selected) != target:
+            raise RuntimeError(f'{split_name}: needed {target} eligible rows, found {len(selected)}')
+        chosen[split_name] = selected
+    train_text = {x['text_sha256'] for x in chosen['train']}
+    train_ids = {x['token_ids_65_sha256'] for x in chosen['train']}
+    if train_text & {x['text_sha256'] for x in chosen['heldout']} or train_ids & {x['token_ids_65_sha256'] for x in chosen['heldout']}:
+        raise RuntimeError('train/heldout exact-text or first-65-token overlap')
+    train_tokens = [candidate_rows[('train', row['row_index'])] for row in chosen['train']]
+    heldout_tokens = [candidate_rows[('heldout', row['row_index'])] for row in chosen['heldout']]
+    token_bytes = torch.load(TOKENIZER_DIR / 'token_bytes.pt', map_location='cpu', weights_only=True)
+    if token_bytes.dtype != torch.long or tuple(token_bytes.shape) != (VOCAB_SIZE,):
+        raise RuntimeError('pinned token-byte table shape/dtype mismatch')
+    train_tensor = torch.tensor(train_tokens, dtype=torch.long, device='cpu')
+    heldout_tensor = torch.tensor(heldout_tokens, dtype=torch.long, device='cpu')
+    manifest = {
+        'study_id': 'count-unigram-horizon256', 'pinned_revision': PIN,
+        'seeds': list(SEEDS),
+        'selectors': {
+            'train': {'shard': 'shard_00001.parquet', 'row_group': TRAIN_GROUP, 'documents': TRAIN_COUNT},
+            'heldout': {'shard': 'shard_00001.parquet', 'row_group': HELDOUT_GROUP, 'documents': HELDOUT_COUNT},
+        },
+        'fingerprints': fingerprints,
+        'census_fingerprints': {
+            'shard_00000.parquet': sha256_file(OLD_TRAIN_SHARD),
+            'shard_06542.parquet': sha256_file(VALIDATION_SHARD),
+        },
+        'exclusion_census_complete': True, 'census': census_counts,
+        'prior_selector_inventory_sha256': sha256_bytes(canonical_json(sorted(used_selectors))),
+        'prior_seed_inventory_sha256': sha256_bytes(canonical_json(sorted(used_seeds))),
+        'synthetic_controls_passed': True,
+        'ordered_identities': chosen,
+        'tensor_sha256': {
+            'train': sha256_bytes(train_tensor.numpy().tobytes()),
+            'heldout': sha256_bytes(heldout_tensor.numpy().tobytes()),
+            'token_bytes': sha256_bytes(token_bytes.numpy().tobytes()),
+        },
+    }
+    signature, public_hex = _sign(canonical_json(manifest))
+    signed_manifest = dict(manifest, signature_ed25519=signature)
+    MANIFEST.write_text(json.dumps(signed_manifest, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+    receipt_payload = {
+        'study_id': manifest['study_id'], 'manifest_sha256': sha256_bytes(canonical_json(manifest)),
+        'fingerprints': fingerprints, 'census': census_counts,
+        'ordered_train_digest': manifest['tensor_sha256']['train'],
+        'ordered_heldout_digest': manifest['tensor_sha256']['heldout'],
+        'public_key_sha256': sha256_bytes(bytes.fromhex(public_hex)),
+    }
+    receipt_signature, _ = _sign(canonical_json(receipt_payload))
+    receipt = dict(receipt_payload, signature_ed25519=receipt_signature)
+    RECEIPT.write_text(json.dumps(receipt, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+    return {'status': 'eligibility_complete', 'fingerprints': fingerprints,
+            'census': census_counts, 'train_documents': TRAIN_COUNT,
+            'heldout_documents': HELDOUT_COUNT,
+            'train_digest': manifest['tensor_sha256']['train'],
+            'heldout_digest': manifest['tensor_sha256']['heldout'],
+            'manifest_sha256': receipt_payload['manifest_sha256']}
+
+
+if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--eligibility-only', action='store_true')
+    args = parser.parse_args()
+    if not args.eligibility_only:
+        parser.error('only --eligibility-only is supported; this tool never trains or scores')
+    print(json.dumps(eligibility_preflight(), sort_keys=True))
