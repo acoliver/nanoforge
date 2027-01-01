@@ -1,0 +1,9 @@
+{
+  "id": "count-unigram-horizon256",
+  "empirical_prior": "The parent count-unigram-objective reported ordinary-minus-unigram +0.028500469601136984 BPB after 64 updates, but its controls, fixed arm order, ordinary-arm teacher maintenance, and executed-versus-described train selector were audited as insufficient for protocol-eligible forecast credit. It is descriptive evidence, not a clean prior estimate. This child changes the horizon to 256 updates, adds a matched uniform-smoothing comparator and identical-baseline repeat for noise, and requires a full prior-data exclusion census. Before any mathematical analysis, I expect the 256-update ordinary-minus-past-only-unigram contrast to be +0.003 BPB: positive but smaller than the parent’s reported 64-update value as an early advantage is expected to decay. No corpus, tokenizer, weights, study data, fixture, training, scoring, or mathematical analysis has been inspected for this prior.",
+  "prior_value": 0.003,
+  "metric": "Paired heldout teacher-free model BPB at update 256: ordinary CE minus 50% one-hot plus 50% past-only unigram target, averaged equally over paired seeds 77901-77903 and 256 shared eligible heldout documents.",
+  "threshold": 0.005,
+  "expected_side": "below",
+  "control": "Pre-math estimate +0.003 BPB is below the +0.005 advancement threshold. Expect early unigram advantage to decay by update 256. The prior is not a result and does not authorize data access. Only after the complete protocol is frozen and the prior commit is published may an eligibility-only preflight inspect the explicitly assigned selectors and exclusions. Before any measurement, require signed-off ordered split digests after exact-text and first-65-token deduplication, the complete exclusion census, pinned-input metadata, and all synthetic/parser controls. Launch is prohibited until those artifacts are committed and reviewed."
+}
