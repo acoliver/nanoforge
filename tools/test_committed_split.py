@@ -76,15 +76,74 @@ class CommittedSplitApprovalTests(unittest.TestCase):
                     split._claim_attempt()
 
 
-    def test_assignment_scanner_handles_multiline_ranges_and_spellings(self):
-        seeds, groups = split._scan_assignment_text(
-            'seeds = [78101,\n 78102, 78103]\nselectors: [row_group: 54, row-group 55, groups 56:58]')
+    def test_assignment_scanner_preserves_shard_identity_and_formats(self):
+        seeds, selectors = split._scan_assignment_text(
+            'shard_00001.parquet seeds = [78101,\n 78102, 78103]\n'
+            'selectors: [row_group: 54, row-group 55, groups 56:58]')
         self.assertEqual(seeds, {78101, 78102, 78103})
-        self.assertEqual(groups, {54, 55, 56, 57, 58})
+        self.assertEqual(selectors, {('shard_00001.parquet', group) for group in range(54, 59)})
+        _, unrelated = split._scan_assignment_text('shard_06542.parquet groups 54, 55')
+        self.assertEqual(unrelated, {('shard_06542.parquet', 54), ('shard_06542.parquet', 55)})
 
-    def test_assignment_conflict_distinguishes_self_from_prior(self):
-        self.assertEqual(split._assignment_conflicts({78101}, {54, 55}, set(), set()), ([], []))
-        self.assertEqual(split._assignment_conflicts({78101}, {54, 55}, {78101}, {55}), ([78101], [55]))
+    def test_assignment_conflict_distinguishes_provenance_excluded_self(self):
+        own = {('shard_00001.parquet', 54), ('shard_00001.parquet', 55)}
+        self.assertEqual(split._assignment_conflicts({78101}, own, set(), set()), ([], []))
+        self.assertEqual(split._assignment_conflicts(
+            {78101}, own, {78101}, {('shard_00001.parquet', 55)}),
+            ([78101], [('shard_00001.parquet', 55)]))
+
+    def test_actual_inventory_includes_history_without_subtracting_self(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inventory_dir = root / 'studies/count-unigram-committed256'
+            inventory_dir.mkdir(parents=True)
+            historical = root / 'historical.md'
+            historical.write_text('shard_00001.parquet groups 55\nseeds: 78101', encoding='utf-8')
+            source = {
+                'path': 'historical.md', 'provenance': 'historical-source',
+                'sha256': split.file_sha(historical),
+            }
+            data = {
+                'schema': 'nanoforge-reviewed-assignment-inventory-v1',
+                'reviewed_sources': [
+                    {'path': 'self.py', 'excluded_from_prior': True,
+                     'seeds': [78101], 'selectors': [{'shard': 'shard_00001.parquet', 'row_group': 54}]},
+                    source,
+                    {'path': 'failed.json', 'included_in_prior': True,
+                     'seeds': [78103], 'selectors': [
+                         {'shard': 'shard_06542.parquet', 'row_group': 55}]},
+                ],
+            }
+            (inventory_dir / 'assignment-inventory.json').write_text(
+                split.canonical(data).decode('utf-8'), encoding='utf-8')
+            register = root / 'register.md'
+            register.write_text('shard_06542.parquet row group 54', encoding='utf-8')
+            with mock.patch.object(split, 'ROOT', root), mock.patch.object(split, 'REGISTER', register):
+                seeds, selectors = split._inventory()
+            self.assertIn(78101, seeds)
+            self.assertIn(78103, seeds)
+            self.assertIn(('shard_00001.parquet', 55), selectors)
+            self.assertIn(('shard_06542.parquet', 55), selectors)
+            self.assertIn(('shard_06542.parquet', 54), selectors)
+            self.assertNotIn(('shard_00001.parquet', 54), selectors)
+            conflicts = split._assignment_conflicts(
+                {78101}, {('shard_00001.parquet', 54), ('shard_00001.parquet', 55)},
+                seeds, selectors)
+            self.assertEqual(conflicts,
+                             ([78101], [('shard_00001.parquet', 55)]))
+
+    def test_approved_manifest_cannot_skip_first_eligible_row(self):
+        approved = {
+            'ordered_identities': {'train': [{'row_index': 1}]},
+            'candidate_prefix': {'train': [{'row_index': 0, 'accepted': True},
+                                           {'row_index': 1, 'accepted': True}]},
+            'census': {}, 'candidate_census_coverage': {}, 'inventory': {},
+            'census_fingerprints': {},
+        }
+        recomputed = dict(approved)
+        recomputed['ordered_identities'] = {'train': [{'row_index': 0}]}
+        with self.assertRaisesRegex(RuntimeError, 'ordered_identities'):
+            split._validate_deterministic_selection(approved, recomputed)
 
     def test_candidate_skips_and_insufficient_prefix_fail(self):
         rows = [('short', [1, 2]), ('prior', [3, 4, 5, 6]),
