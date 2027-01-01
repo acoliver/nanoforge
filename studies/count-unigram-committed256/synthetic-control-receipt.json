@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "controls_valid": true,
+  "synthetic_only": true,
+  "device": "cpu",
+  "driver_sha256": "c51f72d2b915bac6981eacd89e47d261b942c0baa24041b1834fdbeb7abbf096",
+  "committed_split_sha256": "d8d2048cc3c9a7046759dec17eab316e0abf9efac5a27601fdd67010b7955b0f",
+  "pinned_model_sha256": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+  "runtime": {
+    "torch_version": "2.9.1",
+    "device_type": "cpu"
+  },
+  "controls": {
+    "cpu_only": true,
+    "actual_pinned_d4_forward_and_zero_weight_update": true,
+    "actual_pinned_d4_teacher_trajectory_differs_from_clean_ce": true,
+    "rotary_buffers_initialized": true,
+    "ordinary_zero_weight_exact_state_and_rng": true,
+    "teacher_q_chronology_document_boundary_and_forward_trajectory": true,
+    "snapshots_64_256_uninterrupted": true,
+    "independent_oracle": true,
+    "special_byte_mask": true,
+    "invalid_controls_rejected": true,
+    "forge_parser": true,
+    "uniform_no_teacher_maintenance": true,
+    "future_perturbation_causality": true,
+    "paired_evidence_bootstrap_and_document_ids": true,
+    "pinned_cpu_populated_history_updates": true
+  },
+  "data_access": "none",
+  "tokenizer_access": "none",
+  "reserved_seed_access": "none",
+  "weights_access": "none",
+  "mps_access": "none"
+}

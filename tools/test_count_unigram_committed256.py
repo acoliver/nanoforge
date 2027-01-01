@@ -1,6 +1,8 @@
+import json
 import math
 import random
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -12,6 +14,17 @@ import count_unigram_committed256 as driver
 
 
 class Committed256DriverTests(unittest.TestCase):
+    def test_eligibility_elapsed_uses_committed_attempt_across_processes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            attempt = Path(directory) / 'attempt.json'
+            attempt.write_text(json.dumps({'study_id': 'count-unigram-committed256',
+                                           'claimed_unix': 10.0}), encoding='utf-8')
+            self.assertEqual(driver.eligibility_elapsed_seconds(attempt, now=16.5), 6.5)
+            attempt.write_text(json.dumps({'study_id': 'other', 'claimed_unix': 10.0}),
+                               encoding='utf-8')
+            with self.assertRaisesRegex(RuntimeError, 'invalid committed-split eligibility'):
+                driver.eligibility_elapsed_seconds(attempt, now=16.5)
+
     def test_unigram_prior_has_total_pseudocount_half(self):
         q = driver.unigram_distribution({2: 2, 7: 1}, 8)
         expected = torch.full((8,), .5 / 8 / 3.5)
@@ -49,18 +62,22 @@ class Committed256DriverTests(unittest.TestCase):
         self.assertTrue(math.isclose(bpb, bits / 3, rel_tol=0, abs_tol=1e-12))
 
     def test_pairing_denominators_and_two_bootstrap_contrasts(self):
-        arms = {name: [{'document_id': index, 'bits': float(i + index), 'bytes': 1 + index % 2} for index in range(4)]
+        by_seed = {}
+        for seed in driver.SEEDS:
+            by_seed[seed] = {
+                name: [{'document_id': index, 'bits': float(i + index), 'bytes': 1 + index % 2}
+                       for index in range(4)]
                 for name, i in (('ordinary', 3), ('unigram', 1), ('uniform', 2))}
-        interval = driver.paired_bootstrap(arms)
+        interval = driver.paired_bootstrap(by_seed)
         self.assertEqual(set(interval), {'ordinary_minus_unigram', 'uniform_minus_unigram'})
         self.assertEqual(len(interval['ordinary_minus_unigram']), 2)
-        arms['uniform'][0]['bytes'] += 1
+        by_seed[driver.SEEDS[1]]['uniform'][0]['bytes'] += 1
         with self.assertRaisesRegex(RuntimeError, 'different document IDs or byte denominators'):
-            driver.paired_bootstrap(arms)
-        arms['uniform'][0]['bytes'] -= 1
-        arms['uniform'].pop()
+            driver.paired_bootstrap(by_seed)
+        by_seed[driver.SEEDS[1]]['uniform'][0]['bytes'] -= 1
+        by_seed[driver.SEEDS[1]]['uniform'].pop()
         with self.assertRaisesRegex(RuntimeError, 'identical'):
-            driver.paired_bootstrap(arms)
+            driver.paired_bootstrap(by_seed)
 
     def test_balanced_order_and_adapter_contract(self):
         orders = driver.latin_orders()
