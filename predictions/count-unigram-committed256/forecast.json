@@ -1,0 +1,10 @@
+{
+  "id": "count-unigram-committed256",
+  "prior_commit": "375029a027ded935e578500b90ab909e63209dae",
+  "forecast_value": 0.003,
+  "measurement": "Primary numeric forecast: +0.003 BPB at update 256 for equally averaged per-seed paired heldout teacher-free ordinary-minus-past-only-unigram. It is below the frozen +0.005 advancement threshold. The uniform-minus-unigram comparator remains subject to its separate +0.005 point, positive bootstrap lower endpoint, and three positive seed gates; no empirical value is inferred for it by Lean.",
+  "lean": "studies/count-unigram-committed256/OnlineTeacherTiming.lean#current_batch_is_not_in_its_teacher",
+  "lean_sha256": "27afab4591fcc69787273d52859f1ec8c86b4e365e09935f8e2ef7bf2c38f100",
+  "scope": "For an online count state defined by labels strictly before time t, a current batch label cannot enter its own teacher count; it is visible at the next step. The first-label boundary witness checks zero past count at time zero and count one at time one for a matching token. This exact list-count theorem addresses timing only. It does not model the full smoothed target, floating point, gradients, optimizer behavior, BPB, runtime, or experimental outcome. It supports no empirical claim. The point forecast remains +0.003 BPB as an explicit judgment carried forward from the committed prior, not as a theorem result. Eligibility and measurement remain unauthorized.",
+  "assumptions": "The implementation follows strict online timing: each batch target reads only completed prior-batch continuation counts, and counts are updated after the optimizer step. IDs are interpreted as natural numbers in the proof. The frozen protocol's numerical details remain unchanged: three paired seeds 78101-78103 only after independent inventory, 256 updates per arm, lambda 0.5, total additive pseudocount 0.5 over V=32768 IDs, 512 training and 256 heldout documents, 2,000 paired document-ID bootstrap draws with RNG seed 781031, +0.005 gates, 7200-second cap, and existing memory/overhead caps. No corpus, model, eligibility input, or measurement was read or run."
+}
