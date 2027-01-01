@@ -87,14 +87,52 @@ try:
     assert 'open-fixture' in output and 'eligible to plan; not execution-ready' in output
     assert 'historical-fixture' in output and 'blocked by spent fixture' in output
     output = run(sys.executable, 'forge.py', 'loop')
-    assert 'Open research questions' in output and 'open-fixture' in output
+    assert 'Open research questions and handoffs' in output and 'open-fixture' in output
     assert 'historical test' in output and 'blocked by spent fixture' in output
+    output = run(sys.executable, 'forge.py', 'new', 'distinct-child', '--parent', 'open-fixture')
+    assert 'plans/distinct-child.json' in output
+    child_path = root / 'plans/distinct-child.json'
+    child = json.loads(child_path.read_text())
+    assert child['parent'] == 'open-fixture'
+    child.update({field: 'fixture' for field in ('boundary','claim','regime','baseline','mechanism',
+                 'controls','metric','forecast','stop','holdout','budget','command',
+                 'priority_before','priority_after')})
+    child_path.write_text(json.dumps(child) + '\n')
+    output = run(sys.executable, 'forge.py', 'next')
+    assert 'distinct-child' in output and 'freeze a prior before mathematical work or measurement' in output
+
+    (root / 'audits/queue-handoffs.json').write_text(json.dumps(
+        {"open-fixture": "superseded; changed work requires a distinct child",
+         "historical-fixture": "blocked by spent fixture"}) + '\n')
+    output = run(sys.executable, 'forge.py', 'next')
+    assert 'open-fixture' in output and 'superseded; changed work requires a distinct child' in output
+    assert 'eligible to plan; not execution-ready' not in output
+    output = run(sys.executable, 'forge.py', 'loop')
+    assert 'superseded; changed work requires a distinct child' in output
+
+    (root / 'audits/predictive-exclusions.json').write_text(json.dumps([{
+        'id': 'open-fixture', 'reason': 'fixture exclusion', 'evidence': 'studies/Fixture.lean',
+        'prior_commit': '0' * 40}]) + '\n')
+    output = run(sys.executable, 'forge.py', 'next')
+    assert 'open-fixture' in output and 'excluded from predictive credit' in output
+    output = run(sys.executable, 'forge.py', 'loop')
+    assert 'fixture exclusion' in output and 'open-fixture: open ·' not in output
+
     output = run(sys.executable, 'forge.py', 'loop', '--run', '--seconds', '10', '--max-studies', '2')
     assert 'alpha-study: complete' in output and 'bravo-study: complete' in output
     assert (root / 'runs/loop/alpha-study.json').is_file()
     assert (root / 'runs/loop/bravo-study.json').is_file()
     assert not (root / 'outcomes/alpha-study.json').exists()
     run(sys.executable, 'forge.py', 'loop', '--run', '--seconds', '10', '--max-studies', '2', expected=1)
+
+    (root / 'audits/queue-handoffs.json').write_text(json.dumps(
+        {"alpha-study": "blocked until a distinct child", "bravo-study": "blocked until a distinct child"}) + '\n')
+    output = run(sys.executable, 'forge.py', 'next')
+    assert 'alpha-study' in output and 'blocked/superseded' in output
+    output = run(sys.executable, 'forge.py', 'loop')
+    assert 'blocked until a distinct child' in output
+    output = run(sys.executable, 'forge.py', 'loop', '--run', '--seconds', '10', '--max-studies', '2')
+    assert 'Queue finished: 0 study(s) launched' in output
 finally:
     temp.cleanup()
 

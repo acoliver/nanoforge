@@ -112,6 +112,31 @@ def render():
                   '', r['limits'], '', '**Next.** '+r['next'], '', ' · '.join(refs), '']
     return '\n'.join(lines)
 
+def queue_status(key, row, handoffs):
+    state = row['state']
+    if state == 'open':
+        if key in handoffs:
+            return 'open · handoff: ' + handoffs[key]
+        return 'open · eligible to plan; not execution-ready'
+    if state in ('test', 'advance', 'replicate'):
+        handoff = handoffs.get(key, 'historical register state; inspect its linked study handoff before a new child')
+        return f'historical {state} · handoff: {handoff}'
+    if state != 'planned':
+        return state
+    if key in handoffs:
+        return 'blocked/superseded · handoff: ' + handoffs[key]
+    prior = Path('predictions', key, 'prior.json')
+    forecast = Path('predictions', key, 'forecast.json')
+    outcome = Path('outcomes', key + '.json')
+    if outcome.exists():
+        return 'closed by formal outcome'
+    if prior.exists() and not forecast.exists():
+        return 'awaiting forecast freeze; no measurement may run'
+    if not prior.exists():
+        return 'plan committed; freeze a prior before mathematical work or measurement'
+    return 'forecast frozen; execution requires manual review and explicit --run'
+
+
 def loop():
     rows = catalog()
     excluded_ids = set(predictions.audit_exclusions())
@@ -120,34 +145,18 @@ def loop():
               if row['state'] in ('planned', 'open', 'test', 'advance', 'replicate')
               and key not in excluded_ids]
     print('NanoForge loop · read-only preflight')
-    print('Open research questions (eligible to plan, not ready to execute):')
+    print('Open research questions and handoffs (planning is child-specific):')
     for key, row in queued:
         if row['state'] == 'open':
-            print(f"  {key}: open · {row['claim']}")
+            print(f"  {key}: {queue_status(key, row, handoffs)} · {row['claim']}")
     print('Committed plans and execution eligibility:')
     if not queued:
         print('  none')
     for key, row in queued:
         if row['state'] == 'open':
             continue
-        if row['state'] in ('test', 'advance', 'replicate'):
-            handoff = handoffs.get(key, 'historical register state; inspect its linked study handoff before a new child')
-            print(f"  {key}: historical {row['state']} · handoff: {handoff}")
-            continue
-        prior = Path('predictions', key, 'prior.json')
-        forecast = Path('predictions', key, 'forecast.json')
-        outcome = Path('outcomes', key + '.json')
-        if not prior.exists():
-            eligibility = 'not eligible to execute; freeze a prior first'
-        elif not forecast.exists() and outcome.exists():
-            eligibility = 'blocked/closed by formal outcome; ' + handoffs.get(key, 'see outcome next action')
-        elif not forecast.exists():
-            eligibility = 'eligible for forecast only; no measurement may run'
-        elif outcome.exists():
-            eligibility = 'closed by formal outcome'
-        else:
-            eligibility = 'forecast frozen; execution requires manual review and explicit --run'
-        print(f"  {key}: planned · {row['claim']} · {eligibility}")
+        status = queue_status(key, row, handoffs)
+        print(f"  {key}: {status} · {row.get('claim', '')}")
 
     print('Prediction phase preflight and forecast scorecard:')
     predictions.score()
@@ -158,7 +167,9 @@ def loop():
             key = prior_path.parent.name
             forecast_path = prior_path.parent / 'forecast.json'
             result_path = prior_path.parent / 'result.json'
-            if not forecast_path.exists() and (Path('outcomes') / f'{key}.json').exists():
+            if key in handoffs:
+                pending.append((key, handoffs[key]))
+            elif not forecast_path.exists() and (Path('outcomes') / f'{key}.json').exists():
                 pending.append((key, 'blocked/closed by formal outcome; use its linked handoff'))
             elif not forecast_path.exists():
                 pending.append((key, f'python3 forge.py forecast {key}'))
@@ -170,11 +181,21 @@ def loop():
         for key, action in pending:
             print(f'  {key}: {action}')
 
-    planned = [(key, row) for key, row in queued if row['state'] == 'planned']
-    if planned:
+    planned = [(key, row) for key, row in queued
+               if row['state'] == 'planned' and key not in handoffs
+               and not Path('predictions', key, 'prior.json').exists()]
+    awaiting_forecast = [(key, row) for key, row in queued
+                         if row['state'] == 'planned' and key not in handoffs
+                         and Path('predictions', key, 'prior.json').exists()
+                         and not Path('predictions', key, 'forecast.json').exists()
+                         and not Path('outcomes', key + '.json').exists()]
+    if awaiting_forecast:
+        key, _ = awaiting_forecast[0]
+        print(f"Next forge action: freeze the committed prior for `{key}` with `python3 forge.py forecast {key}`; this is not authorization to measure.")
+    elif planned:
         key, _ = planned[0]
         print(f"Next forge action: inspect `{key}` with `python3 forge.py show {key}`; "
-              'implement and validate its controls, then commit the complete test before measurement.')
+              'complete its plan and controls before freezing a prior.')
     elif not pending:
         print('Next forge action: review the research register and select one unblocked question.')
     print('No experiment or external command was run.')
@@ -226,8 +247,9 @@ def run_queue(seconds, max_studies):
     archive = Path('archive/predictions/optimizer-sensitivity-attempts.json')
     archived_ids = {attempt['id'] for attempt in read(archive)} if archive.exists() else set()
     excluded_ids = set(predictions.audit_exclusions())
+    handoffs = read(Path('audits/queue-handoffs.json'))
     candidates = [(key, row) for key, row in sorted(rows.items()) if row['state'] == 'planned'
-                  and key not in archived_ids and key not in excluded_ids
+                  and key not in archived_ids and key not in excluded_ids and key not in handoffs
                   and Path('predictions', key, 'prior.json').is_file()
                   and Path('predictions', key, 'forecast.json').is_file()
                   and not Path('predictions', key, 'result.json').exists()]
@@ -328,14 +350,13 @@ def main():
     key = args.id
     if args.action in ('list','next'):
         handoffs = read(Path('audits/queue-handoffs.json')) if args.action == 'next' else {}
+        excluded_ids = set(predictions.audit_exclusions()) if args.action == 'next' else set()
         for name, r in rows.items():
             if args.action == 'next' and r['state'] not in ('planned','open','test','advance','replicate'):
                 continue
-            if args.action == 'next' and r['state'] == 'open':
-                print(f"{r['state']:13} {name:24} eligible to plan; not execution-ready · {r['claim']}")
-            elif args.action == 'next' and r['state'] in ('test','advance','replicate'):
-                handoff = handoffs.get(name, 'historical entry; inspect current linked child before action')
-                print(f"{r['state']:13} {name:24} historical handoff: {handoff}")
+            if args.action == 'next':
+                exclusion = ' · excluded from predictive credit' if name in excluded_ids else ''
+                print(f"{r['state']:13} {name:24} {queue_status(name, r, handoffs)}{exclusion} · {r.get('claim', '')}")
             else:
                 print(f"{r['state']:13} {name:24} {r['claim']}")
     elif args.action == 'render':
