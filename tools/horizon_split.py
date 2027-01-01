@@ -45,6 +45,7 @@ EXPECTED_FINGERPRINTS = {
     'gpt.py': '8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3',
     'optim.py': '7c9b714c6f76e3a9d50fc530044b2767d0cd89391237e609548f1cd730afed8f',
     'dataloader.py': '5cc72d7207931f112d685ba8e04c112e1a4ab7756dbbb29b95bdb4908a21864d',
+    'tokenizer.py': 'e6f12cb88fead3e6d0d45a7dd2af4192280712d92bfde83e2399cc4b3a0860fb',
     'tokenizer.pkl': '600f65d38c0e5df0bc32e192d6936a84b8309a0f9fa5361d8849a0e059c986b9',
     'token_bytes.pt': '06cde32ebf11307d4265dfaa164e596597bdbc552c7845686ca81b29d8a89baf',
     'train_shard': 'd4cfe1de19f4fd976022a9047458655968bc5583582ec5fa714801ec2be2c93c',
@@ -131,6 +132,7 @@ def verify_fingerprints() -> dict[str, str]:
         'gpt.py': PINNED / 'nanochat/gpt.py',
         'optim.py': PINNED / 'nanochat/optim.py',
         'dataloader.py': PINNED / 'nanochat/dataloader.py',
+        'tokenizer.py': PINNED / 'nanochat/tokenizer.py',
         'tokenizer.pkl': TOKENIZER_DIR / 'tokenizer.pkl',
         'token_bytes.pt': TOKENIZER_DIR / 'token_bytes.pt',
         'train_shard': TRAIN_SHARD,
@@ -169,8 +171,8 @@ def _verify_controls(manifest: dict) -> None:
         raise RuntimeError('signed manifest selector mismatch')
     if manifest.get('exclusion_census_complete') is not True:
         raise RuntimeError('signed manifest does not certify complete exclusion census')
-    if manifest.get('synthetic_controls_passed') is not True:
-        raise RuntimeError('signed manifest does not certify synthetic controls')
+    if manifest.get('eligibility_controls_passed') is not True:
+        raise RuntimeError('signed manifest does not certify eligibility controls')
 
 
 def load_signed_split() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
@@ -199,10 +201,11 @@ def load_signed_split() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         raise RuntimeError('pyarrow and the pinned nanochat tokenizer dependencies are required') from exc
     tokenizer = RustBPETokenizer.from_directory(str(TOKENIZER_DIR))
     token_bytes = torch.load(TOKENIZER_DIR / 'token_bytes.pt', map_location='cpu', weights_only=True)
-    if token_bytes.dtype != torch.long or tuple(token_bytes.shape) != (VOCAB_SIZE,):
-        raise RuntimeError('token-byte table must be a CPU long tensor with 32768 entries')
-    if token_bytes.device.type != 'cpu' or (token_bytes < 0).any():
-        raise RuntimeError('token-byte table must contain nonnegative CPU values')
+    if tuple(token_bytes.shape) != (VOCAB_SIZE,) or token_bytes.device.type != 'cpu':
+        raise RuntimeError('token-byte table must be a CPU vector with 32768 entries')
+    if token_bytes.dtype not in (torch.int32, torch.int64) or (token_bytes < 0).any():
+        raise RuntimeError('token-byte table must contain nonnegative integer values')
+    token_bytes = token_bytes.to(dtype=torch.long)
     shards = {'shard_00001.parquet': pq.ParquetFile(TRAIN_SHARD)}
     train, heldout = [], []
     both_text: set[str] = set()
@@ -281,7 +284,11 @@ def _registered_sources() -> tuple[set[int], set[tuple[str, int]]]:
     for path in ROOT.rglob('*'):
         if not path.is_file() or '.git' in path.parts or path.suffix not in {'.json', '.md', '.py'}:
             continue
-        if path == ROOT / 'plans/count-unigram-horizon256.json' or path == Path(__file__):
+        if path in {
+            ROOT / 'plans/count-unigram-horizon256.json',
+            ROOT / 'predictions/count-unigram-horizon256/prior.json',
+            Path(__file__),
+        }:
             continue
         try:
             text = path.read_text(encoding='utf-8')
@@ -294,12 +301,18 @@ def _registered_sources() -> tuple[set[int], set[tuple[str, int]]]:
     external = REGISTER.read_text(encoding='utf-8')
     seed_text.append(external)
     selector_text.append(external)
-    used_seeds = {int(value) for text in seed_text for value in re.findall(r'\b7790[0-9]\b', text)}
+    used_seeds = set()
+    for text in seed_text:
+        used_seeds.update(int(value) for value in re.findall(r'(?<![0-9])([0-9]{5})(?![0-9])', text))
+        for first, last in re.findall(r'(?<![0-9])([0-9]{5})[–-]([0-9]{5})(?![0-9])', text):
+            low, high = int(first), int(last)
+            if high >= low and high - low <= 100:
+                used_seeds.update(range(low, high + 1))
     selectors = set()
     for text in selector_text:
-        for match in re.finditer(r'shard_00001\.parquet.{0,100}?row-groups?\s+(\d+)(?::(\d+)|\s+through\s+(\d+))?', text, re.I | re.S):
+        for match in re.finditer(r'shard_00001[.]parquet.{0,100}?row-group(?:s)?[ ]+([0-9]+)(?::([0-9]+)|[ ]+through[ ]+([0-9]+))?', text, re.I | re.S):
             first = int(match.group(1))
-            end = int(match.group(2) or match.group(3) or first) + (1 if match.group(2) else 0)
+            end = int(match.group(2)) if match.group(2) else int(match.group(3)) + 1 if match.group(3) else first + 1
             selectors.update(('shard_00001.parquet', group) for group in range(first, end))
     return used_seeds, selectors
 
@@ -351,17 +364,30 @@ def eligibility_preflight() -> dict:
                                           if g not in {TRAIN_GROUP, HELDOUT_GROUP})),
     ):
         count = 0
+        source_text, source_tokens = set(), set()
+        groups_read = 0
         for group in groups:
             texts, tokens, rows = _hash_census(_load_rows(parquet, group), tokenizer)
-            census_text.update(texts)
-            census_tokens.update(tokens)
+            source_text.update(texts)
+            source_tokens.update(tokens)
             count += rows
-        census_counts[name] = {'row_groups': parquet.num_row_groups, 'rows': count}
+            groups_read += 1
+        census_text.update(source_text)
+        census_tokens.update(source_tokens)
+        census_counts[name] = {
+            'row_groups_in_shard': parquet.num_row_groups,
+            'row_groups_censused': groups_read,
+            'rows': count,
+            'text_identity_sha256': sha256_bytes(canonical_json(sorted(source_text))),
+            'token_identity_sha256': sha256_bytes(canonical_json(sorted(source_tokens))),
+        }
     candidate_rows = {}
     chosen = {}
+    selected_text: set[str] = set()
+    selected_tokens: set[str] = set()
     for split_name, group, target in (('train', TRAIN_GROUP, TRAIN_COUNT),
                                       ('heldout', HELDOUT_GROUP, HELDOUT_COUNT)):
-        selected, text_seen, token_seen = [], set(), set()
+        selected = []
         for row_index, text in enumerate(_load_rows(current, group)):
             if not isinstance(text, str) or not text:
                 raise RuntimeError(f'{split_name}: invalid text at row {row_index}')
@@ -372,10 +398,10 @@ def eligibility_preflight() -> dict:
             text_hash, ids_hash = document_identity(text, ids)
             if text_hash in census_text or ids_hash in census_tokens:
                 continue
-            if text_hash in text_seen or ids_hash in token_seen:
+            if text_hash in selected_text or ids_hash in selected_tokens:
                 continue
-            text_seen.add(text_hash)
-            token_seen.add(ids_hash)
+            selected_text.add(text_hash)
+            selected_tokens.add(ids_hash)
             selected.append({'row_index': row_index, 'text_sha256': text_hash,
                              'token_ids_65_sha256': ids_hash})
             candidate_rows[(split_name, row_index)] = ids
@@ -391,8 +417,11 @@ def eligibility_preflight() -> dict:
     train_tokens = [candidate_rows[('train', row['row_index'])] for row in chosen['train']]
     heldout_tokens = [candidate_rows[('heldout', row['row_index'])] for row in chosen['heldout']]
     token_bytes = torch.load(TOKENIZER_DIR / 'token_bytes.pt', map_location='cpu', weights_only=True)
-    if token_bytes.dtype != torch.long or tuple(token_bytes.shape) != (VOCAB_SIZE,):
-        raise RuntimeError('pinned token-byte table shape/dtype mismatch')
+    if tuple(token_bytes.shape) != (VOCAB_SIZE,) or token_bytes.device.type != 'cpu':
+        raise RuntimeError('pinned token-byte table shape/device mismatch')
+    if token_bytes.dtype not in (torch.int32, torch.int64) or (token_bytes < 0).any():
+        raise RuntimeError('pinned token-byte table values are invalid')
+    token_bytes = token_bytes.to(dtype=torch.long)
     train_tensor = torch.tensor(train_tokens, dtype=torch.long, device='cpu')
     heldout_tensor = torch.tensor(heldout_tokens, dtype=torch.long, device='cpu')
     manifest = {
@@ -410,7 +439,7 @@ def eligibility_preflight() -> dict:
         'exclusion_census_complete': True, 'census': census_counts,
         'prior_selector_inventory_sha256': sha256_bytes(canonical_json(sorted(used_selectors))),
         'prior_seed_inventory_sha256': sha256_bytes(canonical_json(sorted(used_seeds))),
-        'synthetic_controls_passed': True,
+        'eligibility_controls_passed': True,
         'ordered_identities': chosen,
         'tensor_sha256': {
             'train': sha256_bytes(train_tensor.numpy().tobytes()),
