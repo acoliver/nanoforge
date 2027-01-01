@@ -1,9 +1,13 @@
 """Synthetic tests for eligibility identity and signed artifact verification."""
 
 import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from horizon_split import (
+    _verify_signing_key,
     TOKEN_WIDTH,
     canonical_json,
     document_identity,
@@ -13,6 +17,16 @@ from horizon_split import (
 
 
 class HorizonSplitTests(unittest.TestCase):
+    def test_signing_requires_a_preprovisioned_key_pair(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            private = Path(scratch) / 'missing.key'
+            public = Path(scratch) / 'missing.pub'
+            with patch('horizon_split.PRIVATE_KEY', private), patch('horizon_split.PUBLIC_KEY', public):
+                with self.assertRaisesRegex(RuntimeError, 'pre-provisioned external'):
+                    _verify_signing_key()
+            self.assertFalse(private.exists())
+            self.assertFalse(public.exists())
+
     def test_text_and_token_id_deduplication(self):
         ids_a = list(range(TOKEN_WIDTH))
         ids_b = list(range(1, TOKEN_WIDTH + 1))

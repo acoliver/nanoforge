@@ -251,19 +251,23 @@ def load_signed_split() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     return train_tensor, heldout_tensor, token_bytes
 
 
+def _verify_signing_key() -> str:
+    if not PRIVATE_KEY.is_file() or not PUBLIC_KEY.is_file():
+        raise RuntimeError('pre-provisioned external Ed25519 signing key and public key are required')
+    public_hex = PUBLIC_KEY.read_text(encoding='ascii').strip()
+    if len(bytes.fromhex(public_hex)) != 32:
+        raise RuntimeError('external Ed25519 public key must contain 32 bytes')
+    derived_der = subprocess.run(
+        ['openssl', 'pkey', '-in', str(PRIVATE_KEY), '-pubout', '-outform', 'DER'],
+        check=True, capture_output=True,
+    ).stdout
+    if derived_der[-32:].hex() != public_hex:
+        raise RuntimeError('external Ed25519 private/public key pair does not match')
+    return public_hex
+
+
 def _sign(payload: bytes) -> tuple[str, str]:
-    if not PRIVATE_KEY.exists():
-        subprocess.run(['openssl', 'genpkey', '-algorithm', 'ED25519', '-out', str(PRIVATE_KEY)],
-                       check=True, capture_output=True)
-        PRIVATE_KEY.chmod(0o600)
-        public_der = subprocess.run(
-            ['openssl', 'pkey', '-in', str(PRIVATE_KEY), '-pubout', '-outform', 'DER'],
-            check=True, capture_output=True,
-        ).stdout
-        PUBLIC_KEY.write_text(public_der[-32:].hex() + '\n', encoding='ascii')
-        PUBLIC_KEY.chmod(0o644)
-    if not PRIVATE_KEY.exists() or not PUBLIC_KEY.exists():
-        raise RuntimeError('external Ed25519 signing key is unavailable')
+    public_hex = _verify_signing_key()
     with tempfile.TemporaryDirectory(prefix='horizon-sign-') as scratch:
         message = Path(scratch) / 'message.bin'
         signature = Path(scratch) / 'signature.bin'
@@ -337,6 +341,7 @@ def eligibility_preflight() -> dict:
     """Run the single CPU-only selector/exclusion census and sign its result."""
     if MANIFEST.exists() or RECEIPT.exists():
         raise RuntimeError('eligibility artifacts already exist; this one-shot stage cannot be repeated')
+    _verify_signing_key()
     used_seeds, used_selectors = _registered_sources()
     reused_seeds = sorted(set(SEEDS) & used_seeds)
     reused_groups = sorted(set((TRAIN_GROUP, HELDOUT_GROUP)) &
