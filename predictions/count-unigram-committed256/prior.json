@@ -1,0 +1,9 @@
+{
+  "id": "count-unigram-committed256",
+  "empirical_prior": "The prior is +0.003 BPB for ordinary-minus-past-only-unigram at update 256, below the +0.005 gate. It carries forward the pre-math estimate from the stopped horizon256 plan, not a measured result. The earlier parent report at update 64 is descriptive and receives no protocol-eligible forecast credit. No mathematical analysis, code, corpus, tokenizer, weights, fixture, eligibility check, or comparison has been used to set this prior.",
+  "prior_value": 0.003,
+  "metric": "Paired heldout teacher-free model BPB at update 256: ordinary CE minus 50% one-hot plus 50% past-only unigram target, averaged equally over three paired seeds and 256 shared eligible heldout documents.",
+  "threshold": 0.005,
+  "expected_side": "below",
+  "control": "The +0.003 BPB prior is below the +0.005 advancement threshold. It is prospective only, not an observation and not permission to inspect data or run eligibility. Preserve this exact prior and the complete protocol at the published commit. Before any eligibility input, obtain independent review, freeze a Lean-backed forecast with exact source SHA256 and successful Lean check, then use the committed approval procedure. No private paths or identities are part of this publication."
+}

@@ -1,3 +1,17 @@
+## count-unigram-horizon256 · inconclusive
+
+The committed eligibility implementation required a pre-provisioned external signer pair before inventory or candidate-row access. That pair was missing, so eligibility stopped before candidate rows and training. The implementation-imposed prerequisite was more specific than the plan's “signed-off” wording. No forecast or numerical result exists. Preserve its prior and plan; retire groups 37/42 and seeds 77901–77903. Do not retry.
+
+[plan](../plans/count-unigram-horizon256.json) · [prior](../predictions/count-unigram-horizon256/prior.json) · [outcome](../outcomes/count-unigram-horizon256.json) · [closeout evidence](count-unigram-horizon256/eligibility-closeout.json)
+
+## count-unigram-committed256 · planned
+
+Distinct prospective child with a +0.003 BPB prior. Its full numerical protocol must be published before predictive math, code, or data. Candidate groups 54/55 and seeds 78101–78103 remain conditional on a checked unused inventory. The approval contract requires independent review and a Git-committed ordered identity manifest with exact SHA256 signoff, not credentials or an external signing service. Require a Lean-backed forecast before eligibility input. No forecast, eligibility input, or measurement exists.
+
+[plan](../plans/count-unigram-committed256.json) · [prior](../predictions/count-unigram-committed256/prior.json) · [protocol report](../reports/count-unigram-committed256.md)
+
+---
+
 # Research register
 
 Historical studies and open leads. Run `python3 forge.py list` for new plans and outcomes too.
