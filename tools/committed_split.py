@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import re
+import resource
 import subprocess
 import sys
 import time
@@ -49,6 +50,25 @@ EXPECTED = {
     'shard_00000.parquet': '054ddbd98abf30d773c54de578fc9d579bafeb6c14e04e97bd36aa90e825bf9b',
     'shard_06542.parquet': '769fe59d108dfd2cfa186c63173b83fbfb90a7adb3519519ba6eaa6ca9889f94',
 }
+MAX_HOST_BYTES = 64 * (1 << 30)
+_ELIGIBILITY_SECONDS = None
+
+
+def _check_memory_limit() -> int:
+    """Fail eligibility when this process exceeds the frozen host-memory cap."""
+    rss = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+    if sys.platform != 'darwin':
+        rss *= 1024
+    if rss > MAX_HOST_BYTES:
+        raise RuntimeError('eligibility exceeded the frozen 64-GiB host process memory limit')
+    return rss
+
+
+def eligibility_seconds() -> float:
+    """Return elapsed eligibility setup, census, selection, and manifest-output time."""
+    if _ELIGIBILITY_SECONDS is None:
+        raise RuntimeError('eligibility has not completed')
+    return _ELIGIBILITY_SECONDS
 
 
 def sha(data: bytes) -> str:
@@ -72,65 +92,79 @@ def _git(*args: str) -> str:
                           capture_output=True, text=True).stdout.strip()
 
 
-def _claim_attempt() -> None:
+def _claim_attempt() -> str:
     """Exclusively claim the sole attempt before opening any eligibility input."""
     HOLDOUT.mkdir(parents=True, exist_ok=True)
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
     descriptor = os.open(ATTEMPT, flags, 0o600)
-    with os.fdopen(descriptor, 'w', encoding='utf-8') as stream:
-        json.dump({'study_id': 'count-unigram-committed256', 'claimed_unix': time.time(),
-                   'head': _git('rev-parse', 'HEAD'), 'state': 'eligibility-started',
-                   'measurement_claims': 1}, stream)
-        stream.write('\n')
+    payload = (json.dumps({'study_id': 'count-unigram-committed256', 'claimed_unix': time.time(),
+                           'head': _git('rev-parse', 'HEAD'), 'state': 'eligibility-started'},
+                          sort_keys=True, separators=(',', ':')) + '\n').encode('utf-8')
+    with os.fdopen(descriptor, 'wb') as stream:
+        stream.write(payload)
         stream.flush()
         os.fsync(stream.fileno())
+    return sha(payload)
+
+
+def _scan_assignment_text(text: str) -> tuple[set[int], set[int]]:
+    seeds: set[int] = set()
+    groups: set[int] = set()
+    for match in re.finditer(r'\bseeds?\b', text, re.I):
+        fragment = text[match.end():match.end() + 500]
+        for first, last in re.findall(r'(?<![0-9])([0-9]{5})(?:\s*(?:–|-|through|to)\s*([0-9]{5}))?(?![0-9])', fragment, re.I):
+            low = int(first)
+            seeds.add(low)
+            if last and low <= int(last) and int(last) - low <= 100:
+                seeds.update(range(low, int(last) + 1))
+    selector_pattern = re.compile(r'\b(?:row[ _-]?groups?|groups?)\s*[:=]?\s*(\d{1,3})(?:\s*(?::|–|-)\s*(\d{1,3}))?', re.I)
+    for match in selector_pattern.finditer(text):
+        low = int(match.group(1))
+        high = int(match.group(2)) if match.group(2) else low
+        if low <= high and high - low <= 100:
+            groups.update(range(low, high + 1))
+    for match in re.finditer(r'\bselectors?\b\s*[:=]?\s*[\[(]([^\])]{0,500})[\])]', text, re.I):
+        fragment = match.group(1)
+        groups.update(int(value) for value in re.findall(r'\brow[ _-]?group\s*[:=]?\s*(\d{1,3})\b', fragment, re.I))
+    return seeds, groups
+
+
+def _assignment_conflicts(candidate_seeds, candidate_groups, prior_seeds, prior_groups):
+    return sorted(set(candidate_seeds) & set(prior_seeds)), sorted(set(candidate_groups) & set(prior_groups))
 
 
 def _inventory() -> tuple[set[int], set[int]]:
+    """Return prior assignments from reviewed repository records and explicit failed records."""
+    inventory_path = ROOT / 'studies/count-unigram-committed256/assignment-inventory.json'
+    reviewed = json.loads(inventory_path.read_text(encoding='utf-8'))
+    if reviewed.get('schema') != 'nanoforge-reviewed-assignment-inventory-v1':
+        raise RuntimeError('reviewed assignment inventory schema mismatch')
     if not REGISTER.is_file():
         raise RuntimeError('external experiment register is missing')
-    own_assignment_records = {
-        ROOT / 'plans/count-unigram-committed256.json',
-        ROOT / 'predictions/count-unigram-committed256/prior.json',
-        ROOT / 'predictions/count-unigram-committed256/forecast.json',
-        ROOT / 'reports/count-unigram-committed256.md',
-    }
-    paths = [p for p in ROOT.rglob('*') if p.is_file() and p.suffix in {'.json', '.md', '.py'}
-             and '.git' not in p.parts and p not in own_assignment_records
-             and p not in {MANIFEST, APPROVAL, Path(__file__).resolve()}]
-    content = '\n'.join(p.read_text(encoding='utf-8') for p in paths if _is_text(p))
-    content += '\n' + REGISTER.read_text(encoding='utf-8')
-    used_seeds = set()
-    for seed_label in re.finditer(r'\bseeds?\b', content, re.I):
-        line_end = content.find('\n', seed_label.end())
-        if line_end < 0:
-            line_end = len(content)
-        references = content[seed_label.end():min(line_end, seed_label.end() + 120)]
-        for first, last in re.findall(r'(?<![0-9])([0-9]{5})(?:[–-]([0-9]{5}))?(?![0-9])', references):
-            low = int(first)
-            used_seeds.add(low)
-            if last:
-                high = int(last)
-                if low <= high and high - low <= 100:
-                    used_seeds.update(range(low, high + 1))
-    groups = set()
-    source_matches = list(re.finditer(r'shard_00001[.]parquet', content, re.I))
-    for index, source in enumerate(source_matches):
-        end = source_matches[index + 1].start() if index + 1 < len(source_matches) else len(content)
-        other_shard = re.search(r'shard_[0-9]{5}[.]parquet', content[source.end():end], re.I)
-        if other_shard:
-            end = source.end() + other_shard.start()
-        section = content[source.end():min(end, source.end() + 180)]
-        locator_pattern = r'row-group(?:s)?[ ]+([0-9]+)(?::([0-9]+)|[ ]+through[ ]+([0-9]+))?'
-        for locator in re.finditer(locator_pattern, section, re.I):
-            after = source.end() + locator.end()
-            following = content[after:after + 100]
-            if re.search(r'\bof[ ]+shard_[0-9]{5}[.]parquet', following, re.I):
-                continue
-            first = int(locator.group(1))
-            stop = int(locator.group(2)) if locator.group(2) else int(locator.group(3)) + 1 if locator.group(3) else first + 1
-            groups.update(range(first, stop))
-    return used_seeds, groups
+    excluded = {record['path'] for record in reviewed['reviewed_sources']
+                if record.get('excluded_from_prior') is True}
+    paths = [path for path in ROOT.rglob('*') if path.is_file()
+             and path.suffix in {'.json', '.md', '.py'} and '.git' not in path.parts
+             and path.relative_to(ROOT).as_posix() not in excluded
+             and path not in {MANIFEST, APPROVAL, inventory_path, Path(__file__).resolve()}]
+    documents = [(path.relative_to(ROOT).as_posix(), path.read_text(encoding='utf-8'))
+                 for path in paths if _is_text(path)]
+    documents.append(('external-register', REGISTER.read_text(encoding='utf-8')))
+    used_seeds: set[int] = set()
+    used_groups: set[int] = set()
+    for _, text in documents:
+        seeds, groups = _scan_assignment_text(text)
+        used_seeds.update(seeds)
+        used_groups.update(groups)
+    for record in reviewed['reviewed_sources']:
+        if record.get('included_in_prior'):
+            used_seeds.update(record.get('seeds', []))
+            used_groups.update(selector['row_group'] for selector in record.get('selectors', []))
+    self_seeds = set(reviewed['candidate_assignment']['seeds'])
+    self_groups = {selector['row_group'] for selector in reviewed['candidate_assignment']['selectors']}
+    return used_seeds - self_seeds, used_groups - self_groups
+
+
 
 
 def _is_text(path: Path) -> bool:
@@ -163,12 +197,43 @@ def _text_rows(parquet, group: int) -> list[str]:
 
 
 def _eligible_rows(rows, tokenizer, excluded_text, excluded_tokens, selected_text, selected_tokens,
-                   deadline: float | None = None):
+                   deadline: float | None = None, decisions=None):
+    text_seen: set[str] = set()
+    token_seen: set[str] = set()
+
     def encoded_rows():
-        for text in rows:
+        for row_index, text in enumerate(rows):
             if deadline is not None and time.monotonic() > deadline:
                 raise RuntimeError('eligibility exceeded the frozen 7200-second duration limit')
-            yield text, [int(token) for token in tokenizer.encode(text, num_threads=1)]
+            _check_memory_limit()
+            ids = [int(token) for token in tokenizer.encode(text, num_threads=1)]
+            text_hash = sha(text.encode('utf-8'))
+            reasons = []
+            token_hash = sha(canonical(ids[:WIDTH])) if len(ids) >= WIDTH else None
+            if text_hash in text_seen:
+                reasons.append('duplicate_candidate_text')
+            else:
+                text_seen.add(text_hash)
+                if len(ids) < WIDTH:
+                    reasons.append('shorter_than_token_width')
+                if text_hash in excluded_text:
+                    reasons.append('prior_text_overlap')
+                if token_hash is not None and token_hash in excluded_tokens:
+                    reasons.append('prior_token_prefix_overlap')
+                if text_hash in selected_text:
+                    reasons.append('earlier_split_text_overlap')
+                if token_hash is not None and token_hash in selected_tokens:
+                    reasons.append('earlier_split_token_prefix_overlap')
+                if token_hash is not None and token_hash in token_seen:
+                    reasons.append('duplicate_candidate_token_prefix')
+                if token_hash is not None and not reasons:
+                    token_seen.add(token_hash)
+            if decisions is not None:
+                decisions.append({'row_index': row_index, 'text_sha256': text_hash,
+                                  'token_ids_65_sha256': token_hash,
+                                  'accepted': not reasons,
+                                  'reasons': reasons or ['first_eligible_candidate']})
+            yield text, ids
 
     census_text: set[str] = set()
     eligible = filter_candidates(encoded_rows(), excluded_text, excluded_tokens, census_text,
@@ -176,7 +241,8 @@ def _eligible_rows(rows, tokenizer, excluded_text, excluded_tokens, selected_tex
     return eligible, census_text
 
 
-def _make_manifest(deadline: float) -> dict:
+def _make_manifest(deadline: float, attempt_sha256: str) -> dict:
+    _check_memory_limit()
     used_seeds, used_groups = _inventory()
     reused_seeds = sorted(set(SEEDS) & used_seeds)
     reused_groups = sorted({TRAIN_GROUP, EVAL_GROUP} & used_groups)
@@ -243,13 +309,18 @@ def _make_manifest(deadline: float) -> dict:
     selected_text: set[str] = set()
     selected_tokens: set[str] = set()
     chosen = {}
+    candidate_prefix = {}
     for name, group, target in (('train', TRAIN_GROUP, TRAIN_COUNT), ('eval', EVAL_GROUP, EVAL_COUNT)):
         rows = _text_rows(current, group)
+        decisions = []
         eligible, _ = _eligible_rows(rows, tokenizer, historical_text, historical_tokens,
-                                     selected_text, selected_tokens, deadline)
+                                     selected_text, selected_tokens, deadline, decisions)
         selected = select_first(eligible, target, selected_text, selected_tokens)
         chosen[name] = [{'row_index': row[0], 'text_sha256': row[3],
                          'token_ids_65_sha256': row[4]} for row in selected]
+        accepted_through = selected[-1][0]
+        candidate_prefix[name] = [decision for decision in decisions
+                                  if decision['row_index'] <= accepted_through]
 
     token_special = {tokenizer.encode_special(t) for t in tokenizer.get_special_tokens()}
     zero_ids = set((token_bytes == 0).nonzero().reshape(-1).tolist())
@@ -265,25 +336,42 @@ def _make_manifest(deadline: float) -> dict:
                                 'shard_06542.parquet': fingerprints['shard_06542.parquet']},
         'census': census, 'exclusion_census_complete': True,
         'inventory': {'used_seed_count': len(used_seeds), 'used_selector_count': len(used_groups),
-                      'sha256': sha(canonical({'seeds': sorted(used_seeds), 'groups': sorted(used_groups)}))},
+                      'sha256': sha(canonical({'seeds': sorted(used_seeds), 'groups': sorted(used_groups)})),
+                      'reviewed_inventory_sha256': file_sha(ROOT / 'studies/count-unigram-committed256/assignment-inventory.json')},
+        'frozen_code_revision': _git('rev-parse', 'HEAD'),
+        'exclusive_attempt_sha256': attempt_sha256,
+        'candidate_census_coverage': {'shard_00000.parquet': 'all_row_groups_all_rows',
+                                      'shard_06542.parquet': 'all_row_groups_all_rows',
+                                      'shard_00001.parquet': f'all_except_candidate_groups_{TRAIN_GROUP}_{EVAL_GROUP}'},
         'tokenizer': {'vocab_size': VOCAB, 'special_ids': sorted(token_special),
                       'token_bytes_sha256': fingerprints['token_bytes.pt']},
         'ordered_identities': chosen,
+        'candidate_prefix': candidate_prefix,
     }
 
 
 def eligibility_preflight() -> dict:
-    deadline = time.monotonic() + 7200
-    _claim_attempt()
-    manifest = _make_manifest(deadline)
-    if time.monotonic() > deadline:
-        raise RuntimeError('eligibility exceeded the frozen 7200-second duration limit')
-    payload = json.dumps(manifest, sort_keys=True, indent=2, ensure_ascii=False).encode('utf-8') + b'\n'
-    if MANIFEST.exists():
-        raise RuntimeError('ordered identity manifest already exists; one-shot eligibility cannot overwrite it')
-    MANIFEST.write_bytes(payload)
-    return {'status': 'eligibility_complete', 'manifest_sha256': sha(payload),
-            'train_documents': TRAIN_COUNT, 'eval_documents': EVAL_COUNT}
+    global _ELIGIBILITY_SECONDS
+    started = time.monotonic()
+    deadline = started + 7200
+    try:
+        attempt_sha256 = _claim_attempt()
+        _check_memory_limit()
+        manifest = _make_manifest(deadline, attempt_sha256)
+        if time.monotonic() > deadline:
+            raise RuntimeError('eligibility exceeded the frozen 7200-second duration limit')
+        payload = json.dumps(manifest, sort_keys=True, indent=2, ensure_ascii=False).encode('utf-8') + b'\n'
+        if MANIFEST.exists():
+            raise RuntimeError('ordered identity manifest already exists; one-shot eligibility cannot overwrite it')
+        MANIFEST.write_bytes(payload)
+        _check_memory_limit()
+        _ELIGIBILITY_SECONDS = time.monotonic() - started
+        return {'status': 'eligibility_complete', 'manifest_sha256': sha(payload),
+                'train_documents': TRAIN_COUNT, 'eval_documents': EVAL_COUNT,
+                'eligibility_seconds': _ELIGIBILITY_SECONDS}
+    except BaseException:
+        _ELIGIBILITY_SECONDS = time.monotonic() - started
+        raise
 
 
 def _committed_file(path: Path) -> bytes:
@@ -358,6 +446,14 @@ def load_approved_split() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     if not ATTEMPT.is_file():
         raise RuntimeError('exclusive eligibility attempt record is absent')
     manifest = _approved_manifest()
+    if sha(ATTEMPT.read_bytes()) != manifest.get('exclusive_attempt_sha256'):
+        raise RuntimeError('approved manifest does not bind the exclusive eligibility attempt')
+    frozen_revision = manifest.get('frozen_code_revision')
+    frozen_source = subprocess.run(
+        ['git', '-C', str(ROOT), 'show', f'{frozen_revision}:tools/committed_split.py'],
+        check=True, capture_output=True).stdout
+    if Path(__file__).read_bytes() != frozen_source:
+        raise RuntimeError('eligibility code differs from its frozen manifest revision')
     if manifest.get('seeds') != list(SEEDS) or manifest.get('selectors') != {
         'train': {'shard': 'shard_00001.parquet', 'row_group': TRAIN_GROUP, 'documents': TRAIN_COUNT},
         'eval': {'shard': 'shard_00001.parquet', 'row_group': EVAL_GROUP, 'documents': EVAL_COUNT}}:

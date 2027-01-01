@@ -71,9 +71,36 @@ class CommittedSplitApprovalTests(unittest.TestCase):
                     mock.patch.object(split, '_git', return_value='abc123'):
                 split._claim_attempt()
                 record = (root / 'attempt.json').read_text(encoding='utf-8')
-                self.assertIn('"measurement_claims": 1', record)
+                self.assertNotIn('measurement_claims', record)
                 with self.assertRaises(FileExistsError):
                     split._claim_attempt()
+
+
+    def test_assignment_scanner_handles_multiline_ranges_and_spellings(self):
+        seeds, groups = split._scan_assignment_text(
+            'seeds = [78101,\n 78102, 78103]\nselectors: [row_group: 54, row-group 55, groups 56:58]')
+        self.assertEqual(seeds, {78101, 78102, 78103})
+        self.assertEqual(groups, {54, 55, 56, 57, 58})
+
+    def test_assignment_conflict_distinguishes_self_from_prior(self):
+        self.assertEqual(split._assignment_conflicts({78101}, {54, 55}, set(), set()), ([], []))
+        self.assertEqual(split._assignment_conflicts({78101}, {54, 55}, {78101}, {55}), ([78101], [55]))
+
+    def test_candidate_skips_and_insufficient_prefix_fail(self):
+        rows = [('short', [1, 2]), ('prior', [3, 4, 5, 6]),
+                ('fresh', [7, 8, 9, 10]), ('fresh-copy', [7, 8, 9, 10])]
+        prior = split.sha(split.canonical([3, 4, 5, 6]))
+        eligible = split.filter_candidates(rows, set(), {prior}, set(), set(), set(), width=4)
+        self.assertEqual([row[0] for row in eligible], [2])
+        with self.assertRaisesRegex(ValueError, 'needed 2 eligible rows'):
+            split.select_first(eligible, 2, set(), set())
+
+    def test_memory_limit_fails_closed(self):
+        usage = type('Usage', (), {'ru_maxrss': 65 * (1 << 30)})()
+        with mock.patch.object(split.resource, 'getrusage', return_value=usage):
+            with mock.patch.object(split.sys, 'platform', 'darwin'):
+                with self.assertRaisesRegex(RuntimeError, '64-GiB'):
+                    split._check_memory_limit()
 
 
 if __name__ == '__main__':

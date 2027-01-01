@@ -1,0 +1,26 @@
+{
+  "schema": "nanoforge-reviewed-assignment-inventory-v1",
+  "review_scope": "Repository assignment sources and the operational experiment register, including completed, failed, inconclusive, and retired studies. Candidate selectors are compared across shard/group identity; candidate seeds are compared across all seed declarations. The current eligibility implementation's test/driver-only declarations are not historical assignments.",
+  "candidate_assignment": {
+    "seeds": [78101, 78102, 78103],
+    "selectors": [
+      {"shard": "shard_00001.parquet", "row_group": 54, "role": "train"},
+      {"shard": "shard_00001.parquet", "row_group": 55, "role": "eval"}
+    ]
+  },
+  "reviewed_sources": [
+    {"path": "plans/count-unigram-committed256.json", "kind": "self-assignment", "excluded_from_prior": true},
+    {"path": "predictions/count-unigram-committed256/prior.json", "kind": "self-prior", "excluded_from_prior": true},
+    {"path": "predictions/count-unigram-committed256/forecast.json", "kind": "self-forecast", "excluded_from_prior": true},
+    {"path": "reports/count-unigram-committed256.md", "kind": "self-report", "excluded_from_prior": true},
+    {"path": "tools/count_unigram_committed256.py", "revision": "25492ab", "kind": "child-only-driver-declaration", "excluded_from_prior": true, "reason": "This child driver declares the current child's own seed tuple; it is not evidence of a prior assignment."},
+    {"path": "studies/count-unigram-horizon256/eligibility-closeout.json", "kind": "failed-parent-assignment", "seeds": [77901, 77902, 77903], "selectors": [{"shard": "shard_00001.parquet", "row_group": 37}, {"shard": "shard_00001.parquet", "row_group": 42}], "included_in_prior": true},
+    {"path": "studies/count-unigram-committed256/assignment-inventory.json", "kind": "inventory-self-description", "excluded_from_prior": true}
+  ],
+  "required_scanner_forms": [
+    "multiline seed arrays and ranges",
+    "selector lists and row-group ranges",
+    "row_group, row-group, row group, groups, and selector spellings",
+    "historical and failed study records"
+  ]
+}
