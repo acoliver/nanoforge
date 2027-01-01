@@ -16,17 +16,17 @@ class PreflightError(ValueError):
     pass
 
 
-def _invoked_programs(command):
-    """Extract executable and interpreter-script names, not ordinary argv text."""
+def _invoked_programs(command, identity):
+    """Extract invocation names from display argv, anchored by ps executable identity."""
+    programs = [identity]
     try:
         argv = shlex.split(command)
     except ValueError as exc:
         raise PreflightError("uncertain process command line") from exc
     if not argv:
-        return []
+        raise PreflightError("uncertain process command line")
 
-    programs = [argv[0]]
-    executable = argv[0].rsplit("/", 1)[-1].lower()
+    executable = identity.rsplit("/", 1)[-1].lower()
     if executable in {"python", "python2", "python3", "pypy", "pypy3"} or re.fullmatch(
             r"python3?\.\d+", executable):
         for arg in argv[1:]:
@@ -38,18 +38,23 @@ def _invoked_programs(command):
     if executable in {"sh", "bash", "zsh", "fish"}:
         for index, arg in enumerate(argv[1:-1], start=1):
             if arg == "-c":
-                for segment in re.split(r"(?:&&|\|\||[;|])", argv[index + 1]):
-                    words = shlex.split(segment)
-                    if words:
-                        programs.extend(_invoked_programs(
-                            " ".join(shlex.quote(word) for word in words)))
+                try:
+                    segments = re.split(r"(?:&&|\|\||[;|])", argv[index + 1])
+                    for segment in segments:
+                        words = shlex.split(segment)
+                        if words:
+                            programs.extend(_invoked_programs(
+                                " ".join(shlex.quote(word) for word in words), words[0]))
+                except (ValueError, PreflightError) as exc:
+                    raise PreflightError("uncertain nested shell command") from exc
                 break
     return programs
 
 
-def _is_named_invocation(command, names):
-    return any(program.rsplit("/", 1)[-1].lower() in names
-               for program in _invoked_programs(command))
+def _looks_relevant(text, repo_marker):
+    return (repo_marker.lower() in text.lower() or
+            re.search(r"(?:^|[/\s])(benchmark|timing|profiler)(?:\.py)?(?:$|[/\s])",
+                      text, re.IGNORECASE) is not None)
 
 
 def assess_snapshot(cpu_count, load_line, process_lines, repo_marker="nf-stride-step"):
@@ -73,10 +78,10 @@ def assess_snapshot(cpu_count, load_line, process_lines, repo_marker="nf-stride-
     if not process_lines:
         raise PreflightError("uncertain empty process snapshot")
     for line in process_lines:
-        fields = line.strip().split(None, 2)
+        fields = line.strip().split(None, 3)
         if not fields:
             continue
-        if len(fields) != 3:
+        if len(fields) != 4:
             raise PreflightError("uncertain process snapshot row")
         try:
             pid = int(fields[0])
@@ -85,11 +90,17 @@ def assess_snapshot(cpu_count, load_line, process_lines, repo_marker="nf-stride-
             raise PreflightError("uncertain process snapshot row") from exc
         if pid <= 0 or not math.isfinite(cpu) or cpu < 0:
             raise PreflightError("uncertain process CPU value")
-        command = fields[2]
-        parsed.append({"pid": pid, "cpu_percent": cpu, "command": command})
+        identity, command = fields[2], fields[3]
         lowered = command.lower()
-        invoked = {program.rsplit("/", 1)[-1].lower()
-                   for program in _invoked_programs(command)}
+        try:
+            programs = _invoked_programs(command, identity)
+        except PreflightError:
+            if _looks_relevant(identity + " " + command, repo_marker):
+                raise
+            programs = [identity]
+        invoked = {program.rsplit("/", 1)[-1].lower() for program in programs}
+        parsed.append({"pid": pid, "cpu_percent": cpu, "identity": identity,
+                       "command": command, "invoked": invoked})
         if repo_marker.lower() in lowered and invoked.intersection({
                 "stride_complete.py", "stride_complete_corrected.py"}):
             own_scoring.append(pid)
@@ -103,7 +114,7 @@ def assess_snapshot(cpu_count, load_line, process_lines, repo_marker="nf-stride-
         raise PreflightError(f"own live scoring job detected (pid {own_scoring[0]})")
 
     timing_names = {"benchmark", "benchmark.py", "timing", "timing.py", "profiler", "profiler.py"}
-    timing = [proc for proc in parsed if _is_named_invocation(proc["command"], timing_names)]
+    timing = [proc for proc in parsed if proc["invoked"].intersection(timing_names)]
     if timing:
         raise PreflightError(f"active timing conflict detected (pid {timing[0]['pid']})")
 
@@ -134,7 +145,7 @@ def collect_snapshot():
                                check=True, capture_output=True, text=True).stdout.strip()
     load_line = subprocess.run(["/usr/bin/uptime"], check=True, capture_output=True,
                                text=True).stdout.strip()
-    ps = subprocess.run(["/bin/ps", "-A", "-o", "pid=", "-o", "%cpu=", "-o", "command="],
+    ps = subprocess.run(["/bin/ps", "-A", "-o", "pid=", "-o", "%cpu=", "-o", "comm=", "-o", "command="],
                         check=True, capture_output=True, text=True).stdout.splitlines()
     return assess_snapshot(cpu_count, load_line, ps)
 

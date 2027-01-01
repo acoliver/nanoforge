@@ -16,6 +16,7 @@ CPU_FRACTION_LIMIT = 0.80
 class ProcessSample:
     cpu_seconds: float
     cpu_percent: float
+    identity: str
     command: str
 
 
@@ -57,7 +58,7 @@ def collect_snapshot(self_pid):
     load_line = subprocess.run(["/usr/bin/uptime"], check=True, capture_output=True,
                                text=True).stdout.strip()
     lines = subprocess.run(
-        ["/bin/ps", "-A", "-o", "pid=", "-o", "%cpu=", "-o", "time=", "-o", "command="],
+        ["/bin/ps", "-A", "-o", "pid=", "-o", "%cpu=", "-o", "time=", "-o", "comm=", "-o", "command="],
         check=True, capture_output=True, text=True).stdout.splitlines()
     return parse_window_snapshot(time.monotonic(), cpu_count, load_line, lines, self_pid)
 
@@ -68,8 +69,8 @@ def parse_window_snapshot(monotonic_seconds, cpu_count, load_line, process_lines
     processes = {}
     preflight_lines = []
     for line in process_lines:
-        fields = line.strip().split(None, 3)
-        if len(fields) != 4:
+        fields = line.strip().split(None, 4)
+        if len(fields) != 5:
             raise PreflightError("uncertain process snapshot row")
         try:
             pid = int(fields[0])
@@ -79,8 +80,9 @@ def parse_window_snapshot(monotonic_seconds, cpu_count, load_line, process_lines
         cpu_seconds = parse_cpu_time(fields[2])
         if pid <= 0 or pid in processes or not math.isfinite(cpu_percent) or cpu_percent < 0:
             raise PreflightError("uncertain process snapshot row")
-        processes[pid] = ProcessSample(cpu_seconds, cpu_percent, fields[3])
-        preflight_lines.append(f"{pid} {cpu_percent} {fields[3]}")
+        identity, command = fields[3], fields[4]
+        processes[pid] = ProcessSample(cpu_seconds, cpu_percent, identity, command)
+        preflight_lines.append(f"{pid} {cpu_percent} {identity} {command}")
     report = _assess_boundary(
         cpu_count, load_line,
         [line for line in preflight_lines if int(line.split(None, 1)[0]) != self_pid])
@@ -99,7 +101,7 @@ def assess_window(before, after, self_pid):
     # Reapply the existing load and per-process 80% screens at both boundaries.
     for snapshot in (before, after):
         _assess_boundary(snapshot.cpu_count, snapshot.load_line, [
-            f"{pid} {proc.cpu_percent} {proc.command}"
+            f"{pid} {proc.cpu_percent} {proc.identity} {proc.command}"
             for pid, proc in snapshot.processes.items() if pid != self_pid
         ])
     for pid, current in after.processes.items():
