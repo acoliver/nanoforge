@@ -18,6 +18,8 @@ from model_bpb import model_only_bpb, validate_token_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 PINNED = Path('/Volumes/ext3/acoliver/projects/nanochat/branch-1/nanochat-pinned')
+FORECAST = ROOT / 'predictions/count-unigram-committed256/forecast.json'
+LEAN_SOURCE = ROOT / 'studies/count-unigram-committed256/OnlineTeacherTiming.lean'
 PREFLIGHT = ROOT / 'studies/count-unigram-committed256/synthetic-control-receipt.json'
 CLAIM = ROOT / 'runs/count-unigram-committed256.running'
 EVIDENCE = ROOT / 'studies/count-unigram-committed256/evidence.json'
@@ -403,41 +405,82 @@ def synthetic_controls():
         raise RuntimeError('pinned d4 synthetic forward failed')
     d4_initial = clone_state(d4.state_dict())
     d4_labels = torch.randint(0, VOCAB, x.shape)
-    d4_windows = [(x, d4_labels)]
+    history_labels = [d4_labels,
+                      torch.roll(d4_labels, shifts=1, dims=1),
+                      torch.roll(d4_labels, shifts=2, dims=1),
+                      torch.roll(d4_labels, shifts=3, dims=1)]
+    d4_history_windows = [(x, batch_labels) for batch_labels in history_labels]
+    d4_arms = ('ordinary', 'uniform', 'unigram', 'unigram')
+    d4_rng = torch.random.get_rng_state().clone()
+    d4_weights = (WEIGHT, WEIGHT, 0, WEIGHT)
     d4_models, d4_opts = [], []
-    for _ in range(3):
+    for _ in d4_arms:
         model = GPT(config).to('cpu')
         model.load_state_dict(d4_initial)
         d4_models.append(model)
         d4_opts.append(torch.optim.AdamW(model.parameters(), lr=2e-4))
-    d4_rng = torch.random.get_rng_state().clone()
-    d4_ordinary = train_arm(d4_models[0], d4_opts[0], d4_windows, 'ordinary', VOCAB, 'cpu', 1)
-    d4_rng_after = torch.random.get_rng_state().clone()
-    torch.random.set_rng_state(d4_rng)
-    d4_zero = train_arm(d4_models[1], d4_opts[1], d4_windows, 'unigram', VOCAB, 'cpu', 1, weight=0)
-    d4_zero_rng = torch.random.get_rng_state().clone()
-    tree_equal(d4_models[0].state_dict(), d4_models[1].state_dict())
-    tree_equal(d4_opts[0].state_dict(), d4_opts[1].state_dict())
-    if not d4_rng_after.equal(d4_zero_rng) or d4_ordinary['counts'] is not None or d4_zero['counts'] is not None:
-        raise RuntimeError('pinned d4 ordinary bypass state or RNG mismatch')
-    uniform_first = target_for('uniform', None, d4_labels, VOCAB)
-    unigram_first = target_for('unigram', {}, d4_labels, VOCAB)
-    if not torch.equal(uniform_first, unigram_first):
-        raise RuntimeError('pinned d4 empty-history unigram target differs from uniform smoothing')
-    history_labels = [d4_labels,
-                      torch.roll(d4_labels, shifts=1, dims=1),
-                      torch.roll(d4_labels, shifts=2, dims=1)]
-    d4_history_windows = [(x, batch_labels) for batch_labels in history_labels]
-    d4_teacher = train_arm(d4_models[2], d4_opts[2], d4_history_windows,
-                           'unigram', VOCAB, 'cpu', 3)
-    expected_counts = {}
-    for batch_labels in history_labels:
-        for token in batch_labels.reshape(-1).tolist():
-            expected_counts[token] = expected_counts.get(token, 0) + 1
-    if d4_teacher['counts'] != expected_counts:
-        raise RuntimeError('pinned d4 populated-history updates did not accumulate continuation counts')
-    if all(torch.equal(left, right) for left, right in zip(d4_models[0].parameters(), d4_models[2].parameters())):
-        raise RuntimeError('pinned d4 teacher trajectory did not diverge from clean CE')
+    for model in d4_models:
+        tree_equal(model.state_dict(), d4_initial)
+    d4_reference = GPT(config).to('cpu')
+    d4_reference.load_state_dict(d4_initial)
+    reference_optimizer = torch.optim.AdamW(d4_reference.parameters(), lr=2e-4)
+    reference_counts = {}
+    for _, batch_labels in d4_history_windows:
+        logits = d4_reference(x)
+        if reference_counts:
+            total = sum(reference_counts.values())
+            q = torch.full((VOCAB,), .5 / VOCAB / (total + .5), dtype=torch.float64)
+            for token_id, count in reference_counts.items():
+                q[token_id] += count / (total + .5)
+            q = q.to(torch.float32).expand(*batch_labels.shape, VOCAB)
+        else:
+            q = torch.full((*batch_labels.shape, VOCAB), 1.0 / VOCAB)
+        targets = .5 * F.one_hot(batch_labels, VOCAB).float() + .5 * q
+        loss = -(targets * F.log_softmax(logits, dim=-1)).sum(-1).mean()
+        reference_optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        reference_optimizer.step()
+        for token_id in batch_labels.reshape(-1).tolist():
+            reference_counts[token_id] = reference_counts.get(token_id, 0) + 1
+
+    d4_results = []
+    for index, (arm, weight) in enumerate(zip(d4_arms, d4_weights)):
+        torch.random.set_rng_state(d4_rng)
+        d4_results.append(train_arm(d4_models[index], d4_opts[index], d4_history_windows,
+                                    arm, VOCAB, 'cpu', len(d4_history_windows), weight=weight))
+    for index in range(len(d4_models)):
+        if d4_results[index]['updates'] != len(d4_history_windows):
+            raise RuntimeError('pinned d4 arm did not consume equal update windows')
+    tree_equal(d4_models[3].state_dict(), d4_reference.state_dict())
+    tree_equal(d4_models[0].state_dict(), d4_models[2].state_dict())
+    tree_equal(d4_opts[0].state_dict(), d4_opts[2].state_dict())
+    if d4_results[0]['counts'] is not None or d4_results[1]['counts'] is not None or d4_results[2]['counts'] is not None:
+        raise RuntimeError('ordinary, uniform, or zero-weight arm maintained teacher counts')
+    if d4_results[3]['counts'] != reference_counts:
+        raise RuntimeError('pinned d4 populated-history counts differ from independent reference')
+    if torch.equal(next(d4_models[1].parameters()), next(d4_models[0].parameters())):
+        raise RuntimeError('pinned d4 uniform trajectory did not diverge from ordinary CE')
+    if torch.equal(next(d4_models[3].parameters()), next(d4_models[0].parameters())):
+        raise RuntimeError('pinned d4 populated teacher trajectory did not diverge from ordinary CE')
+
+    class IgnoredTeacher:
+        def __init__(self, model, optimizer):
+            self.model, self.optimizer = model, optimizer
+
+        def run(self):
+            return train_arm(self.model, self.optimizer, d4_history_windows,
+                             'ordinary', VOCAB, 'cpu', len(d4_history_windows))
+
+    ignored_model = GPT(config).to('cpu')
+    ignored_model.load_state_dict(d4_initial)
+    ignored_optimizer = torch.optim.AdamW(ignored_model.parameters(), lr=2e-4)
+    IgnoredTeacher(ignored_model, ignored_optimizer).run()
+    try:
+        tree_equal(ignored_model.state_dict(), d4_models[3].state_dict())
+    except RuntimeError:
+        pass
+    else:
+        raise RuntimeError('negative ignored-teacher implementation passed the trajectory control')
     parser_ok = validate_adapter()
     fixture = {}
     for seed in SEEDS:
@@ -470,22 +513,81 @@ def synthetic_controls():
             'special_byte_mask': True, 'invalid_controls_rejected': True, 'forge_parser': parser_ok,
             'uniform_no_teacher_maintenance': True, 'future_perturbation_causality': True,
             'paired_evidence_bootstrap_and_document_ids': True,
-            'pinned_cpu_populated_history_updates': True}
+            'pinned_cpu_populated_history_updates': True,
+            'pinned_independent_reference_trajectory_and_ignored_teacher_negative': True}
+
+
+def _dependency_paths():
+    sources = {
+        'driver': Path(__file__),
+        'committed_split_helper': ROOT / 'tools/committed_split.py',
+        'pure_split_helper': ROOT / 'tools/count_unigram_committed256_split.py',
+        'model_bpb': ROOT / 'tools/model_bpb.py',
+        'forge': ROOT / 'forge.py',
+        'pinned_gpt': PINNED / 'nanochat/gpt.py',
+        'pinned_optim': PINNED / 'nanochat/optim.py',
+        'pinned_common': PINNED / 'nanochat/common.py',
+        'pinned_flash_attention': PINNED / 'nanochat/flash_attention.py',
+    }
+    return sources
+
+
+def _file_digests(paths):
+    return {name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for name, path in paths.items()}
+
+
+def _pinned_revision():
+    import subprocess
+    revision = subprocess.run(['git', '-C', str(PINNED), 'rev-parse', 'HEAD'],
+                              check=True, capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(['git', '-C', str(PINNED), 'status', '--porcelain'],
+                           check=True, capture_output=True, text=True).stdout.strip()
+    if revision != '92d63d4e8bb4df75c3b71618f31ddde2378b2bcd' or dirty:
+        raise RuntimeError('pinned nanochat checkout does not match its clean frozen revision')
+    return revision
+
+
+def _forecast_metadata():
+    forecast = json.loads(FORECAST.read_text(encoding='utf-8'))
+    lean_digest = hashlib.sha256(LEAN_SOURCE.read_bytes()).hexdigest()
+    if forecast.get('lean_sha256') != lean_digest:
+        raise RuntimeError('Lean forecast digest does not match its source')
+    return {'forecast_sha256': hashlib.sha256(FORECAST.read_bytes()).hexdigest(),
+            'lean_source_sha256': lean_digest,
+            'forecast_value': forecast.get('forecast_value')}
+
+
+def readiness():
+    """Return input-free pre-eligibility checks; this never opens study data."""
+    receipt = require_control_receipt()
+    forecast = _forecast_metadata()
+    mps_available = bool(torch.backends.mps.is_available())
+    device_memory = int(torch.mps.driver_allocated_memory()) if mps_available else None
+    return {'ready_for_eligibility_checks': mps_available,
+            'receipt_sha256': hashlib.sha256(PREFLIGHT.read_bytes()).hexdigest(),
+            'lean_forecast': forecast,
+            'versions': {'python': sys.version.split()[0], 'torch': torch.__version__,
+                         'lean_toolchain': (ROOT / 'lean-toolchain').read_text(encoding='utf-8').strip()},
+            'mps_available': mps_available,
+            'memory': {'host_process_rss_bytes': _rss_bytes(),
+                       'mps_driver_allocated_bytes': device_memory,
+                       'host_limit_bytes': MAX_HOST_BYTES,
+                       'device_limit_bytes': MAX_DEVICE_BYTES},
+            'receipt_controls': len(receipt['controls'])}
 
 
 def write_control_receipt(controls):
-    model_path = PINNED / 'nanochat/gpt.py'
-    split_path = ROOT / 'tools/committed_split.py'
     receipt = {'status': 'ok', 'controls_valid': True, 'synthetic_only': True, 'device': 'cpu',
-               'driver_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-               'committed_split_sha256': hashlib.sha256(split_path.read_bytes()).hexdigest(),
-               'pinned_model_sha256': hashlib.sha256(model_path.read_bytes()).hexdigest(),
-               'runtime': {'torch_version': torch.__version__, 'device_type': 'cpu'},
+               'dependency_sha256': _file_digests(_dependency_paths()),
+               'pinned_revision': _pinned_revision(),
+               'lean_forecast': _forecast_metadata(),
+               'runtime': {'python_version': sys.version.split()[0],
+                           'torch_version': torch.__version__, 'device_type': 'cpu'},
                'controls': controls, 'data_access': 'none', 'tokenizer_access': 'none',
                'reserved_seed_access': 'none', 'weights_access': 'none', 'mps_access': 'none'}
     PREFLIGHT.parent.mkdir(parents=True, exist_ok=True)
-    with PREFLIGHT.open('x', encoding='utf-8') as output:
-        output.write(json.dumps(receipt, indent=2) + '\n')
+    PREFLIGHT.write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
     return receipt
 
 
@@ -496,11 +598,14 @@ def require_control_receipt():
     import subprocess
     tracked = subprocess.run(['git', 'ls-files', '--error-unmatch', relative], cwd=ROOT,
                              capture_output=True, text=True)
-    dirty = subprocess.run(['git', 'status', '--porcelain', '--', relative], cwd=ROOT,
-                           capture_output=True, text=True, check=True)
+    dependency_names = _dependency_paths()
+    dependency_paths = [str(path.relative_to(ROOT)) for path in dependency_names.values()
+                        if path.is_relative_to(ROOT)]
+    dirty = subprocess.run(['git', 'status', '--porcelain', '--', relative, *dependency_paths],
+                           cwd=ROOT, capture_output=True, text=True, check=True)
     if tracked.returncode or dirty.stdout.strip():
-        raise RuntimeError('synthetic control receipt must be committed and clean')
-    receipt = json.loads(PREFLIGHT.read_text())
+        raise RuntimeError('synthetic receipt and driver dependencies must be committed and clean')
+    receipt = json.loads(PREFLIGHT.read_text(encoding='utf-8'))
     expected_controls = {
         'cpu_only', 'actual_pinned_d4_forward_and_zero_weight_update',
         'actual_pinned_d4_teacher_trajectory_differs_from_clean_ce',
@@ -510,12 +615,14 @@ def require_control_receipt():
         'invalid_controls_rejected', 'forge_parser', 'uniform_no_teacher_maintenance',
         'pinned_cpu_populated_history_updates',
         'future_perturbation_causality', 'paired_evidence_bootstrap_and_document_ids',
+        'pinned_independent_reference_trajectory_and_ignored_teacher_negative',
     }
     expected = {'status': 'ok', 'controls_valid': True, 'synthetic_only': True, 'device': 'cpu',
-                'driver_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-                'committed_split_sha256': hashlib.sha256((ROOT / 'tools/committed_split.py').read_bytes()).hexdigest(),
-                'pinned_model_sha256': hashlib.sha256((PINNED / 'nanochat/gpt.py').read_bytes()).hexdigest(),
-                'runtime': {'torch_version': torch.__version__, 'device_type': 'cpu'}}
+                'dependency_sha256': _file_digests(_dependency_paths()),
+                'pinned_revision': _pinned_revision(),
+                'lean_forecast': _forecast_metadata(),
+                'runtime': {'python_version': sys.version.split()[0],
+                            'torch_version': torch.__version__, 'device_type': 'cpu'}}
     if any(receipt.get(key) != value for key, value in expected.items()):
         raise RuntimeError('synthetic control receipt does not match this driver, model, or runtime')
     if set(receipt) != set(expected) | {'controls', 'data_access', 'tokenizer_access',
@@ -527,6 +634,13 @@ def require_control_receipt():
                                                       'reserved_seed_access', 'weights_access', 'mps_access')):
         raise RuntimeError('synthetic control receipt claims forbidden access')
     return receipt
+
+
+def require_committed_manifest_approval():
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import committed_split
+    committed_split._approved_manifest()
+    return True
 
 
 def windows_from_split(train, seed):
@@ -617,7 +731,8 @@ def eligibility_elapsed_seconds(attempt_path, now=None):
 
 
 def run_measurement():
-    require_control_receipt()
+    readiness()
+    require_committed_manifest_approval()
     if EVIDENCE.exists():
         raise RuntimeError('measurement evidence already exists; no overwrite or retry')
     if not torch.backends.mps.is_available():

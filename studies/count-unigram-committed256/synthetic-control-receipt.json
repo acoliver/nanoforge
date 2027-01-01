@@ -3,10 +3,25 @@
   "controls_valid": true,
   "synthetic_only": true,
   "device": "cpu",
-  "driver_sha256": "c51f72d2b915bac6981eacd89e47d261b942c0baa24041b1834fdbeb7abbf096",
-  "committed_split_sha256": "d8d2048cc3c9a7046759dec17eab316e0abf9efac5a27601fdd67010b7955b0f",
-  "pinned_model_sha256": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+  "dependency_sha256": {
+    "driver": "04b09588a39769f5f8f07d0d6e313875f5873f6f5a9cf5ecd0e4bbf66710aa7f",
+    "committed_split_helper": "d8d2048cc3c9a7046759dec17eab316e0abf9efac5a27601fdd67010b7955b0f",
+    "pure_split_helper": "c4586fa6d61545e52f95dd58a123d613110f0ae100e668f3f42184bb649475b8",
+    "model_bpb": "82a857306c3a3a0207c2b93e19e80c94c83f85eae3df489a03e3f818a0fb308a",
+    "forge": "a0e877ad1a7d06adb6797f2facf0c49ddf6abe38490b4a4a3a142d619ace692f",
+    "pinned_gpt": "8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3",
+    "pinned_optim": "7c9b714c6f76e3a9d50fc530044b2767d0cd89391237e609548f1cd730afed8f",
+    "pinned_common": "b843db6e769db18d3364e42cb3742a9537a3d4cf43e5f098293babc7ddeb44bf",
+    "pinned_flash_attention": "a10b0b10ad91893fcf9c9b19c96bd3468a2721cf156dcdbeeeecf05f97f22c2f"
+  },
+  "pinned_revision": "92d63d4e8bb4df75c3b71618f31ddde2378b2bcd",
+  "lean_forecast": {
+    "forecast_sha256": "9260a6465397fe95dce1cea3a1c65c67d314eeeda3c30c5b36e12793d3f612cc",
+    "lean_source_sha256": "27afab4591fcc69787273d52859f1ec8c86b4e365e09935f8e2ef7bf2c38f100",
+    "forecast_value": 0.003
+  },
   "runtime": {
+    "python_version": "3.10.19",
     "torch_version": "2.9.1",
     "device_type": "cpu"
   },
@@ -25,7 +40,8 @@
     "uniform_no_teacher_maintenance": true,
     "future_perturbation_causality": true,
     "paired_evidence_bootstrap_and_document_ids": true,
-    "pinned_cpu_populated_history_updates": true
+    "pinned_cpu_populated_history_updates": true,
+    "pinned_independent_reference_trajectory_and_ignored_teacher_negative": true
   },
   "data_access": "none",
   "tokenizer_access": "none",

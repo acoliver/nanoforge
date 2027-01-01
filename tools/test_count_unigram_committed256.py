@@ -87,6 +87,35 @@ class Committed256DriverTests(unittest.TestCase):
         self.assertEqual(set(driver.adapter_payload({'metric': 'x', 'value': 1, 'unit': 'BPB'})),
                          {'status', 'controls_valid', 'measurement'})
 
+    def test_input_free_readiness_reports_receipt_forecast_versions_and_memory(self):
+        from unittest.mock import patch
+
+        metadata = {'forecast_sha256': 'forecast', 'lean_source_sha256': 'lean',
+                    'forecast_value': 0.003}
+        receipt = {'controls': {'synthetic': True}}
+        with patch.object(driver, 'require_control_receipt', return_value=receipt), \
+                patch.object(driver, '_forecast_metadata', return_value=metadata), \
+                patch.object(driver.torch.backends.mps, 'is_available', return_value=False), \
+                patch.object(driver, '_rss_bytes', return_value=1234):
+            status = driver.readiness()
+        self.assertFalse(status['ready_for_eligibility_checks'])
+        self.assertEqual(status['lean_forecast'], metadata)
+        self.assertEqual(status['versions']['torch'], torch.__version__)
+        self.assertFalse(status['mps_available'])
+        self.assertEqual(status['memory']['host_process_rss_bytes'], 1234)
+        self.assertIsNone(status['memory']['mps_driver_allocated_bytes'])
+
+    def test_manifest_approval_failure_precedes_exclusive_marker(self):
+        from unittest.mock import patch
+
+        with patch.object(driver, 'readiness'), \
+                patch.object(driver, 'require_committed_manifest_approval',
+                             side_effect=RuntimeError('approval missing')), \
+                patch.object(driver, '_exclusive_claim') as claim:
+            with self.assertRaisesRegex(RuntimeError, 'approval missing'):
+                driver.run_measurement()
+        claim.assert_not_called()
+
     def test_window_count_and_teacher_free_scoring_boundary(self):
         train = torch.arange(512 * 65, dtype=torch.long).reshape(512, 65) % 17
         windows = driver.windows_from_split(train, 78101)
