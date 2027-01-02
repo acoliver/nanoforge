@@ -1,0 +1,14 @@
+{
+  "plan_sha256": "a80d194b4552146d5e5be3587b2754dcacd257cb682c5f69456d57d253e7a3a4",
+  "revision": "784af0d71d7e8bc8d3deb30f675363aa2363ff8a",
+  "observations": "Two identical dense arms averaged 385.430 and 356.449 ms per complete AdamW update over 64 steps each. The absolute difference of 7.519% exceeded the required repeatability limit of less than 5%. No measured seed or timing preflight ran.",
+  "mechanism": "Both disposable seeds passed native bypass, 14 causal cuts, 512-label supervision and finite nonzero gradient checks. The paired speed hypothesis remains untested.",
+  "quality": "No held-out evaluation. The disposable inputs were synthetic.",
+  "cost": "Only control costs were observed. No measured candidate timing, interval, or allowable update count.",
+  "decision": "inconclusive",
+  "limits": "One dense repeat pair cannot identify the source of the difference or establish a distribution of noise. The 5% and 10% speed gates remain untested.",
+  "next": "Retire labels 89200 through 89204. No retry. A separate study requires a changed timing environment with evidence that repeated dense updates can resolve a 5% effect.",
+  "evidence": [
+    "studies/stride-four-paired/controls.json"
+  ]
+}

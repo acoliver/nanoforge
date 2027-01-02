@@ -1,0 +1,10 @@
+{
+  "id": "stride-four-paired",
+  "forecast_commit": "784af0d71d7e8bc8d3deb30f675363aa2363ff8a",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "Two identical dense arms averaged 385.430 and 356.449 ms per complete AdamW update over 64 steps each. The absolute difference of 7.519% exceeded the required repeatability limit of less than 5%. No measured seed or timing preflight ran. Zero marks an unavailable observation.",
+  "value": 0,
+  "evidence": "studies/stride-four-paired/controls.json",
+  "evidence_sha256": "ed10f2e52a53514092a50c087b217078673390b28421df27a6024f0e50babc36"
+}

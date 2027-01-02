@@ -1,0 +1,7 @@
+# Dense repeats differed by 7.52% before the stride comparison
+
+The [plan](../plans/stride-four-paired.json) required two identical dense runs to differ by less than 5% before testing a 5% saving. On the local Apple Silicon CPU, the two means were 385.430 and 356.449 ms per complete AdamW update. Dividing the difference by the first mean gives 7.519%. This single pair failed the repeatability check. It cannot identify the source of the discrepancy or estimate the variation across machines.
+
+At [784af0d](https://github.com/acoliver/nanoforge/commit/784af0d71d7e8bc8d3deb30f675363aa2363ff8a), `tools/local-env python3 tools/stride_four_paired.py --controls` used the pinned d4 model, width 256, FP32, one thread and synthetic sequences of length 512. Both disposable seeds passed the native bypass, 14 causal cuts, 512-label supervision, finite loss and gradient checks. The dense comparison used seed 89204, identical initial weights and tokens, two warmups per arm and 64 timed updates per arm in alternating order. The [control record](../studies/stride-four-paired/controls.json) retains both means and the rejection.
+
+The run stopped before the CPU eligibility snapshot. No measured seed ran. There is no stride speed estimate, update cap, held-out quality result or [forecast](../predictions/stride-four-paired/forecast.json) score. Retire all five labels. A future study would need a separately justified timing environment that can distinguish a 5% effect on identical workloads. Keep dense as the baseline.
