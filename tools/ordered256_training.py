@@ -38,32 +38,28 @@ def _memory(device, high_water):
     host = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     if sys.platform != 'darwin':
         host *= 1024
-    accelerator = torch.mps.driver_allocated_memory() if device == 'mps' else 0
+    accelerator = torch.mps.current_allocated_memory() if device == 'mps' else 0
     high_water['host_bytes'] = max(high_water['host_bytes'], host)
     high_water['device_bytes'] = max(high_water['device_bytes'], accelerator)
     if host > HOST_LIMIT_BYTES or accelerator > DEVICE_LIMIT_BYTES:
         raise MemoryError('ordered256 memory budget exceeded')
 
 
+def _configure_device_limit(device):
+    if device == 'mps':
+        recommended = torch.mps.recommended_max_memory()
+        fraction = min(1.0, DEVICE_LIMIT_BYTES / recommended)
+        torch.mps.set_per_process_memory_fraction(fraction)
+
+
 def _teacher(counts, vocab):
-    if isinstance(counts, torch.Tensor):
-        if counts.device.type != 'cpu' or counts.dtype != torch.int64 or counts.shape != (vocab,):
-            raise ValueError('invalid unigram count state')
-        if (counts < 0).any():
-            raise ValueError('invalid unigram count state')
-        total = counts.sum(dtype=torch.int64)
-        q = counts.to(torch.float64).add_(0.5 / vocab).div_(total.to(torch.float64) + 0.5)
-        return q.to(torch.float32)
-    if (type(vocab) is not int or vocab < 1 or any(
-            type(token) is not int or type(count) is not int or token < 0
-            or token >= vocab or count < 0 for token, count in counts.items())):
+    if (not isinstance(counts, torch.Tensor) or counts.device.type != 'cpu'
+            or counts.dtype != torch.int64 or counts.shape != (vocab,)
+            or type(vocab) is not int or vocab < 1 or (counts < 0).any()):
         raise ValueError('invalid unigram count state')
-    total = sum(counts.values())
-    q = torch.full((vocab,), 0.5 / vocab, dtype=torch.float64)
-    if counts:
-        q.index_add_(0, torch.tensor(list(counts), dtype=torch.long),
-                     torch.tensor(list(counts.values()), dtype=torch.float64))
-    return (q / (total + 0.5)).to(torch.float32)
+    total = counts.sum(dtype=torch.int64)
+    q = counts.to(torch.float64).add_(0.5 / vocab).div_(total.to(torch.float64) + 0.5)
+    return q.to(torch.float32)
 
 
 def _target(arm, counts, labels, vocab):
@@ -350,6 +346,7 @@ def train(train_rows, eval_rows, token_bytes, deadline: float) -> dict:
         model.init_weights()
         return model
     torch.set_num_threads(1)
+    _configure_device_limit('mps')
     setup_memory = {'host_bytes': 0, 'device_bytes': 0}
     _memory('mps', setup_memory)
     _check_deadline(deadline)
@@ -406,22 +403,89 @@ def synthetic_controls():
     windows = _windows(docs, 90256, updates=4, batch=2)
     checks = {}
 
-    # Future labels cannot influence the target produced before those labels occur.
-    past = torch.tensor([1, 1, 2])
-    future_a = torch.tensor([3, 3, 4])
-    future_b = torch.tensor([7, 8, 9])
-    def targets_around_future(future):
-        history = {1: 2, 2: 1}
-        before = _target('unigram', history, past, 11)
-        for token, amount in enumerate(torch.bincount(future, minlength=11).tolist()):
-            if amount:
-                history[token] = history.get(token, 0) + amount
-        after = _target('unigram', history, past, 11)
-        return before, after
-    before_a, after_a = targets_around_future(future_a)
-    before_b, after_b = targets_around_future(future_b)
-    checks['future_perturbation_is_causal'] = (
-        torch.equal(before_a, before_b) and not torch.equal(after_a, after_b))
+    # Compare the production tensor teacher with a separate scalar oracle.
+    past_token_ids = [1, 1, 2, 4, 4, 4, 7]
+    known_counts = [past_token_ids.count(token) for token in range(11)]
+    count_tensor = torch.tensor(known_counts, dtype=torch.int64)
+    actual_q = _teacher(count_tensor, 11)
+    denominator = sum(known_counts) + .5
+    expected_q = torch.tensor([(count + .5 / 11) / denominator
+                               for count in known_counts], dtype=torch.float32)
+    checks['tensor_teacher_matches_numeric_oracle'] = torch.allclose(
+        actual_q, expected_q, atol=1e-7, rtol=0)
+
+    trace_windows_a = [(torch.tensor([[0, 1]]), torch.tensor([[1, 1]])),
+                       (torch.tensor([[1, 2]]), torch.tensor([[2, 2]])),
+                       (torch.tensor([[2, 3]]), torch.tensor([[3, 3]]))]
+    trace_windows_b = [(inputs.clone(), labels.clone()) for inputs, labels in trace_windows_a]
+    trace_windows_b[1] = (trace_windows_b[1][0], torch.tensor([[7, 7]]))
+
+    class CountingOptimizer:
+        def __init__(self, optimizer):
+            self.optimizer = optimizer
+            self.steps = 0
+        def zero_grad(self, **kwargs):
+            self.optimizer.zero_grad(**kwargs)
+        def step(self):
+            self.optimizer.step()
+            self.steps += 1
+
+    def trace_arm(windows_for_arm):
+        target_calls = []
+        optimizer = None
+        original_target = _target
+        def recording_target(arm, counts, labels, vocab):
+            result = original_target(arm, counts, labels, vocab)
+            teacher = _teacher(counts, vocab) if arm == 'unigram' else None
+            target_calls.append((counts.clone(), result.clone(),
+                                 None if teacher is None else teacher.clone(),
+                                 optimizer.steps))
+            return result
+        globals()['_target'] = recording_target
+        try:
+            traced_model = Tiny()
+            traced_model.load_state_dict(initial)
+            optimizer = CountingOptimizer(torch.optim.SGD(traced_model.parameters(), lr=.001))
+            _train_arm(traced_model, optimizer, windows_for_arm, 'unigram', 11, 'cpu',
+                       time.monotonic() + 30, (3,))
+            return target_calls, optimizer.steps
+        finally:
+            globals()['_target'] = original_target
+
+    trace_a, updates_a = trace_arm(trace_windows_a)
+    trace_b, updates_b = trace_arm(trace_windows_b)
+    def expected_counts(windows_for_arm):
+        running = torch.zeros(11, dtype=torch.int64)
+        result = []
+        for _, labels in windows_for_arm:
+            result.append(running.clone())
+            running += torch.bincount(labels.reshape(-1), minlength=11)
+        return result
+    prefix_a, prefix_b = expected_counts(trace_windows_a), expected_counts(trace_windows_b)
+    checks['train_arm_exact_update_count'] = (
+        updates_a == updates_b == len(trace_windows_a) and
+        [call[3] for call in trace_a] == [0, 1, 2] and
+        [call[3] for call in trace_b] == [0, 1, 2])
+    checks['train_arm_prefix_counts_only'] = (
+        all(torch.equal(trace_a[index][0], prefix_a[index]) for index in range(3)) and
+        all(torch.equal(trace_b[index][0], prefix_b[index]) for index in range(3)))
+    checks['future_label_perturbation_causal'] = (
+        torch.equal(trace_a[0][2], trace_b[0][2]) and
+        torch.equal(trace_a[1][2], trace_b[1][2]) and
+        not torch.equal(trace_a[2][2], trace_b[2][2]))
+    checks['new_arm_resets_counts'] = torch.equal(
+        trace_b[0][0], torch.zeros(11, dtype=torch.int64))
+
+    original_teacher = _teacher
+    try:
+        globals()['_teacher'] = lambda counts, vocab: torch.full(
+            (vocab,), 1 / vocab, dtype=torch.float32)
+        uniform_trace, _ = trace_arm(trace_windows_b)
+    finally:
+        globals()['_teacher'] = original_teacher
+    checks['permanently_uniform_teacher_rejected'] = (
+        torch.equal(uniform_trace[1][2], uniform_trace[2][2]) and
+        not torch.equal(trace_a[1][2], trace_a[2][2]))
 
     # Ordinary must match native CE in gradients, update, and optimizer state.
     ordinary_a, ordinary_b = Tiny(), Tiny()
@@ -439,12 +503,16 @@ def synthetic_controls():
                          for key in opt_a.state[a])
     checks['ordinary_native_ce_parameter_and_optimizer_parity'] = same_parameters and same_optimizer
 
-    soft = _target('unigram', {2: 3, 5: 1}, torch.tensor([[2, 4]]), 11)
+    soft = _target('unigram', torch.tensor([0, 0, 3, 0, 0, 1, 0, 0, 0, 0, 0]),
+                   torch.tensor([[2, 4]]), 11)
     checks['soft_target_mass_and_support'] = bool(
         torch.allclose(soft.sum(-1), torch.ones_like(soft.sum(-1)), atol=1e-6, rtol=0)
         and (soft >= 0).all() and (soft > 0).all())
     checks['ordinary_bypasses_soft_target'] = _target('ordinary', None, y, 11) is None
-    for invalid in ({-1: 1}, {11: 1}, {1: -1}, {1: 1.5}):
+    invalid_states = [torch.tensor([-1] + [0] * 10, dtype=torch.int64),
+                      torch.tensor([0] * 11, dtype=torch.float32),
+                      torch.zeros(10, dtype=torch.int64)]
+    for invalid in invalid_states:
         try:
             _teacher(invalid, 11)
         except ValueError:

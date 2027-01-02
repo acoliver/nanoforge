@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import resource
 import subprocess
 import sys
 import time
@@ -18,6 +19,7 @@ PINNED = ROOT.parent / 'nanochat-pinned'
 PIN = '92d63d4e8bb4df75c3b71618f31ddde2378b2bcd'
 TRAIN_GROUP, EVAL_GROUP = 60, 61
 TRAIN_COUNT, EVAL_COUNT, WIDTH, VOCAB = 512, 256, 65, 32768
+MAX_HOST_BYTES = 64 * (1 << 30)
 EXPECTED = {
     'gpt.py': '8cdedc2e418b9d4dc45884e07f59904fcdec066bb3d76664b2adf2d415f704e3',
     'optim.py': '7c9b714c6f76e3a9d50fc530044b2767d0cd89391237e609548f1cd730afed8f',
@@ -52,6 +54,15 @@ def _check_deadline(deadline: float) -> None:
         raise TimeoutError('ordered256 census exceeded the shared monotonic deadline')
 
 
+def _check_memory_limit() -> int:
+    rss = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+    if sys.platform != 'darwin':
+        rss *= 1024
+    if rss > MAX_HOST_BYTES:
+        raise RuntimeError('ordered256 census exceeded the frozen 64-GiB host process memory limit')
+    return rss
+
+
 def _hash_text(text: str) -> str:
     if not isinstance(text, str):
         raise ValueError('corpus text must be a string')
@@ -67,6 +78,13 @@ def _validate_ids(ids, row_index: int) -> list[int]:
 
 def _read_group(parquet, group: int) -> list[str]:
     return parquet.read_row_group(group, columns=['text']).column('text').to_pylist()
+
+
+def _read_checked_group(parquet, group: int, source: str) -> list[str]:
+    rows = _read_group(parquet, group)
+    if len(rows) != parquet.metadata.row_group(group).num_rows:
+        raise RuntimeError(f'{source} row group {group} row count differs from parquet metadata')
+    return rows
 
 
 def _identity_hashes(rows: list[str], tokenizer, deadline: float) -> tuple[set[str], set[str], str]:
@@ -196,12 +214,12 @@ def census(data_root: Path, holdout: Path, deadline: float) -> tuple[dict, torch
     for name, path in (('shard_00000.parquet', paths['shard_00000.parquet']),
                        ('shard_06542.parquet', paths['shard_06542.parquet'])):
         _check_deadline(deadline)
+        _check_memory_limit()
         parquet = pq.ParquetFile(path)
         source_text, source_prefix, row_count, ordered_groups = set(), set(), 0, []
         for group in range(parquet.num_row_groups):
-            rows = _read_group(parquet, group)
-            if len(rows) != parquet.metadata.row_group(group).num_rows:
-                raise RuntimeError(f'{name} row group {group} row count differs from parquet metadata')
+            _check_memory_limit()
+            rows = _read_checked_group(parquet, group, name)
             text_ids, prefix_ids, ordered_hash = _identity_hashes(rows, tokenizer, deadline)
             source_text.update(text_ids)
             source_prefix.update(prefix_ids)
@@ -221,15 +239,22 @@ def census(data_root: Path, holdout: Path, deadline: float) -> tuple[dict, torch
         raise RuntimeError('candidate shard lacks the frozen train and evaluation row groups')
     other_text, other_prefix, other_rows, other_groups, ordered_groups = set(), set(), 0, 0, []
     for group in range(candidates.num_row_groups):
+        _check_memory_limit()
         if group in (TRAIN_GROUP, EVAL_GROUP):
             continue
-        rows = _read_group(candidates, group)
+        rows = _read_checked_group(candidates, group, 'shard_00001.parquet')
         text_ids, prefix_ids, ordered_hash = _identity_hashes(rows, tokenizer, deadline)
         other_text.update(text_ids)
         other_prefix.update(prefix_ids)
         ordered_groups.append([group, ordered_hash])
         other_rows += len(rows)
         other_groups += 1
+    if other_groups != candidates.num_row_groups - 2:
+        raise RuntimeError('shard_00001.parquet exclusion row-group census is incomplete')
+    if other_rows != sum(candidates.metadata.row_group(group).num_rows
+                         for group in range(candidates.num_row_groups)
+                         if group not in (TRAIN_GROUP, EVAL_GROUP)):
+        raise RuntimeError('shard_00001.parquet exclusion row count differs from metadata')
     exclusions_text.update(other_text)
     exclusions_prefix.update(other_prefix)
     exclusion_census['shard_00001_other_groups'] = {
@@ -239,8 +264,11 @@ def census(data_root: Path, holdout: Path, deadline: float) -> tuple[dict, torch
         'ordered_rows_sha256': _sha(_canonical(ordered_groups)),
     }
 
-    train_rows = _read_group(candidates, TRAIN_GROUP)
-    eval_rows = _read_group(candidates, EVAL_GROUP)
+    train_rows = _read_checked_group(candidates, TRAIN_GROUP, 'shard_00001.parquet')
+    eval_rows = _read_checked_group(candidates, EVAL_GROUP, 'shard_00001.parquet')
+    if other_rows + len(train_rows) + len(eval_rows) != candidates.metadata.num_rows:
+        raise RuntimeError('shard_00001.parquet total row count differs from metadata')
+    _check_memory_limit()
     selected_text: set[str] = set()
     selected_prefix: set[str] = set()
     train, train_decisions, train_identities = _census_group(

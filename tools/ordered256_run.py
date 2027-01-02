@@ -60,10 +60,15 @@ def _ready():
     if (ROOT / 'outcomes' / (STUDY_ID + '.json')).exists() or EVIDENCE.exists():
         raise RuntimeError('closed study or existing evidence')
     torch.set_num_threads(1)
+    from ordered256_training import synthetic_controls
+    checks = synthetic_controls()
+    if not checks or not all(value is True for value in checks.values()):
+        raise RuntimeError('synthetic training checks failed')
+    return checks
 
 
 def _budget(claim):
-    elapsed = time.time() - claim['claimed_unix']
+    elapsed = time.time() - float(claim.get('setup_unix', claim['claimed_unix']))
     if not 0 <= elapsed < TOTAL_SECONDS:
         raise TimeoutError('invalid or exhausted shared eligibility clock')
     return TOTAL_SECONDS - elapsed
@@ -136,6 +141,7 @@ def _approved(revision):
 
 
 def execute(eligibility):
+    started = time.time()
     _ready()
     revision = head()
     if not eligibility:
@@ -148,7 +154,7 @@ def execute(eligibility):
             CLAIM if eligibility else TRAIN_CLAIM, ('NANOFORGE_DATA_ROOT',),
             lambda: revision, _discover if eligibility else _approved,
             {'study_id': STUDY_ID, 'revision': revision,
-             'phase': 'eligibility' if eligibility else 'measurement'})
+             'setup_unix': str(started), 'phase': 'eligibility' if eligibility else 'measurement'})
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, handler)
@@ -158,12 +164,7 @@ def cli(argv):
     if argv not in ([], ['--eligibility'], ['--check']):
         raise SystemExit('usage: count_unigram_ordered256.py [--check | --eligibility]')
     if argv == ['--check']:
-        _ready()
-        from ordered256_training import synthetic_controls
-        checks = synthetic_controls()
-        if not checks or not all(value is True for value in checks.values()):
-            raise RuntimeError('synthetic training checks failed')
-        print(json.dumps(checks, sort_keys=True))
+        print(json.dumps(_ready(), sort_keys=True))
     else:
         print(json.dumps(execute(bool(argv)), allow_nan=False))
     return 0

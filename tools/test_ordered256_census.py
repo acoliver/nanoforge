@@ -195,6 +195,44 @@ class Ordered256CensusTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'non-integer'):
             self._run()
 
+    def test_short_read_of_overlapping_other_group_fails_before_candidates(self):
+        _ParquetFile.sources[str(self.holdout / 'shard_00001.parquet')][0] = ['document-0']
+        original = census_module._read_group
+        candidate_groups = _ParquetFile.sources[str(self.holdout / 'shard_00001.parquet')]
+        reads = []
+
+        def short_read(parquet, group):
+            reads.append(group)
+            rows = original(parquet, group)
+            if parquet.groups is candidate_groups and group == 0:
+                return []
+            return rows
+
+        with mock.patch.object(census_module, '_read_group', side_effect=short_read):
+            with self.assertRaisesRegex(RuntimeError, 'row group 0 row count'):
+                self._run()
+        self.assertNotIn(60, reads)
+        self.assertNotIn(61, reads)
+
+    def test_late_candidate_short_read_fails_against_group_metadata(self):
+        original = census_module._read_group
+
+        def short_read(parquet, group):
+            rows = original(parquet, group)
+            if group == census_module.TRAIN_GROUP:
+                return rows[:-1]
+            return rows
+
+        with mock.patch.object(census_module, '_read_group', side_effect=short_read):
+            with self.assertRaisesRegex(RuntimeError, 'row group 60 row count'):
+                self._run()
+
+    def test_host_process_memory_cap_is_checked_during_census(self):
+        usage = types.SimpleNamespace(ru_maxrss=census_module.MAX_HOST_BYTES + 1)
+        with mock.patch.object(census_module.resource, 'getrusage', return_value=usage):
+            with self.assertRaisesRegex(RuntimeError, '64-GiB host process memory limit'):
+                self._run()
+
     def test_expired_monotonic_deadline_fails_closed(self):
         with mock.patch.object(census_module.time, 'monotonic', return_value=10.0):
             with self.assertRaisesRegex(TimeoutError, 'deadline'):

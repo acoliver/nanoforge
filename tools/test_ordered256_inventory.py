@@ -55,7 +55,7 @@ class Ordered256InventoryTests(unittest.TestCase):
         (self.root / 'operations').mkdir()
         (self.root / 'studies/count-unigram-committed256').mkdir(parents=True)
         historical_data = b'# pre-closeout register\nseed 50123; shard_00010.parquet row group 8\n'
-        live_data = b'# post-closeout register\n'
+        live_data = b'# post-closeout register\nseed 50123; shard_00010.parquet row group 8\n'
         historical_path = self.data / inventory.HISTORICAL_REGISTER
         live_path = self.data / inventory.LIVE_REGISTER
         historical_path.parent.mkdir(parents=True)
@@ -126,6 +126,51 @@ class Ordered256InventoryTests(unittest.TestCase):
         target = self._fixture(conflict=True)
         with self.assertRaisesRegex(RuntimeError, 'assignment conflicts'):
             inventory.verify_inventory(self.root, self.data, target)
+
+    def test_multiline_json_reservations_and_unqualified_assignments(self):
+        text = '''{
+          "assignments": [{
+            "experiment": "retired",
+            "seeds": [
+              79102,
+              81234
+            ],
+            "selectors": [{
+              "row_group": 61,
+              "role": "heldout"
+            }]
+          }]
+        }'''
+        seeds, selectors = inventory._reservations(text)
+        self.assertIn(79102, seeds)
+        self.assertIn(81234, seeds)
+        self.assertIn(('shard_00001.parquet', 61), selectors)
+
+    def test_live_register_with_unknown_or_truncated_reservation_fails_closed(self):
+        target = self._fixture()
+        (self.data / inventory.LIVE_REGISTER).write_text('''{
+          "assignments": [{"seeds": [79101, ?]}]
+        ''')
+        with self.assertRaisesRegex(RuntimeError, 'live register'):
+            inventory.verify_inventory(self.root, self.data, target)
+
+    def test_live_register_unknown_seed_is_not_treated_as_complete(self):
+        target = self._fixture()
+        (self.data / inventory.LIVE_REGISTER).write_text('Prior assignment seeds ?\n')
+        with self.assertRaisesRegex(RuntimeError, 'live register'):
+            inventory.verify_inventory(self.root, self.data, target)
+
+    def test_empty_prose_is_not_a_register(self):
+        target = self._fixture()
+        (self.data / inventory.LIVE_REGISTER).write_text('?')
+        with self.assertRaisesRegex(RuntimeError, 'live register'):
+            inventory.verify_inventory(self.root, self.data, target)
+
+    def test_changed_reservation_wording_is_detected(self):
+        text = 'Reserved for prior run: random seed #79103; held-out group 60'
+        seeds, selectors = inventory._reservations(text)
+        self.assertIn(79103, seeds)
+        self.assertIn(('shard_00001.parquet', 60), selectors)
 
     def test_rejects_historical_source_digest_mismatch(self):
         target = self._fixture(bad_digest=True)

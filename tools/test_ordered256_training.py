@@ -3,6 +3,7 @@ import sys
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import torch
 
@@ -90,6 +91,19 @@ class Ordered256TrainingTests(unittest.TestCase):
         self.assertGreater(result['cost_summary']['warmup_seconds'], 0)
         self.assertTrue(result['shared_inputs']['initial_state_equal'])
         self.assertTrue(result['shared_inputs']['training_windows_equal'])
+
+    def test_device_limit_is_configured_and_cpu_does_not_touch_process_settings(self):
+        with patch.object(training.torch.mps, 'recommended_max_memory',
+                          return_value=32 * 1024**3), \
+                patch.object(training.torch.mps, 'set_per_process_memory_fraction') as configure:
+            training._configure_device_limit('cpu')
+            configure.assert_not_called()
+            training._configure_device_limit('mps')
+            configure.assert_called_once_with(.5)
+        high_water = {'host_bytes': 0, 'device_bytes': 0}
+        with patch.object(training.torch.mps, 'current_allocated_memory', return_value=1024):
+            training._memory('mps', high_water)
+        self.assertEqual(high_water['device_bytes'], 1024)
 
     def test_expired_deadline_stops_before_updates(self):
         model = torch.nn.Linear(2, 2)

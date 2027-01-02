@@ -131,21 +131,99 @@ def _verify_ledger(root: Path, data_root: Path, revision: str) -> tuple[dict, di
     return ledger, {path: _sha(data) for path, data in sorted(source_bytes.items())}
 
 
-def _reservations(text: str):
-    # Downstream records include prose, assignments in drivers and JSON plans.
-    seeds, selectors = set(), set()
+def _expand_numbers(value: object, label: str) -> set[int]:
+    found: set[int] = set()
+    if type(value) is int and value >= 0:
+        return {value}
+    if isinstance(value, list):
+        for item in value:
+            found.update(_expand_numbers(item, label))
+        return found
+    if isinstance(value, str):
+        for lo, hi in re.findall(r'(?<!\d)(\d+)\s*(?:-|–|to|through)\s*(\d+)(?!\d)', value, re.I):
+            start, end = int(lo), int(hi)
+            if end < start or end - start > 100_000:
+                raise RuntimeError(f'{label} has an invalid range')
+            found.update(range(start, end + 1))
+        found.update(map(int, re.findall(r'(?<!\d)\d+(?!\d)', value)))
+        return found
+    raise RuntimeError(f'{label} is ambiguous')
+
+
+def _structured_reservations(value: object, seeds: set[int], selectors: set[tuple[str, int]], *, strict: bool = False) -> None:
+    if isinstance(value, dict):
+        for key, item in value.items():
+            normalized = re.sub(r'[^a-z]', '', str(key).lower())
+            if normalized in {'seed', 'seeds', 'randomseed', 'randomseeds'}:
+                values = _expand_numbers(item, 'structured seed reservation')
+                if strict and not values:
+                    raise RuntimeError('structured seed reservation is empty')
+                seeds.update(values)
+            elif normalized in {'rowgroup', 'rowgroups', 'selector', 'selectors', 'groups'}:
+                entries = item if isinstance(item, list) else [item]
+                for entry in entries:
+                    if isinstance(entry, dict):
+                        shard = entry.get('shard')
+                        group = entry.get('row_group', entry.get('row-group', entry.get('row group')))
+                        if group is None:
+                            raise RuntimeError('structured selector is incomplete')
+                        if strict and not _expand_numbers(group, 'structured selector'):
+                            raise RuntimeError('structured selector is empty')
+                        if shard is not None and (not isinstance(shard, str)
+                                or not re.fullmatch(r'shard_[0-9]{5}(?:\.parquet)?', shard)):
+                            raise RuntimeError('structured selector shard is ambiguous')
+                        shards = [shard.removesuffix('.parquet')] if shard else ['shard_00001']
+                        selectors.update((f'{name}.parquet', group_id)
+                                          for name in shards
+                                          for group_id in _expand_numbers(group, 'structured selector'))
+                    else:
+                        selectors.update(('shard_00001.parquet', group_id)
+                                          for group_id in _expand_numbers(entry, 'structured selector'))
+            _structured_reservations(item, seeds, selectors, strict=strict)
+    elif isinstance(value, list):
+        for item in value:
+            _structured_reservations(item, seeds, selectors, strict=strict)
+
+
+def _reservations(text: str, *, strict: bool = False):
+    """Collect structured assignments and conservative prose reservations."""
+    seeds: set[int] = set()
+    selectors: set[tuple[str, int]] = set()
+    stripped = text.strip()
+    if stripped.startswith(('{', '[')):
+        try:
+            document = json.loads(stripped)
+        except json.JSONDecodeError as error:
+            raise RuntimeError('live register has invalid or truncated JSON') from error
+        _structured_reservations(document, seeds, selectors, strict=strict)
+    else:
+        for block in re.findall(r'(?is)```(?:json)?\s*(.*?)```', text):
+            try:
+                _structured_reservations(json.loads(block), seeds, selectors)
+            except json.JSONDecodeError:
+                if strict and re.search(r'(?i)seed|row[ _-]?group|selector|assignment', block):
+                    raise RuntimeError('live register has invalid structured reservation')
+        if strict and text.count('```') % 2:
+            raise RuntimeError('live register has a truncated structured block')
+
+    # Restrict prose extraction to lists following an assignment keyword. Dates,
+    # confidence intervals and metrics later in the sentence are not assignments.
+    numbers = r'\d+(?:(?:\s*(?:,|/|to|through|and|–|-)\s*)\d+)*'
+    label = r'(?i)\b(?:random\s+)?(seeds?|(?:row[ _-]?)?groups?)\b'
+    prefix = r'\s*(?:[:=#]|is\b|are\b|of\b)?\s*'
     for line in text.splitlines():
-        if re.search(r'seed', line, re.I):
-            seeds.update(map(int, re.findall(r'\b\d{5}\b', line)))
-            for lo, hi in re.findall(r'\b(\d{5})\s*(?:-|–|to|through)\s*(\d{5})\b', line):
-                seeds.update(range(int(lo), int(hi)+1))
-        # An unqualified matching reservation is ambiguous, never free by default.
-        shards = set(re.findall(r'shard_(\d{5})\b', line)) or {'00001'}
-        for groups in re.findall(r'''(?ix)\b(?:row[ _-]?)?groups?\b["'\s:=\[]*\d{1,3}\b(?:\s*(?:through|to|and|–|-|,|/)\s*\d{1,3}\b)*''', line):
-            values = set(map(int, re.findall(r'\d+', groups)))
-            for lo, hi in re.findall(r'(\d+)\s*(?:-|–|to|through)\s*(\d+)', groups):
-                values.update(range(int(lo), int(hi)+1))
-            selectors.update((f'shard_{shard}.parquet', group) for group in values for shard in shards)
+        plain = line.replace('`', '')
+        if strict and re.search(label + prefix + r'(?:[?…]|\.\.\.)', plain):
+            raise RuntimeError('ambiguous register reservation')
+        for match in re.finditer(label + prefix + '(' + numbers + ')', plain):
+            ids = _expand_numbers(match.group(2), 'prose assignment')
+            if match.group(1).lower().startswith('seed'):
+                seeds.update(ids)
+            else:
+                shards = re.findall(r'\b(shard_[0-9]{5})\b', plain) or ['shard_00001']
+                selectors.update((shard + '.parquet', n) for shard in shards for n in ids)
+    if strict and not (seeds or selectors):
+        raise RuntimeError('register contains no identifiable reservations')
     return seeds, selectors
 
 
@@ -161,11 +239,22 @@ def verify_inventory(root: Path, data_root: Path, revision: str) -> dict:
     register = (data_root / LIVE_REGISTER).read_bytes()
     if not register.strip() or _sha(register) == sources['external:' + LIVE_REGISTER]:
         raise RuntimeError('missing post-closeout register')
+    try:
+        register_text = register.decode('utf-8')
+        live_seeds, live_selectors = _reservations(register_text, strict=True)
+    except (UnicodeDecodeError, RuntimeError) as error:
+        raise RuntimeError('live register is ambiguous or incomplete') from error
+    seeds.update(live_seeds)
+    selectors.update(live_selectors)
     def include(text):
         more_seeds, more_selectors = _reservations(text)
         seeds.update(more_seeds)
         selectors.update(more_selectors)
-    include(register.decode())
+    # Reserve the union, including mentions absent from structured source rows.
+    historical = (data_root / HISTORICAL_REGISTER).read_bytes()
+    if _sha(historical) != sources['external:' + LIVE_REGISTER]:
+        raise RuntimeError('historical register changed during review')
+    include(historical.decode())
     versions = {}
     # Look at each changed blob, including deleted reservations and merge resolutions.
     # The current study declares its own conditional inputs. They are not prior use.
