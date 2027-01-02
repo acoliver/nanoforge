@@ -7,3 +7,4 @@ runs/
 *.pt
 *.safetensors
 .env
+studies/count-unigram-ordered256/ordered-identities.json

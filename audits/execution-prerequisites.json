@@ -1,6 +1,6 @@
 {
   "count-unigram-ordered256": {
-    "manifest": "studies/count-unigram-ordered256/ordered-identities.json",
+    "local_manifest": "runs/holdout/count-unigram-ordered256/ordered-identities.json",
     "approval": "studies/count-unigram-ordered256/approval.json",
     "manifest_digest_field": "manifest_sha256",
     "study_id_field": "study_id",

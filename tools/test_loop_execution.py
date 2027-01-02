@@ -245,6 +245,29 @@ try:
     commit('approve exact manifest')
     output = run(sys.executable, 'forge.py', 'next')
     assert key in output and 'waiting:' not in output
+    audit = root / 'audits/execution-prerequisites.json'
+    rules = json.loads(audit.read_text())
+    del rules[key]['manifest']
+    local = root / 'runs/holdout/alpha-study/ordered-identities.json'
+    rules[key]['local_manifest'] = str(local.relative_to(root))
+    audit.write_text(json.dumps(rules))
+    (root / '.gitignore').write_text('runs/\n')
+    commit('require a private manifest')
+    assert 'waiting for private local manifest' in run(sys.executable, 'forge.py', 'next')
+    local.parent.mkdir(parents=True)
+    local.symlink_to(manifest)
+    assert 'waiting for private local manifest' in run(sys.executable, 'forge.py', 'next')
+    local.unlink()
+    local.write_bytes(b'')
+    assert 'waiting for private local manifest' in run(sys.executable, 'forge.py', 'next')
+    local.write_bytes(b'altered')
+    output = run(sys.executable, 'forge.py', 'loop', '--run', '--seconds', '10', '--max-studies', '1')
+    assert key + ': waiting;' in output and not (root / 'runs/loop/alpha-study.json').exists()
+    local.write_bytes(manifest.read_bytes())
+    run('git', 'add', '-f', str(local))
+    assert 'waiting for private local manifest' in run(sys.executable, 'forge.py', 'next')
+    run('git', 'restore', '--staged', str(local))
+    assert not run('git', 'ls-files', str(local))
     output = run(sys.executable, 'forge.py', 'loop', '--run', '--seconds', '10', '--max-studies', '1')
     assert key + ': complete' in output
 finally:

@@ -145,15 +145,23 @@ def execution_prerequisite_status(key):
     if key not in prerequisites:
         return None
     prerequisite = prerequisites[key]
-    manifest = Path(prerequisite['manifest'])
     approval = Path(prerequisite['approval'])
-    for path in (manifest, approval):
+    private = 'local_manifest' in prerequisite
+    manifest = Path(prerequisite['local_manifest' if private else 'manifest'])
+    for path in ((approval,) if private else (manifest, approval)):
         if not path.is_file():
             return 'waiting for committed ' + str(path)
         try:
             committed_file(path)
         except SystemExit:
             return 'waiting for committed ' + str(path)
+    if private:
+        # Never open private identities during queue inspection before signoff.
+        if (not manifest.is_file() or manifest.is_symlink()
+                or not manifest.resolve().is_relative_to(Path.cwd() / 'runs' / 'holdout')
+                or not manifest.stat().st_size
+                or sp.run(['git', 'check-ignore', '-q', '--', str(manifest)]).returncode != 0):
+            return 'waiting for private local manifest'
     manifest_digest = digest(manifest)
     approval_data = read(approval)
     digest_field = prerequisite['manifest_digest_field']
@@ -163,7 +171,7 @@ def execution_prerequisite_status(key):
     approved_field = prerequisite['approved_field']
     study_id_field = prerequisite['study_id_field']
     if not isinstance(approval_data, dict):
-        return 'waiting for valid independent approval of exact ordered-identities.json digest'
+        return 'waiting for valid independent approval of exact manifest digest'
     reviewer = approval_data.get(reviewer_field)
     author = approval_data.get(author_field)
     if (approval_data.get(approved_field) is not True
@@ -175,7 +183,7 @@ def execution_prerequisite_status(key):
             or reviewer.strip() == author.strip()
             or set(approval_data) != {study_id_field, approved_field, independent_field,
                                       reviewer_field, author_field, digest_field}):
-        return 'waiting for valid independent approval of exact ordered-identities.json digest'
+        return 'waiting for valid independent approval of exact manifest digest'
     return None
 
 
