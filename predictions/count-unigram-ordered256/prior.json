@@ -1,0 +1,9 @@
+{
+  "id": "count-unigram-ordered256",
+  "empirical_prior": "Prospective prior for the distinct ordered-selection child of count-unigram-committed256: ordinary-minus-past-only-unigram held-out teacher-free BPB at update 256 is +0.003 BPB, below the +0.005 advancement threshold. This is the committed parent study's pre-math prior carried forward unchanged, not a measurement or a refreshed estimate. Both attempts in the parent line remain retired. No child-specific proof, implementation, eligibility input, data, tokenizer, or comparison informed this prior.",
+  "prior_value": 0.003,
+  "metric": "Paired held-out teacher-free model BPB at update 256: ordinary CE minus 50% one-hot plus 50% past-only unigram target, averaged equally over three paired seeds and 256 shared eligible held-out documents.",
+  "threshold": 0.005,
+  "expected_side": "below",
+  "control": "Freeze +0.003 BPB below +0.005. Preserve this prior. It is not evidence of benefit, permission to inspect protected inputs, or authorization to reserve or train. Real eligibility remains blocked until complete provenance and readiness are verified after a durable exclusive claim and separate exact independent approval is committed."
+}
