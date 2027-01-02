@@ -1,6 +1,8 @@
 # NanoForge operator loop
 
-Work directly on `main` in the existing checkout, one study ID per question. Run checks through `tools/local-env`. It sets `TMPDIR` to `.scratch/tmp`, disables Python bytecode writes and keeps caches in `.scratch/`. Lean builds in `.lake/build`. Keep logs, run records and holdouts in `runs/`, separate from disposable scratch. Read the pinned sibling and the existing toolchain in place.
+Work on `main` or a temporary branch, one study ID per question. Switch branches in place when possible. For parallel work, put temporary worktrees under `.scratch/worktrees/` in the primary checkout. Keep writes within the working directory and its subdirectories, including work by other agents.
+
+Run checks through `tools/local-env`. It sets `TMPDIR` to `.scratch/tmp`, disables Python bytecode writes and keeps caches in `.scratch/`. Lean builds in `.lake/build`. Keep durable logs, run records and holdouts in the primary checkout's `runs/`. From a nested worktree, point `NANOCHAT_PINNED` at the existing read-only dependency. Run studies that need the primary holdout or attempt records from the primary checkout.
 
 Run `loop` at session start and after changes to plans, predictions, outcomes or evidence. Without `--run` it checks the queue and scorecard without executing a study. Run `lint`, `history` and `score` before committing an outcome. Use `check` for repository verification.
 
@@ -17,6 +19,14 @@ tools/local-env bridge
 ```
 
 Publish authorized NanoForge milestones to `origin/main`. Push the prior and the frozen forecast before measurement. Publish outcomes and retrospectives after verification. Push without force and compare the remote revision to local `HEAD`. Do not install a push hook. The [project instructions](../AGENTS.md) apply to delegated work too.
+
+## Finish a branch
+
+1. Check the diff and run the relevant tests. Merge the finished work into `main` with its history intact so the forecast and evidence commits remain reachable. Include negative and inconclusive results.
+2. Push `main`. Check that the published revision contains the topic tip. A topic push alone leaves the task open.
+3. Check the worktree for staged, unstaged, untracked and ignored files. Preserve unique records in the primary checkout and verify the copies. Stop if anything is unaccounted for.
+4. Remove the task's clean temporary worktree with `git worktree remove`. Delete its merged local branch and any corresponding remote topic after checking its tip has not advanced. Remove only the disposable files you created. Never delete the whole scratch directory.
+5. Check `git status`, `git worktree list`, local branches and remote heads. Report any remaining work or cleanup blocker rather than forcing deletion.
 
 Historical plans, including the old row-staging and stride measurement drivers, may name external scratch paths. Preserve their sources and records. Do not rerun them. A new study needs its own ID, local output paths and controls. If a control fails, record `inconclusive` and stop without retrying.
 

@@ -1,6 +1,6 @@
 # Local LLxprt handoff
 
-Read [AGENTS.md](AGENTS.md) at session start. Work on `main` in this checkout. Use study IDs instead of creating branches or worktrees. Run checks with `tools/local-env` and follow [the operator loop](docs/loop.md) for publishing. Keep temporary files in `.scratch/`, evidence in `runs/` and Lean output in `.lake/build`. Read the pinned sibling in place.
+Read [AGENTS.md](AGENTS.md) at session start. Temporary branches and worktrees are fine. Keep all work, including delegated tasks, inside the working directory. Use `.scratch/worktrees/` under the primary checkout for extra worktrees. Run checks with `tools/local-env`. [Finish on main](docs/loop.md#finish-a-branch), verify the push and clean up the task's branches, worktrees and scratch files. Preserve evidence in the primary checkout's `runs/`.
 
 Start with the local operator queue and inspect linked material before choosing a question:
 

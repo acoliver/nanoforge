@@ -41,7 +41,7 @@ The graph is a guide. Freeze the forecast **before** any comparison used to judg
 
 ## Run locally
 
-Work on `main` in this checkout. Use one study ID per question. Do not create a branch, worktree, clone or source copy unless Andrew asks for one. See [the operator loop](docs/loop.md) for publication and verification.
+Use one study ID per question. Work on `main` or a temporary branch. Keep any extra worktrees under the primary checkout's `.scratch/worktrees/` and all output inside the working directory. [Merge to main and clean up](docs/loop.md#finish-a-branch) when the task is done.
 
 Use Python 3.10+ and Lean 4.19.0 on `PATH`. Revision checks need full Git history. `tools/local-env` puts temporary files and caches in ignored `.scratch/` and points `NANOFORGE_HOLDOUT_DIR` at `runs/holdout`. Keep local records in `runs/` and Lean output in `.lake/build`. The bridge reads the existing `../nanochat-pinned` checkout at `92d63d4e8bb4df75c3b71618f31ddde2378b2bcd`.
 

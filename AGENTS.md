@@ -4,9 +4,11 @@ Read [README](README.md), [the method](docs/method.md) and [proof map](docs/mode
 
 ## Checkout and study identity
 
-Work directly on `main` in this checkout. Use a study ID for each question. Do not create another branch, worktree, clone or source copy unless Andrew asks for one. Apply the same rule to delegated work.
+Use a study ID for each question. Work on `main` or use a short-lived branch when isolation helps. Prefer switching branches in place. If work needs a separate worktree, keep it under the primary checkout's `.scratch/worktrees/`. Keep all writes within the working directory and its subdirectories. Apply the same rules to delegated work.
 
-Run commands through `tools/local-env`. Keep temporary files and caches in `.scratch/`, records and holdouts in `runs/`, and Lean output in `.lake/build`. Treat existing sibling source checkouts, datasets and toolchains as read-only inputs.
+Finish each task by integrating the work into `main`, verifying `origin/main`, and removing the temporary worktree, local and remote topic branches and disposable files you created. Follow the [closeout checklist](docs/loop.md#finish-a-branch). If integration or cleanup is blocked, preserve the work and report what remains.
+
+Run commands through `tools/local-env`. Keep temporary files and caches in `.scratch/`, records and holdouts in `runs/`, and Lean output in `.lake/build`. Treat existing sibling source checkouts, datasets and toolchains as read-only inputs. Never clear `.scratch/` wholesale.
 
 ## One question per study ID
 
