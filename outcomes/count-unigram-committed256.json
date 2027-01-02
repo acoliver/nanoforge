@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "7722e19980f9933a36267be10d05ab08491b2c913581ccc84e01fefa28a5a0c3",
+  "revision": "73074492a1e2532264e8f0cc9a4a1b180ca9566b",
+  "observations": "The eligibility routine completed: 512 train and 256 heldout selected documents had unique first-65 token and text identities after 25 short-document rejections; historical census size was 254976. The public-safe ordered manifest digest is be0a3a5c20245c2b8d572179a0fbc4a86236fc26a58a5a92ecd7e11e1189173c. Independent reviewer architect-2om65t withheld manifest approval because assignment inventory and external register were read before the attempt claim, violating the frozen ordering contract. No repeated corpus access or split leakage was evidenced. The one-time pre-reservation CPU preflight at b09b93b exited 1 with the recorded contended-CPU block before seed assignment or timing-child launch.",
+  "mechanism": "Unobserved. No training ran and no update-level or teacher-target comparison was made.",
+  "quality": "Unobserved. No BPB or other heldout quality value exists.",
+  "cost": "No training or timing child ran. The 7200-second cap was not reached. The preflight's CPU contention was an independent block, not a timeout.",
+  "decision": "inconclusive",
+  "limits": "The independent approval gate failed on ordering, so eligibility output is not authorization for measurement. Keep the frozen +0.003 BPB forecast and historical sources unchanged; do not assign a numeric score. Reservations are retired. Do not claim complete reserved-seed isolation because 78101 was used on a synthetic permutation. No raw text, private paths, keys, or identity rows are published.",
+  "next": "Do not retry or launch another experiment until the eligibility ordering contract is independently resolved. Any future work requires a distinct approved protocol and its own prospective authorization.",
+  "evidence": ["studies/count-unigram-committed256/eligibility-closeout.json"]
+}
