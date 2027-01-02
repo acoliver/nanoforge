@@ -1,0 +1,10 @@
+{
+  "id": "stride-four-windowed",
+  "forecast_commit": "2e27313e6a0d28680d5e05ec31d8fbba32a4ab06",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "Disposable controls ran but the missing output directory prevented retention. No measured seed ran and no CPU eligibility snapshot was taken. Zero denotes unavailable data.",
+  "value": 0,
+  "evidence": "studies/stride-four-windowed/control-failure.json",
+  "evidence_sha256": "a3fb8ed82f4d463c6dd3eda69c0e19c7660b41f5edb25f25381c99b7e09a48e8"
+}

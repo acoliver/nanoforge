@@ -1,0 +1,14 @@
+{
+  "plan_sha256": "cbcce89662b48d23b5d5c5351d2a055fb60bee621e79f5c8071ec7e8bc8babf3",
+  "revision": "2e27313e6a0d28680d5e05ec31d8fbba32a4ab06",
+  "observations": "Disposable controls ran but the missing output directory prevented retention. No measured seed ran and no CPU eligibility snapshot was taken.",
+  "mechanism": "The control writer assumed its parent directory existed. The timing comparison never began.",
+  "quality": "No held-out quality comparison.",
+  "cost": "No valid paired timings or optimizer-inclusive saving.",
+  "decision": "inconclusive",
+  "limits": "The disposable control results cannot be verified. All five labels are retired.",
+  "next": "Require a separate child and a disposable end-to-end test across the control and measurement processes.",
+  "evidence": [
+    "studies/stride-four-windowed/control-failure.json"
+  ]
+}
