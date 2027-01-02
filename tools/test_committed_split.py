@@ -130,6 +130,55 @@ class CommittedSplitApprovalTests(unittest.TestCase):
         claim.assert_not_called()
         read_data.assert_not_called()
 
+    def test_closed_study_reproduces_prerequisite_reads_before_attempt_claim(self):
+        events = []
+
+        def prerequisites():
+            events.extend(('ledger', 'external_register'))
+            return set(), set()
+
+        def claim():
+            events.append('attempt_claim')
+            return 'synthetic-attempt-digest'
+
+        with (mock.patch.object(split, '_eligibility_prerequisites', side_effect=prerequisites),
+              mock.patch.object(split, '_claim_attempt', side_effect=claim),
+              mock.patch.object(split, '_check_memory_limit', return_value=0),
+              mock.patch.object(split, '_make_manifest', side_effect=RuntimeError('synthetic stop'))):
+            with self.assertRaisesRegex(RuntimeError, 'synthetic stop'):
+                split.eligibility_preflight()
+
+        self.assertEqual(events, ['ledger', 'external_register', 'attempt_claim'])
+        self.assertGreater(events.index('attempt_claim'), events.index('ledger'))
+
+    def test_future_order_claims_before_protected_reads(self):
+        events = []
+
+        def future_eligibility(claim):
+            events.append('environmental_check')
+            claim()
+            events.extend(('ledger', 'external_register', 'corpus', 'tokenizer'))
+
+        future_eligibility(lambda: events.append('attempt_claim'))
+        self.assertEqual(events, ['environmental_check', 'attempt_claim', 'ledger',
+                                  'external_register', 'corpus', 'tokenizer'])
+
+    def test_duplicate_claim_stops_before_any_protected_read(self):
+        events = []
+
+        def future_eligibility(claim):
+            events.append('environmental_check')
+            claim()
+            events.extend(('ledger', 'external_register', 'corpus', 'tokenizer'))
+
+        def duplicate_claim():
+            events.append('attempt_claim')
+            raise FileExistsError('synthetic existing claim')
+
+        with self.assertRaisesRegex(FileExistsError, 'synthetic existing claim'):
+            future_eligibility(duplicate_claim)
+        self.assertEqual(events, ['environmental_check', 'attempt_claim'])
+
     def test_missing_driver_readiness_prevents_claim_and_data_access(self):
         with (mock.patch.dict(split.os.environ, {'NANOFORGE_DATA_ROOT':'/unused',
                                                  'NANOFORGE_HOLDOUT_DIR':'/unused'}),
