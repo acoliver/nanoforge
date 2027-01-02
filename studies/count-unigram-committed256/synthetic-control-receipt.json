@@ -4,8 +4,8 @@
   "synthetic_only": true,
   "device": "cpu",
   "dependency_sha256": {
-    "driver": "f0dc6b21459f8e1699489ba9de1dbad8536da4944f2d7f07e4af60e39c9961b5",
-    "committed_split_helper": "1c19d5fd406e099f9785baa1a7e3a489f65703f1bdb7d76c645ccf5cf4b58981",
+    "driver": "d23a0799914139d04a0cb8ca61cf1a9c93abb085086d6702c12795364191799f",
+    "committed_split_helper": "790a22c5105f10211def3fc00534231247f48270e0d5bcf939360571c27d7b9e",
     "pure_split_helper": "c4586fa6d61545e52f95dd58a123d613110f0ae100e668f3f42184bb649475b8",
     "model_bpb": "82a857306c3a3a0207c2b93e19e80c94c83f85eae3df489a03e3f818a0fb308a",
     "forge": "e893a7377e770deca17e1ad592db916bf89712ce9fb6ab08121ed3897bc3af77",
@@ -41,6 +41,9 @@
     "future_perturbation_causality": true,
     "paired_evidence_bootstrap_and_document_ids": true,
     "pinned_cpu_populated_history_updates": true,
+    "actual_pinned_fp32_compute_dtype": true,
+    "pinned_document_window_and_forward_isolation": true,
+    "same_seed_permutation_across_arms": true,
     "pinned_independent_reference_trajectory_and_ignored_teacher_negative": true
   },
   "data_access": "none",
