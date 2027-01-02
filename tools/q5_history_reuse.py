@@ -4,10 +4,14 @@ import numpy as np
 
 
 def _nested_history_terms(remote, coefficients):
-    """Build one remote intercept and local-slope tensor for one history."""
-    return remote @ coefficients[:32], np.einsum(
-        "i,ijv->jv", remote, coefficients[49:].reshape(32, 8, -1), optimize=True
-    )
+    """Fold one history's remote features into an intercept and local slopes."""
+    cross = coefficients[49:].reshape(32, 8, -1)
+    slopes = coefficients[32:40] + np.einsum("i,ijv->jv", remote, cross, optimize=True)
+    return remote @ coefficients[:32], slopes
+
+
+def _local_projection(local, slopes):
+    return local @ slopes
 
 
 def _static_bucket_term(remote, coefficient, bias):
@@ -15,10 +19,11 @@ def _static_bucket_term(remote, coefficient, bias):
 
 
 def nested_reuse(remote_by_history, local, buckets, history_ids, valid, coefficients, bias):
-    """Score valid positions using one nested bias/slope contraction per history.
+    """Score valid positions with one folded local projection per history.
 
     Feature/head contractions accumulate in float64 and correction logits are
-    returned as float32, matching the existing scoring convention.
+    returned as float32. The folded history slope includes both local-only and
+    remote/local interaction terms; bucket coefficients are indexed directly.
     """
     remote = np.asarray(remote_by_history, dtype=np.float64)
     local = np.asarray(local, dtype=np.float64)
@@ -45,9 +50,8 @@ def nested_reuse(remote_by_history, local, buckets, history_ids, valid, coeffici
     for history_id in np.unique(history_ids[valid]):
         positions = np.flatnonzero(valid & (history_ids == history_id))
         remote_bias, slopes = _nested_history_terms(remote[history_id], coefficients)
-        bucket_rows = np.eye(9, dtype=np.float64)[buckets[positions]] @ coefficients[40:49]
-        output[positions] = (remote_bias + local[positions] @ coefficients[32:40]
-                             + bucket_rows + local[positions] @ slopes + bias).astype(np.float32)
+        local_term = _local_projection(local[positions], slopes)
+        output[positions] = (remote_bias + local_term + coefficients[40 + buckets[positions]] + bias).astype(np.float32)
     return output
 
 
@@ -91,6 +95,15 @@ def normalized_probabilities(baseline, correction):
     return exp / exp.sum(axis=-1, keepdims=True, dtype=np.float32)
 
 
-def nll(probabilities, targets, valid):
+def nll(logits, targets, valid):
+    """Return float32 log-softmax NLL without forming underflowing probabilities."""
+    scores = np.asarray(logits, dtype=np.float32)
+    targets = np.asarray(targets, dtype=np.int64)
+    valid = np.asarray(valid, dtype=bool)
+    if scores.ndim != 2 or targets.shape != (len(scores),) or valid.shape != (len(scores),):
+        raise ValueError("NLL logits, targets, and validity mask must align")
     rows = np.flatnonzero(valid)
-    return -np.log(probabilities[rows, np.asarray(targets, dtype=np.int64)[rows]])
+    selected = scores[rows]
+    shifted = selected - np.max(selected, axis=-1, keepdims=True)
+    log_partition = np.log(np.exp(shifted, dtype=np.float32).sum(axis=-1, dtype=np.float32)).astype(np.float32)
+    return (log_partition - shifted[np.arange(len(rows)), targets[rows]]).astype(np.float32)
