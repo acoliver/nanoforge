@@ -438,7 +438,7 @@ The artificial arithmetic does not establish the parent checkpoint's failed row 
 
 ## q2-reproduction-closeout · audit
 
-**A one-shot replay from frozen source 13ab264 reproduces the stored Q2 arrays within the frozen parity gates.**
+**The one-shot replay from frozen source 13ab264 did not establish reproduction of the stored Q2 arrays within the frozen parity gates.**
 
 The run timed out after calibration progress 1024/1024 and last reported evaluation progress 64/512, not an exact count. The supervisor marked failure and exited 1. Split and exclusion records match reference; reconstructed heads have a fingerprint only. NLL arrays and parity are missing, so no numerical comparison was possible. The post-run CPU decision was 'uncertain process command line'; no child or timing result exists.
 

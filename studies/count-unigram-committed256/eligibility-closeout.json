@@ -1,0 +1,42 @@
+{
+  "study_id": "count-unigram-committed256",
+  "decision": "inconclusive; unscored; reservations retired",
+  "manifest_sha256": "be0a3a5c20245c2b8d572179a0fbc4a86236fc26a58a5a92ecd7e11e1189173c",
+  "eligibility": {
+    "attempt_record_head": "b09b93b5b45db4b09b6fd1ad7a1682713c7085f8",
+    "claim_was_created": true,
+    "eligibility_inputs_preceded_claim": ["assignment inventory", "external register"],
+    "eligibility_log_status": "eligibility_complete",
+    "eligibility_seconds": 60.13056170800701,
+    "selected_train_documents": 512,
+    "selected_heldout_documents": 256,
+    "unique_first_65_token_identities": true,
+    "unique_text_identities": true,
+    "short_document_rejections": 25,
+    "historical_census_documents": 254976
+  },
+  "review": {
+    "reviewer": "architect-2om65t",
+    "manifest_approval": "withheld",
+    "reason": "The eligibility prerequisite path read the assignment inventory and external register before _claim_attempt. The frozen contract required the claim before any eligibility input, even though the claim preceded corpus and tokenizer access.",
+    "data_access_finding": "No evidence of repeated corpus access or split leakage."
+  },
+  "preflight": {
+    "revision": "b09b93b5b45db4b09b6fd1ad7a1682713c7085f8",
+    "command": "python -B tools/stride_timing_preflight.py --json",
+    "exit_code": 1,
+    "stdout": "{\"reason\":\"contended CPU: 1-minute load 42.56 is not below 16 logical CPUs\",\"status\":\"blocked\"}",
+    "seeds_assigned": false,
+    "timing_child_started": false
+  },
+  "interpretation": {
+    "training_ran": false,
+    "observed_bpb": false,
+    "timeout_cap_was_cause": false,
+    "reserved_seed_isolation_established": false,
+    "seed_78101_note": "78101 was used on a synthetic permutation; no claim of complete reserved-seed isolation is made.",
+    "raw_text_or_private_identity_material_published": false,
+    "forecast": "Preserve the frozen +0.003 BPB forecast; no observation or score is assigned.",
+    "reopen_rule": "No new experiment until the ordering contract is independently resolved."
+  }
+}

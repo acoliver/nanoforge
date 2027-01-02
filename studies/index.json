@@ -520,7 +520,7 @@
   {
     "id": "q2-reproduction-closeout",
     "state": "audit",
-    "claim": "A one-shot replay from frozen source 13ab264 reproduces the stored Q2 arrays within the frozen parity gates.",
+    "claim": "The one-shot replay from frozen source 13ab264 did not establish reproduction of the stored Q2 arrays within the frozen parity gates.",
     "finding": "The run timed out after calibration progress 1024/1024 and last reported evaluation progress 64/512, not an exact count. The supervisor marked failure and exited 1. Split and exclusion records match reference; reconstructed heads have a fingerprint only. NLL arrays and parity are missing, so no numerical comparison was possible. The post-run CPU decision was 'uncertain process command line'; no child or timing result exists.",
     "limits": "Inconclusive with no forecast credit. No evidence establishes CPU contention or a clean host, and the head fingerprint makes no claim about array contents.",
     "next": "Do not retry. Keep static as comparator and Q5 blocked.",
