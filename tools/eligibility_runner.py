@@ -21,6 +21,7 @@ def run_once(
     required_environment: tuple[str, ...],
     inventory: Callable[[], Inventory],
     select: Callable[[Inventory], Selection],
+    claim_context: dict[str, str] | None = None,
 ) -> Selection:
     """Claim one durable attempt, then inventory inputs and select in order.
 
@@ -32,9 +33,14 @@ def run_once(
         if not os.environ.get(name):
             raise RuntimeError(f'required environment variable is missing: {name}')
 
+    context = claim_context or {}
+    if (any(not isinstance(key, str) or not isinstance(value, str) or not value
+            for key, value in context.items()) or {'claimed_unix', 'state'} & context.keys()):
+        raise ValueError('claim context must contain nonempty string fields without reserved keys')
     attempt_path.parent.mkdir(parents=True, exist_ok=True)
     descriptor = os.open(attempt_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    payload = (json.dumps({'claimed_unix': time.time(), 'state': 'eligibility-started'},
+    payload = (json.dumps({'claimed_unix': time.time(), 'state': 'eligibility-started',
+                           **context},
                           sort_keys=True, separators=(',', ':')) + '\n').encode('utf-8')
     with os.fdopen(descriptor, 'wb') as record:
         record.write(payload)
