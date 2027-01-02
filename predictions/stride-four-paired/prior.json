@@ -1,0 +1,9 @@
+{
+  "id": "stride-four-paired",
+  "empirical_prior": "The previous child lost its controls before comparison. No full-update measurement has changed the zero-saving judgment. Earlier partial timings omitted AdamW. Require a clean CPU screen and an absolute dense-repeat difference under 5%.",
+  "prior_value": 0.0,
+  "metric": "mean paired per-seed percent reduction in elapsed time per complete CPU AdamW update",
+  "threshold": 5.0,
+  "expected_side": "below",
+  "control": "Forward-only arithmetic and timing are not controls for complete optimizer updates. The corrected complete-update child is inconclusive, so it supplies no scored observation. Dense/dense controls and the fresh paired synthetic protocol are required."
+}
