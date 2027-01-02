@@ -1,0 +1,10 @@
+{
+  "id": "count-unigram-committed256",
+  "forecast_commit": "08e1d301b2c3e0a1f68541819b49caf361f90952",
+  "research_decision": "inconclusive",
+  "control_valid": false,
+  "observation": "The independent reviewer withheld manifest approval because assignment inventory and external register were read before the attempt claim, violating the frozen ordering contract. Eligibility completed, but the protocol gate failed. No training or BPB comparison occurred. The one-time CPU preflight at b09b93b was blocked by load 42.56 versus 16 logical CPUs, before seed assignment or timing child launch; the 7200-second cap was not reached. No numerical observation is assigned. Reservations are retired, and no new experiment is authorized before independent resolution of the ordering contract.",
+  "value": 0,
+  "evidence": "studies/count-unigram-committed256/eligibility-closeout.json",
+  "evidence_sha256": "b327606ccc201f34a548e62c950a8f2edb6bebb114ecb68278c32bc163e8ef65"
+}
