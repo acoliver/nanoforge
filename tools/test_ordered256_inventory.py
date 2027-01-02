@@ -55,7 +55,7 @@ class Ordered256InventoryTests(unittest.TestCase):
         (self.root / 'operations').mkdir()
         (self.root / 'studies/count-unigram-committed256').mkdir(parents=True)
         historical_data = b'# pre-closeout register\nseed 50123; shard_00010.parquet row group 8\n'
-        live_data = b'# post-closeout register\nseed 50123; shard_00010.parquet row group 8\n'
+        live_data = historical_data + b'count-unigram-committed256 retired seeds 78101..78103; row groups 54,55\n'
         historical_path = self.data / inventory.HISTORICAL_REGISTER
         live_path = self.data / inventory.LIVE_REGISTER
         historical_path.parent.mkdir(parents=True)
@@ -118,7 +118,8 @@ class Ordered256InventoryTests(unittest.TestCase):
 
     def test_live_register_conflict(self):
         rev = self._fixture()
-        (self.data / inventory.LIVE_REGISTER).write_text('Heldout row group 61')
+        live = self.data / inventory.LIVE_REGISTER
+        live.write_text(live.read_text() + 'Heldout row group 61\n')
         with self.assertRaisesRegex(RuntimeError, 'assignment conflicts'):
             inventory.verify_inventory(self.root, self.data, rev)
 
@@ -173,6 +174,43 @@ class Ordered256InventoryTests(unittest.TestCase):
         self.assertIn(('shard_00001.parquet', 60), groups)
         self.assertIn(('shard_00001.parquet', 61),
                       inventory._reservations('{"heldout_row_group": 61}', strict=True)[1])
+
+    def test_every_declaration_must_resolve(self):
+        for item in ('row group unknown', 'selectors: undecided', 'seeds 2..',
+                     'seeds 23, ?', 'row group 55, unknown', 'row group [59, 60',
+                     'row group 58 to TBD', 'seed 12; selector 4 or 60'):
+            with self.subTest(item=item), self.assertRaises(RuntimeError):
+                inventory._reservations('seed 123; ' + item, strict=True)
+        seeds, groups = inventory._reservations(
+            'seed 123; shard_00001.parquet selector: 60; seeds 79100..79104', strict=True)
+        self.assertTrue(set(inventory.SEEDS) <= seeds)
+        self.assertIn(inventory.SELECTORS[0], groups)
+
+    def test_live_register_must_preserve_history_and_record_closeout(self):
+        rev = self._fixture()
+        live = self.data / inventory.LIVE_REGISTER
+        original = live.read_text()
+        for text in ('seed 123', original.splitlines()[-1],
+                     original.replace('count-unigram-committed256', 'unrelated'),
+                     original + 'new reservation: row group unknown\n'):
+            live.write_text(text)
+            with self.subTest(text=text), self.assertRaisesRegex(RuntimeError, 'live register'):
+                inventory.verify_inventory(self.root, self.data, rev)
+
+    def test_intervening_test_seed_is_use_even_after_deletion(self):
+        self._fixture()
+        (self.root / 'tools').mkdir()
+        used = self.root / 'tools/test_unrelated.py'
+        used.write_text('random.Random(79101)\n')
+        self._commit('synthetic use')
+        used.unlink()
+        with self.assertRaisesRegex(RuntimeError, 'assignment conflicts'):
+            inventory.verify_inventory(self.root, self.data, self._commit('delete test'))
+
+    def test_selector_qualification_survives_nested_json(self):
+        other = {'shard': 'shard_00010.parquet', 'row_group': 61}
+        _, selectors = inventory._reservations(json.dumps({'selectors': [other]}, indent=2), strict=True)
+        self.assertEqual(selectors, {('shard_00010.parquet', 61)})
 
     def test_changed_reservation_wording_is_detected(self):
         text = 'Reserved for prior run: random seed #79103; held-out group 60'

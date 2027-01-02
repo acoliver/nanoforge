@@ -540,8 +540,28 @@ def synthetic_controls():
                        for arm, offset in zip(ARMS, (.2, .1, .15))} for seed in SEEDS}
     intervals = _bootstrap(evidence)
     gates = _quality(evidence, intervals)
+    # This fixture has a constant paired bits difference per document, so
+    # bootstrap endpoints depend only on the resampled byte totals.
+    rng = random.Random(791031)
+    totals = sorted(sum(rng.randrange(4) + 4 for _ in range(4)) for _ in range(2000))
     checks['paired_bootstrap_and_both_gates'] = (
-        len(intervals) == 2 and all(len(g['bootstrap_95']) == 2 for g in gates.values()))
+        len(intervals) == 2 and BOOTSTRAP_DRAWS == 2000 and all(
+            abs(gates[name]['mean_bpb'] - delta / 22) < 1e-12 and gates[name]['pass'] and
+            abs(intervals[name][0] - delta / totals[1950]) < 1e-12 and
+            abs(intervals[name][1] - delta / totals[50]) < 1e-12
+            for name, delta in [('ordinary_minus_unigram', .4), ('uniform_minus_unigram', .2)]))
+    for left in ('ordinary', 'uniform'):
+        name = left + '_minus_unigram'
+        other = 'uniform_minus_unigram' if left == 'ordinary' else 'ordinary_minus_unigram'
+        nonpositive = _quality(evidence, {**intervals, name: [0., .02]})
+        checks[left + '_requires_positive_interval'] = not nonpositive[name]['pass'] and nonpositive[other]['pass']
+        for case, affected, offset in [('seed', SEEDS[:1], 0.), ('mean', SEEDS, .01)]:
+            altered = {seed: dict(arms) for seed, arms in evidence.items()}
+            for seed in affected:
+                altered[seed][left] = [dict(row, bits=row['bits'] + offset)
+                                       for row in evidence[seed]['unigram']]
+            screened = _quality(altered, intervals)
+            checks[left + '_requires_' + case] = not screened[name]['pass'] and screened[other]['pass']
     broken = {seed: {arm: [dict(row) for row in evidence[seed][arm]] for arm in ARMS}
               for seed in SEEDS}
     broken[SEEDS[0]]['uniform'][0]['bytes'] += 1

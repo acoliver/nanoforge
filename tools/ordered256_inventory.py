@@ -1,6 +1,7 @@
 """Read-only committed-history provenance check for ordered256, called after claim."""
 from __future__ import annotations
 
+from collections import Counter
 import hashlib
 import json
 import re
@@ -131,103 +132,143 @@ def _verify_ledger(root: Path, data_root: Path, revision: str) -> tuple[dict, di
     return ledger, {path: _sha(data) for path, data in sorted(source_bytes.items())}
 
 
-def _expand_numbers(value: object, label: str) -> set[int]:
-    found: set[int] = set()
-    if type(value) is int and value >= 0:
-        return {value}
-    if isinstance(value, list):
-        for item in value:
-            found.update(_expand_numbers(item, label))
-        return found
-    if isinstance(value, str):
-        for lo, hi in re.findall(r'(?<!\d)(\d+)\s*(?:-|–|to|through)\s*(\d+)(?!\d)', value, re.I):
-            start, end = int(lo), int(hi)
-            if end < start or end - start > 100_000:
-                raise RuntimeError(f'{label} has an invalid range')
-            found.update(range(start, end + 1))
-        found.update(map(int, re.findall(r'(?<!\d)\d+(?!\d)', value)))
-        return found
-    raise RuntimeError(f'{label} is ambiguous')
+_RANGE = r'(?:\.\.|–|—|-|through|to)'
+_ITEM = rf'\d+(?:\s*{_RANGE}\s*\d+)?'
+_LIST = rf'{_ITEM}(?:\s*(?:,\s*(?:and\s+)?|/|and)\s*{_ITEM})*'
+_LABEL = re.compile(r'\b(?:random\s+)?(seeds?|(?:row[ -]?)?groups?|selectors?|rg)\b', re.I)
+_DECLARATION = re.compile(rf'\s*(?:[:=#]|is\b|are\b|of\b)?\s*(?:\[({_LIST})\]|\(({_LIST})\)|({_LIST}))', re.I)
+_SHARD = re.compile(r'shard_\d{5}(?:\.parquet)?')
 
 
-def _structured_reservations(value: object, seeds: set[int], selectors: set[tuple[str, int]], *, strict: bool = False) -> None:
-    if isinstance(value, dict):
-        for key, item in value.items():
-            normalized = re.sub(r'[^a-z]', '', str(key).lower())
-            if normalized.endswith(('seed', 'seeds')):
-                values = _expand_numbers(item, 'structured seed reservation')
-                if strict and not values:
-                    raise RuntimeError('structured seed reservation is empty')
-                seeds.update(values)
-            elif normalized.endswith(('rowgroup', 'rowgroups', 'selector', 'selectors')) or normalized == 'groups':
-                entries = item if isinstance(item, list) else [item]
-                for entry in entries:
-                    if isinstance(entry, dict):
-                        shard = entry.get('shard')
-                        group = entry.get('row_group', entry.get('row-group', entry.get('row group')))
-                        if group is None:
-                            raise RuntimeError('structured selector is incomplete')
-                        if strict and not _expand_numbers(group, 'structured selector'):
-                            raise RuntimeError('structured selector is empty')
-                        if shard is not None and (not isinstance(shard, str)
-                                or not re.fullmatch(r'shard_[0-9]{5}(?:\.parquet)?', shard)):
-                            raise RuntimeError('structured selector shard is ambiguous')
-                        shards = [shard.removesuffix('.parquet')] if shard else ['shard_00001']
-                        selectors.update((f'{name}.parquet', group_id)
-                                          for name in shards
-                                          for group_id in _expand_numbers(group, 'structured selector'))
-                    else:
-                        selectors.update(('shard_00001.parquet', group_id)
-                                          for group_id in _expand_numbers(entry, 'structured selector'))
-            _structured_reservations(item, seeds, selectors, strict=strict)
-    elif isinstance(value, list):
-        for item in value:
-            _structured_reservations(item, seeds, selectors, strict=strict)
+def _numbers(text):
+    if not re.fullmatch(_LIST, text, re.I):
+        raise RuntimeError('unresolved assignment list')
+    result = set()
+    for item in re.findall(_ITEM, text, re.I):
+        ends = list(map(int, re.findall(r'\d+', item)))
+        if not 0 <= ends[-1] - ends[0] <= 100000:
+            raise RuntimeError('invalid assignment range')
+        result.update(range(ends[0], ends[-1] + 1))
+    return result
 
 
 def _reservations(text: str, *, strict: bool = False):
-    """Collect structured assignments and conservative prose reservations."""
-    seeds: set[int] = set()
-    selectors: set[tuple[str, int]] = set()
-    stripped = text.strip()
-    if stripped.startswith(('{', '[')):
-        try:
-            document = json.loads(stripped)
-        except json.JSONDecodeError as error:
-            raise RuntimeError('live register has invalid or truncated JSON') from error
-        _structured_reservations(document, seeds, selectors, strict=strict)
-    else:
-        for block in re.findall(r'(?is)```(?:json)?\s*(.*?)```', text):
-            try:
-                _structured_reservations(json.loads(block), seeds, selectors)
-            except json.JSONDecodeError:
-                if strict and re.search(r'(?i)seed|row[ _-]?group|selector|assignment', block):
-                    raise RuntimeError('live register has invalid structured reservation')
-        if strict and text.count('```') % 2:
-            raise RuntimeError('live register has a truncated structured block')
+    seeds, selectors = set(), set()
 
-    # Restrict prose extraction to lists following an assignment keyword. Dates,
-    # confidence intervals and metrics later in the sentence are not assignments.
-    numbers = r'\d+(?:\s*(?:,\s*(?:and\s+)?|/|to|through|and|–|-)\s*\d+)*'
-    label = r'(?i)\b(?:random\s+)?(seeds?|(?:row[ _-]?)?groups?)\b'
-    prefix = r'\s*(?:[:=#]|is\b|are\b|of\b)?\s*[\[(]?\s*'
-    for line in text.splitlines():
-        plain = line.replace('`', '').replace('_', ' ').replace(chr(34), '').replace(chr(39), '')
-        if strict and re.search(label + prefix + r'(?:[?…]|\.\.\.)', plain):
-            raise RuntimeError('ambiguous register reservation')
-        for match in re.finditer(label + prefix + '(' + numbers + ')', plain):
-            ids = _expand_numbers(match.group(2), 'prose assignment')
-            if match.group(1).lower().startswith('seed'):
-                seeds.update(ids)
+    def reserve(seed, ids, shard):
+        if seed:
+            seeds.update(ids)
+        else:
+            if not isinstance(shard, str) or not _SHARD.fullmatch(shard):
+                raise RuntimeError('unresolved assignment shard')
+            selectors.update((shard.removesuffix('.parquet') + '.parquet', n) for n in ids)
+
+    def prose(value):
+        for line in value.splitlines():
+            shards = set(_SHARD.findall(line))
+            plain = line.replace('`', '').replace('_', ' ').replace(chr(34), '').replace(chr(39), '')
+            labels = list(_LABEL.finditer(plain))
+            for i, label in enumerate(labels):
+                end = labels[i+1].start() if i+1 < len(labels) else len(plain)
+                field = re.split(r'[;|]', plain[label.end():end], 1)[0]
+                match = _DECLARATION.match(field)
+                if not match:
+                    # Unresolved declarations in an intervening assignment must
+                    # stop the scan even in a document that also contains code.
+                    if strict or re.match(r'\s*[:=#]?\s*(?:unknown|tbd|undecided|\?|…|\.\.\.)', field, re.I):
+                        raise RuntimeError('unresolved register declaration')
+                    continue
+                tail = field[match.end():].strip()
+                if (strict and tail not in ('', '.') and not
+                        (i + 1 < len(labels) and tail in (',', 'and', ', and'))):
+                    raise RuntimeError('partially resolved register declaration')
+                ids = _numbers(next(group for group in match.groups() if group))
+                seed = label[1].lower().startswith('seed')
+                if not seed and strict and (len(shards) > 1 or ('shard' in plain.lower() and not shards)):
+                    raise RuntimeError('ambiguous register shard')
+                for shard in shards or {'shard_00001'}:
+                    reserve(seed, ids, shard)
+
+    def structured(value, shard='shard_00001', kind=None):
+        if isinstance(value, list):
+            if strict and kind and not value:
+                raise RuntimeError('empty assignment list')
+            for entry in value:
+                structured(entry, shard, kind)
+        elif isinstance(value, dict):
+            shard = value.get('shard', shard)
+            if kind and strict and not any('group' in k.lower() for k in value):
+                raise RuntimeError('incomplete assignment object')
+            for key, entry in value.items():
+                name = re.sub('[^a-z]', '', key.lower())
+                if name.endswith(('seed', 'seeds')):
+                    structured(entry, shard, 'seed')
+                elif name.endswith(('rowgroup', 'rowgroups', 'selector', 'selectors')) or name in ('groups', 'group', 'rg'):
+                    structured(entry, shard, 'group')
+                elif strict and re.search(r'seed|selector|rowgroup', name):
+                    raise RuntimeError('unknown structured assignment field')
+                else:
+                    structured(entry, shard)
+        elif kind and (type(value) is int or isinstance(value, str)):
+            if not strict and isinstance(value, str) and not re.fullmatch(_LIST, value, re.I):
+                prose(value)
             else:
-                shards = re.findall(r'\b(shard_[0-9]{5})\b', line) or ['shard_00001']
-                selectors.update((shard + '.parquet', n) for shard in shards for n in ids)
-    # Exact candidate labels are rare. Cover Python tuple declarations and
-    # multiline assignment lists even when their spelling is unfamiliar.
+                reserve(kind == 'seed', _numbers(str(value)), shard)
+        elif kind and strict:
+            raise RuntimeError('invalid structured assignment')
+        elif isinstance(value, str):
+            prose(value)
+
+    def unique_fields(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise RuntimeError('duplicate assignment field')
+        return fields
+
+    if text.lstrip().startswith(('{', '[')):
+        try:
+            structured(json.loads(text, object_pairs_hook=unique_fields))
+        except json.JSONDecodeError as error:
+            if strict:
+                raise RuntimeError('invalid register JSON') from error
+            prose(text)
+    else:
+        prose(text)
+    # Include direct RNG calls in test code and numeric literals in source tables.
     seeds.update(int(token) for token in re.findall(r'(?<![a-zA-Z0-9])\d{5}(?![a-zA-Z0-9])', text)
                  if int(token) in SEEDS)
+    # A conflicting interval need not mention any candidate literal. Look for
+    # candidates inside source ranges even outside a labelled field.
+    for lo, hi in re.findall(rf'(?<!\w)(\d{{5}})\s*{_RANGE}\s*(\d{{5}})(?!\w)', text, re.I):
+        seeds.update(seed for seed in SEEDS if int(lo) <= seed <= int(hi))
+    for lo, hi in re.findall(r'\brange\(\s*(\d{5})\s*,\s*(\d{5})', text):
+        seeds.update(seed for seed in SEEDS if int(lo) <= seed < int(hi))
     if strict and not (seeds or selectors):
         raise RuntimeError('register contains no identifiable reservations')
+    return seeds, selectors
+
+
+def _register_delta(historical, live):
+    # The audited ledger covers unchanged lines. Reconcile every new line and
+    # reject truncation rather than certifying a fragment containing one seed.
+    previous = Counter(historical.decode().splitlines())
+    current = Counter(live.decode().splitlines())
+    parent = 'count-unigram-committed256'
+    for line in previous - current:
+        if line.strip() and parent not in line:
+            raise RuntimeError('historical register entry removed')
+    changes = [line for line in (current - previous).elements() if line.strip()]
+    if not any(parent in line and re.search(r'retir|clos|inconclusive|spent|no retry', line, re.I)
+               for line in changes):
+        raise RuntimeError('parent closeout missing')
+    seeds, selectors = set(), set()
+    for line in changes:
+        found, groups = _reservations(line, strict=True)
+        seeds.update(found)
+        selectors.update(groups)
+    if not ({78101, 78102, 78103} <= seeds and
+            all(('shard_00001.parquet', group) in selectors for group in (54, 55))):
+        raise RuntimeError('incomplete parent closeout reservations')
     return seeds, selectors
 
 
@@ -237,27 +278,31 @@ def verify_inventory(root: Path, data_root: Path, revision: str) -> dict:
     _git(root, 'merge-base', '--is-ancestor', start, target)
     ledger, sources = _verify_ledger(root, data_root, target)
     seeds, selectors, _ = _assignments(ledger, 'historical')
-    # The parent reservations followed compilation of its historical inventory.
-    seeds.update((78101, 78102, 78103))
-    selectors.update(('shard_00001.parquet', group) for group in (54, 55))
     register = (data_root / LIVE_REGISTER).read_bytes()
     if not register.strip() or _sha(register) == sources['external:' + LIVE_REGISTER]:
         raise RuntimeError('missing post-closeout register')
+    historical = (data_root / HISTORICAL_REGISTER).read_bytes()
+    if _sha(historical) != sources['external:' + LIVE_REGISTER]:
+        raise RuntimeError('historical register changed during review')
     try:
-        register_text = register.decode('utf-8')
-        live_seeds, live_selectors = _reservations(register_text, strict=True)
+        live_seeds, live_selectors = _register_delta(historical, register)
     except (UnicodeDecodeError, RuntimeError) as error:
         raise RuntimeError('live register is ambiguous or incomplete') from error
     seeds.update(live_seeds)
     selectors.update(live_selectors)
+
     def include(text):
         more_seeds, more_selectors = _reservations(text)
+        # Include split assignments in tables, multiline code, and qualified
+        # labels even when another field separates the name from its value.
+        for match in re.finditer(r'(?i)\b(?:row[ _-]?groups?|selectors?|rg)\b[^;\n]{0,90}'
+                                 r'(?:\n\s*)?(?<![.\d])(6[01])(?![.\d])', text):
+            if ('shard_00001.parquet', int(match[1])) not in more_selectors and not any(
+                    group == int(match[1]) for _, group in more_selectors):
+                raise RuntimeError('ambiguous historical selector reference')
         seeds.update(more_seeds)
         selectors.update(more_selectors)
-    # Reserve the union, including mentions absent from structured source rows.
-    historical = (data_root / HISTORICAL_REGISTER).read_bytes()
-    if _sha(historical) != sources['external:' + LIVE_REGISTER]:
-        raise RuntimeError('historical register changed during review')
+
     include(historical.decode())
     versions = {}
     # Look at each changed blob, including deleted reservations and merge resolutions.
@@ -265,22 +310,23 @@ def verify_inventory(root: Path, data_root: Path, revision: str) -> dict:
     own = {f'plans/{STUDY_ID}.json', f'predictions/{STUDY_ID}/prior.json',
            f'predictions/{STUDY_ID}/forecast.json', 'tools/count_unigram_ordered256.py',
            'tools/ordered256_training.py', 'tools/ordered256_inventory.py',
-           'tools/ordered256_census.py'}
+           'tools/ordered256_census.py', 'tools/test_ordered256_inventory.py',
+           'tools/test_ordered256_census.py'}
     changes = _git(root, 'log', '--no-renames', '-m', '--raw', '--no-abbrev',
                    '--format=', f'{start}..{target}').decode().splitlines()
     for change in changes:
         if not change.strip():
             continue
         meta, path = change.split('\t', 1)
-        if path in own or path.startswith('tools/test_'):
-            continue
-        if not path.endswith(('.md', '.json', '.py', '.jsonl', '.csv', '.txt')):
+        if path in own:
             continue
         for blob in meta.split()[2:4]:
             if not blob.strip('0') or blob in versions.get(path, []):
                 continue
-            data = _git(root, 'cat-file', 'blob', blob).decode()
-            include(data)
+            data = _git(root, 'cat-file', 'blob', blob)
+            if b'\x00' in data:
+                raise RuntimeError('cannot reconcile binary history')
+            include(data.decode())
             versions.setdefault(path, []).append(blob)
     if seeds.intersection(SEEDS) or selectors.intersection(SELECTORS):
         raise RuntimeError('ordered256 assignment conflicts in ledger, history or live register')
