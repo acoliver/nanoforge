@@ -1,0 +1,8 @@
+{
+  "study_id": "stride-four-windowed",
+  "status": "inconclusive",
+  "reason": "The frozen --controls path ran disposable synthetic control work and a dense/dense control, then failed while trying to persist controls.json because studies/stride-four-windowed/ had not been created. The adapter returned controls_valid=false and did not retain control results. The controls are therefore unauditable and cannot pass the frozen gate.",
+  "details": "A first invocation used the wrong Python environment and failed at import before any model work. The corrected invocation used /Volumes/ext3/acoliver/projects/nanochat-embedding-drift/venv/bin/python3 and the read-only pinned nanochat source. The script's local ignored error record states FileNotFoundError for studies/stride-four-windowed/controls.json. No attempt was made to rerun the consumed disposable seeds or repair/repeat the controls.",
+  "disposition": "No pre-reservation timing snapshot was taken because the control gate did not pass. No Forge --run invocation occurred, no measured seed 88101/88102/88103 was reserved or trained, no candidate timing was measured, and no forecast result is scored. Disposable control updates are not measured evidence.",
+  "evidence": ["studies/stride-four-windowed/control-failure.json"]
+}
