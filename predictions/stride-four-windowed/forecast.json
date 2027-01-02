@@ -1,0 +1,10 @@
+{
+  "id": "stride-four-windowed",
+  "prior_commit": "633716324a38071950354956d7ae114a2cb071ec",
+  "forecast_value": 0.0,
+  "measurement": "Mean of three paired-seed percent reductions in wall-clock nanoseconds per complete update; each complete update includes zero_grad, forward, full 512-label CE, backward and AdamW.step. Positive means candidate is faster.",
+  "lean": "studies/scale/NanochatScale.lean#allowable_steps",
+  "lean_sha256": "7df75791aa673763e3f0ef94d1ec5fb58b8d92d1f88536c9677180e709ca82d5",
+  "scope": "Synthetic random token inputs only; d4 width 256 batch 1 length 512, one-thread FP32 local CPU. The cited proof contributes only modeled forward product arithmetic and does not establish measured runtime or optimizer equivalence. Technical threshold is 5%; separate usefulness threshold is 10%. Three paired seeds are a bounded screen, not a population estimate or quality claim.",
+  "assumptions": "The existing d4/w256 arithmetic reports 11.619% fewer counted forward products under its stated architecture. Backward, gradient clearing, optimizer work, shared-history correction overhead and CPU variation may erase it. Controls and identical initialization/inputs make the paired timing contrast interpretable. Timing eligibility depends on one clean pre-reservation snapshot and clean pre/post seed windows. No process may be filtered from the real controls except the harness PID explicitly excluded by the committed window tool."
+}

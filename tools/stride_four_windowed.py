@@ -52,8 +52,26 @@ def main():
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     torch.use_deterministic_algorithms(True)
-    disposable = [base.one_seed(seed, updates=2, validate=True) for seed in DISPOSABLE]
-    noise = dense_noise_control(DISPOSABLE[1])
+    if sys.argv[1:] == ["--controls"]:
+        disposable = [base.one_seed(seed, updates=2, validate=True) for seed in DISPOSABLE]
+        noise = dense_noise_control(DISPOSABLE[1])
+        controls = {"controls_valid": all(x["checks"] for x in disposable),
+                    "disposable": [{"seed": x["seed"], "checks": x["checks"]} for x in disposable],
+                    "dense_dense": noise, "updates_per_dense_control_arm": UPDATES}
+        Path("studies/stride-four-windowed/controls.json").write_text(json.dumps(controls, indent=2) + "\n")
+        print(json.dumps({"status": "ok", "controls_valid": controls["controls_valid"],
+                          "measurement": {"metric": "dense_dense_control_difference_pct",
+                                          "value": noise["difference_pct"], "unit": "percent"}},
+                         separators=(",", ":")))
+        return
+    if sys.argv:
+        raise SystemExit("usage: python3 tools/stride_four_windowed.py [--controls]")
+    committed = __import__("subprocess").run(
+        ["git", "show", "HEAD:studies/stride-four-windowed/controls.json"],
+        check=True, capture_output=True, text=True).stdout
+    controls = json.loads(committed)
+    if not controls.get("controls_valid") or controls.get("updates_per_dense_control_arm") != UPDATES:
+        raise RuntimeError("committed disposable and dense/dense controls did not pass")
     runs = [run_seed_with_window(lambda s=s: base.one_seed(s), collect_snapshot, os.getpid())
             for s in SEEDS]
     pairs = []
