@@ -1,0 +1,9 @@
+{
+  "id": "stride-four-windowed",
+  "empirical_prior": "Stride-four-complete-corrected had no reserved-seed measurements because its one-shot snapshot was contended. Existing forward-only d4/w256 paired medians reported 9.20% and 9.58% savings, but omitted optimizer updates and do not estimate this complete-update metric. Use a conservative zero-saving point prior because the relevant full-update observation is absent.",
+  "prior_value": 0.0,
+  "metric": "mean paired per-seed percent reduction in elapsed time per complete CPU AdamW update",
+  "threshold": 5.0,
+  "expected_side": "below",
+  "control": "Forward-only arithmetic and timing are not controls for complete optimizer updates. The corrected complete-update child is inconclusive, so it supplies no scored observation. Dense/dense controls and the fresh paired synthetic protocol are required."
+}
