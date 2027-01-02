@@ -18,7 +18,6 @@ class Ordered256GateTests(unittest.TestCase):
         manifest_hash = __import__('hashlib').sha256(manifest).hexdigest()
         approval_record = {
             'study_id': study.STUDY_ID,
-            'revision': 'abc123',
             'approved': True,
             'independent': True,
             'reviewer': 'reviewer-1',
@@ -43,7 +42,8 @@ class Ordered256GateTests(unittest.TestCase):
 
         def read_approval():
             events.append(('approval', True))
-            return json.dumps(approval_record if approval is None else approval).encode()
+            raw = json.dumps(approval_record if approval is None else approval).encode()
+            return raw, True
 
         def train(selected, remaining):
             events.append(('train', selected, remaining))
@@ -103,6 +103,20 @@ class Ordered256GateTests(unittest.TestCase):
                                    *callbacks[:6], monotonic=callbacks[6])
             self.assertEqual(events, [])
             self.assertFalse(manifest.exists())
+    def test_uncommitted_independent_approval_blocks_training(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.dict(os.environ, {'NF_ORDERED_READY': 'yes'}, clear=True):
+            root = Path(directory)
+            events = []
+            callbacks = list(self.callbacks(root / 'attempt.json', root / 'manifest.json', events))
+            read_approval = callbacks[4]
+            callbacks[4] = lambda: (read_approval()[0], False)
+            with self.assertRaisesRegex(ValueError, 'approval must be committed'):
+                study.run_protocol(root / 'attempt.json', root / 'manifest.json', study.STUDY_ID,
+                                   'abc123', *callbacks[:6], monotonic=callbacks[6])
+            self.assertEqual(events[-1][0], 'approval')
+            self.assertNotIn('train', [event[0] for event in events])
+
 
     def test_manifest_is_retained_when_second_census_fails_and_no_training_occurs(self):
         with tempfile.TemporaryDirectory() as directory, \
@@ -127,7 +141,6 @@ class Ordered256GateTests(unittest.TestCase):
             events = []
             approval = {
                 'study_id': study.STUDY_ID,
-                'revision': 'abc123',
                 'approved': True,
                 'independent': True,
                 'reviewer': 'author-1',

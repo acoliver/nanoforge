@@ -43,17 +43,16 @@ def _persist_manifest(path: Path, manifest: bytes) -> str:
     return hashlib.sha256(manifest).hexdigest()
 
 
-def _validate_approval(approval: bytes, study_id: str, revision: str,
-                       manifest_sha256: str) -> None:
+def _validate_approval(approval: bytes, study_id: str, manifest_sha256: str) -> None:
     try:
         record = json.loads(approval)
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError('independent approval is not valid JSON') from error
-    required = {'study_id', 'revision', 'approved', 'independent', 'reviewer',
-                'author', 'manifest_sha256'}
+    required = {'study_id', 'approved', 'independent', 'reviewer', 'author',
+                'manifest_sha256'}
     if not isinstance(record, dict) or set(record) != required:
         raise ValueError('independent approval has an unexpected schema')
-    if (record['study_id'] != study_id or record['revision'] != revision
+    if (record['study_id'] != study_id
             or record['approved'] is not True or record['independent'] is not True
             or not isinstance(record['reviewer'], str) or not record['reviewer'].strip()
             or not isinstance(record['author'], str) or not record['author'].strip()
@@ -71,7 +70,7 @@ def run_protocol(
     inventory: Callable[[], Inventory],
     select: Callable[[Inventory], bytes],
     read_second_census: Callable[[], bytes],
-    read_approval: Callable[[], bytes],
+    read_approval: Callable[[], tuple[bytes, bool]],
     train: Callable[[bytes, float], object],
     *,
     started_at: float | None = None,
@@ -107,7 +106,10 @@ def run_protocol(
     manifest_sha256 = hashlib.sha256(manifest).hexdigest()
     if read_second_census() != manifest:
         raise ValueError('second census differs from the retained ordered manifest')
-    _validate_approval(read_approval(), study_id, revision, manifest_sha256)
+    approval, committed = read_approval()
+    if committed is not True:
+        raise ValueError('independent approval must be committed before training')
+    _validate_approval(approval, study_id, manifest_sha256)
     remaining = TOTAL_SECONDS - (monotonic() - started)
     if remaining <= 0:
         raise TimeoutError('shared 7200-second study budget expired before training')
