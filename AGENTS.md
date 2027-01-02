@@ -2,7 +2,13 @@
 
 Read [README](README.md), [the method](docs/method.md) and [proof map](docs/model.md). The local queue is `python3 forge.py next`. Use `python3 forge.py show ID` before choosing a question. Read the linked proof statements and controls. The register includes both exploratory and retrospective work.
 
-## One question per branch
+## Checkout and study identity
+
+Work directly on `main` in this checkout. Use a study ID for each question. Do not create another branch, worktree, clone or source copy unless Andrew asks for one. Apply the same rule to delegated work.
+
+Run commands through `tools/local-env`. Keep temporary files and caches in `.scratch/`, records and holdouts in `runs/`, and Lean output in `.lake/build`. Treat existing sibling source checkouts, datasets and toolchains as read-only inputs.
+
+## One question per study ID
 
 1. Search the register for the same mechanism and closest stopped variant. Record the source paper or code revision, the gap, and why the prediction could be wrong. Choose one decision this work can change. Preserve the priority before and after the math.
 2. Run `python3 forge.py new ID --parent PRIOR-ID`. Omit the parent for a genuinely new line. Complete the JSON. Name the device, memory and time budget, exact data split and digest, baseline, tuning limit, seeds, primary statistic, effect size, uncertainty rule, failure criterion, positive and negative controls, and untouched follow-up. For a proof-only task state which premises would need measuring. Explain fields that do not apply.
@@ -24,6 +30,8 @@ Read [README](README.md), [the method](docs/method.md) and [proof map](docs/mode
 
 Use `models/` for a readable index of mathematical claims and links to Lean definitions; keep reusable proof source in `NanoForge/`, study-specific proof source and measured constants under `studies/`. Use `reports/` for concise narratives that link, rather than duplicate, plans, forecasts, evidence, outcomes and proofs. Use `retrospectives/` to assess forecast accuracy after outcomes, separate observations from explanations, and make a concrete next decision. Start from the directory conventions and examples in each index. Keep `studies/index.json` as the curated historical register and update `studies/README.md` with `python3 forge.py render`.
 
-## Repository conventions and publishing
+## Repository conventions
 
-New plans and outcomes are discovered automatically. Use meaningful project-relative evidence paths, optionally followed by `#theoremName`. Avoid personal data, private paths, entire checkpoints, credentials, raw corpora and agent session dumps. Commit small, reviewable changes. For this NanoForge project, Andrew authorized regular pushes of the active review topic branch to `origin`: publish after prior or major milestones, at the committed forecast freeze before comparison, and after outcomes and retrospectives are committed. Keep one stable discoverable live review branch/ref; do not force-push, publish tags, or add an automatic push hook. This project-specific authorization does not change explicit-request rules for other repositories or work.
+New plans and outcomes are discovered automatically. Use meaningful project-relative evidence paths, optionally followed by `#theoremName`. Avoid personal data, private paths, entire checkpoints, credentials, raw corpora and agent session dumps. Keep changes small and reviewable. Any historical instructions or study records naming a topic branch or external scratch location describe past work only; they do not authorize that workflow now.
+
+For authorized NanoForge work, commit and push milestones to `origin/main`, including the prior, forecast freeze before measurement, outcome and retrospective. Verify the remote revision. Never force-push, publish tags or install an automatic push hook. This applies only to NanoForge.

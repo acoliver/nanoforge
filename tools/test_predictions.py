@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 source = Path(__file__).resolve().parents[1]
-temp_root = Path('/Volumes/ext3/nanoforge-cache')
+temp_root = source / '.scratch/test-tmp'
 temp_root.mkdir(parents=True, exist_ok=True)
 
 with tempfile.TemporaryDirectory(dir=temp_root) as tmp:

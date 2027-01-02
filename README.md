@@ -41,29 +41,24 @@ The graph is a guide. Freeze the forecast **before** any comparison used to judg
 
 ## Run locally
 
-Use Python 3.10+ and Lean 4.19.0 via elan. The proofs depend only on bundled Lean libraries. A full history clone is needed for the revision check. Commands below run at the repository root.
+Work on `main` in this checkout. Use one study ID per question. Do not create a branch, worktree, clone or source copy unless Andrew asks for one. See [the operator loop](docs/loop.md) for publication and verification.
+
+Use Python 3.10+ and Lean 4.19.0 on `PATH`. Revision checks need full Git history. `tools/local-env` puts temporary files and caches in ignored `.scratch/` and points `NANOFORGE_HOLDOUT_DIR` at `runs/holdout`. Keep local records in `runs/` and Lean output in `.lake/build`. The bridge reads the existing `../nanochat-pinned` checkout at `92d63d4e8bb4df75c3b71618f31ddde2378b2bcd`.
 
 ```sh
-python3 forge.py next
-python3 forge.py show stride-four
-python3 forge.py lint
-python3 forge.py history
-lake build
-python3 forge.py check
+tools/local-env python3 forge.py next
+tools/local-env python3 forge.py show stride-four
+tools/local-env python3 forge.py lint
+tools/local-env python3 forge.py history
+tools/local-env lake build
+tools/local-env python3 forge.py check
+tools/local-env python3 -m unittest discover -s tools -p 'test_q2_closeout.py'
+tools/local-env bridge
+# A local numerical harness, when its plan is eligible and authorized:
+tools/local-env python3 tools/head.py ../nanochat-pinned
 ```
 
-`lint` checks the register, local references, required fields and outcome digests. `history` also verifies the committed plan at the cited ancestor. `check` runs lint, builds the executable, checks theorem dependencies, compiles the separate study files and checks selected numerical summaries. Allow several minutes. None of these commands downloads a corpus or trains a model.
-
-For a numerical check, provide a separate working tree. Tested with Python 3.12, PyTorch 2.8.0 CPU and filelock. Run in a CPU environment. The bridge checks five upstream source blobs before importing the model.
-
-```sh
-git clone https://github.com/acoliver/nanochat.git ../nanochat
-git -C ../nanochat checkout --detach 92d63d4e8bb4df75c3b71618f31ddde2378b2bcd
-python3 tools/bridge.py ../nanochat
-python3 tools/head.py ../nanochat
-```
-
-`bridge.py` runs the Lean graph on deterministic nonzero parameters and compares it with PyTorch autograd. `head.py` prints six diagnostic rows as JSON. Write repetitions to `runs/` and keep the original observations intact.
+`lint` checks the register, local references, required fields and outcome digests. `history` also verifies the committed plan at the cited ancestor. `check` runs lint, builds the executable, checks theorem dependencies, compiles the separate study files and checks selected numerical summaries. The bridge runs the Lean graph on deterministic nonzero parameters and compares it with PyTorch autograd. No command in this section clones, copies or modifies the pinned sibling checkout.
 
 ## What earns a run
 

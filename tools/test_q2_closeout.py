@@ -12,7 +12,9 @@ import q2_closeout as closeout
 
 class CloseoutTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(dir="/Volumes/ext3/nanoforge-cache")
+        scratch = Path(__file__).resolve().parents[1] / ".scratch/test-tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        self.temp = tempfile.TemporaryDirectory(dir=scratch)
         self.root = Path(self.temp.name)
         self.reference, self.output = self.root / "reference", self.root / "output"
         self.reference.mkdir()

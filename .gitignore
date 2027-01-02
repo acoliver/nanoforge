@@ -1,6 +1,7 @@
 .lake/
 *.olean
 __pycache__/
+.scratch/
 .venv/
 runs/
 *.pt

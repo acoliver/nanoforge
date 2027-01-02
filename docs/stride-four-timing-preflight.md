@@ -3,8 +3,7 @@
 Before any **new** stride-four timing child reserves data or seeds, run this one-shot gate from the repository root:
 
 ```sh
-export TMPDIR=/Volumes/ext3/nanoforge-cache/tmp
-python3 tools/stride_timing_preflight.py --json
+tools/local-env python3 tools/stride_timing_preflight.py --json
 ```
 
 Launch the new child only if the command exits zero and reports `status: eligible`. This is a snapshot, not a wait loop. Run it immediately before the authorized one-shot study launch. Any blocked result, unavailable command, changed output format, or uncertainty means do not reserve inputs. If another process starts after the snapshot and before or during timing, stop that one-shot run as inconclusive under the study's existing no-retry rule. This gate does not reopen or authorize a retry of `stride-four-complete-corrected`; its seeds and outcome remain closed.

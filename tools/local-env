@@ -1,0 +1,32 @@
+#!/bin/sh
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+SCRATCH="$ROOT/.scratch"
+mkdir -p "$SCRATCH/tmp" "$SCRATCH/cache" "$SCRATCH/torch" "$SCRATCH/inductor"
+
+export NANOFORGE_HOLDOUT_DIR="$ROOT/runs/holdout"
+export NANOCHAT_PINNED="${NANOCHAT_PINNED:-$ROOT/../nanochat-pinned}"
+export TMPDIR="$SCRATCH/tmp"
+export TMP="$TMPDIR"
+export TEMP="$TMPDIR"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPYCACHEPREFIX="$SCRATCH/pycache"
+export XDG_CACHE_HOME="$SCRATCH/cache"
+export TORCH_HOME="$SCRATCH/torch"
+export TORCHINDUCTOR_CACHE_DIR="$SCRATCH/inductor"
+export LAKE_HOME="$SCRATCH/lake"
+
+cd "$ROOT"
+if [ "${1-}" = bridge ]; then
+    shift
+    PINNED=${1:-"$NANOCHAT_PINNED"}
+    if [ "$#" -gt 0 ]; then shift; fi
+    exec python3 tools/bridge.py "$PINNED" "$@"
+fi
+
+if [ "$#" -eq 0 ]; then
+    echo "usage: tools/local-env COMMAND [ARG ...] | tools/local-env bridge [PINNED-CHECKOUT]" >&2
+    exit 2
+fi
+exec "$@"

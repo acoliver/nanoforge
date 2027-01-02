@@ -1,16 +1,26 @@
 # NanoForge operator loop
 
-Run commands from `nanoforge/`. The loop is local and read-only: it validates the plan/outcome queue, checks prediction chronology and evidence, prints the current scorecard and names the next legitimate action. It does not run an experiment or execute a plan's command field.
+Work directly on `main` in the existing checkout, one study ID per question. Run checks through `tools/local-env`. It sets `TMPDIR` to `.scratch/tmp`, disables Python bytecode writes and keeps caches in `.scratch/`. Lean builds in `.lake/build`. Keep logs, run records and holdouts in `runs/`, separate from disposable scratch. Read the pinned sibling and the existing toolchain in place.
+
+Run `loop` at session start and after changes to plans, predictions, outcomes or evidence. Without `--run` it checks the queue and scorecard without executing a study. Run `lint`, `history` and `score` before committing an outcome. Use `check` for repository verification.
 
 ```sh
-python3 forge.py loop
-python3 forge.py next
-python3 forge.py show head-tail-durability
+tools/local-env python3 forge.py loop
+tools/local-env python3 forge.py next
+tools/local-env python3 forge.py show ID
+tools/local-env python3 forge.py lint
+tools/local-env python3 forge.py history
+tools/local-env python3 forge.py score
+tools/local-env python3 forge.py check
+tools/local-env python3 -m unittest discover -s tools -p 'test_q2_closeout.py'
+tools/local-env bridge
 ```
 
-Run `loop` at the start of a work session and after each commit that changes plans, prediction records, outcomes or evidence. Run `lint`, `history` and `score` before committing an outcome; run `check` for the repository verification pass. Keep one active study per branch. Browse [mathematical models](../models/README.md), [experiment reports](../reports/README.md), and [retrospectives](../retrospectives/README.md) for human-readable summaries linked to source records.
+Publish authorized NanoForge milestones to `origin/main`. Push the prior and the frozen forecast before measurement. Publish outcomes and retrospectives after verification. Push without force and compare the remote revision to local `HEAD`. Do not install a push hook. The [project instructions](../AGENTS.md) apply to delegated work too.
 
-For NanoForge work, publish the active review branch regularly to `origin` when authorized: after a prior or major milestone, at forecast freeze **before measurements**, and when outcomes and retrospectives are committed. Keep one stable, discoverable live review ref so other tools can inspect the same branch. Push normally, without force, and verify the remote ref. Do not add an automatic push hook. This cadence applies to authorized NanoForge work only; preserve explicit-request publishing rules elsewhere. For a planned item, inspect the plan, implement and validate controls, then commit the plan and test before measurement. If the active study fails a control, stop and record `inconclusive`. Do not let the loop retry or advance a failed study.
+Historical plans, including the old row-staging and stride measurement drivers, may name external scratch paths. Preserve their sources and records. Do not rerun them. A new study needs its own ID, local output paths and controls. If a control fails, record `inconclusive` and stop without retrying.
+
+Browse [mathematical models](../models/README.md), [experiment reports](../reports/README.md) and [retrospectives](../retrospectives/README.md) for the supporting records.
 
 ## Phase gates and chronology
 
@@ -41,7 +51,7 @@ The prediction generator obtains stage revisions from the commit that contains e
 
 ## Explicit bounded execution
 
-`loop` remains read-only unless `--run` is present. The opt-in path selects committed plans with a frozen prior and post-Lean forecast, no plan outcome, no prediction result, and no prior loop evidence. It orders eligible IDs lexically. Archived, measured, or previously launched studies are not rerun. A plan's `command` must be a JSON-encoded argv array whose first element is `python3` and whose script is a committed, non-symlink `tools/*.py` file. Shell text, environment assignments, absolute script paths, and commands outside that local Python-script boundary are rejected. Review the script and commit it with the plan before execution.
+`loop` remains read-only unless `--run` is present. Use `--run` only for an authorized, eligible study, never for routine checks. The opt-in path selects committed plans with a frozen prior and post-Lean forecast, no plan outcome, no prediction result, and no prior loop evidence. It orders eligible IDs lexically. Archived, measured, or previously launched studies are not rerun. A plan's `command` must be a JSON-encoded argv array whose first element is `python3` and whose script is a committed, non-symlink `tools/*.py` file. Shell text, environment assignments, absolute script paths, and commands outside that local Python-script boundary are rejected. Review the script and commit it with the plan before execution.
 
 Each child process receives only argv, never a shell. Its stdout must be exactly one JSON object with this adapter shape:
 
@@ -89,14 +99,14 @@ The new child `head-tail-fresh-module-map` fixed the identity lookup, passed its
 
 Do not continue this frozen plan or profile. Any later durability question needs a new child with unused labels and a separately committed protocol. Preserve the current gates: CE 2e-6, gradients 2e-5, parameters 2e-4, optimizer-state tensors 2e-4, exact scalar clocks and second-input logits 2e-3.
 
-## Local Mac bridge
+## Local bridge
 
-For an independent proof/toolchain check on the local Mac, use the existing `/Volumes/ext3/nanoforge-cache/run-pinned-bridge` helper. It copies only NanoForge source and bridge files into `/Volumes/ext3/nanoforge-cache/worktree`, points Lean and Python at the existing pinned local toolchain and venv, and puts temporary/cache data under `/Volumes/ext3/nanoforge-cache`. It does not modify another repository. Its optional argument selects the pinned nanochat checkout; default is `/Volumes/ext3/acoliver/projects/nanochat/branch-1/nanochat-pinned`.
+Run the tracked bridge in place through the checkout-local launcher. It reads the pinned sibling through the argument and writes tool output only in this checkout. It does not copy source to another worktree or invoke an external bridge helper.
 
 ```sh
-/Volumes/ext3/nanoforge-cache/run-pinned-bridge
-# or explicitly:
-/Volumes/ext3/nanoforge-cache/run-pinned-bridge /Volumes/ext3/acoliver/projects/nanochat/branch-1/nanochat-pinned
+tools/local-env bridge
+# or select another already-existing read-only pinned checkout:
+tools/local-env bridge /absolute/path/to/nanochat-pinned
 ```
 
-Run the bridge before the durability harness when proof/toolchain integration is relevant. A bridge pass checks the Lean/PyTorch fixture, not optimizer durability. Do not profile through the bridge or treat bridge time as a model measurement.
+The bridge checks the Lean/PyTorch fixture, not optimizer durability. Do not treat bridge time as a model measurement.
