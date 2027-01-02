@@ -1,0 +1,50 @@
+{
+  "controls_valid": false,
+  "dense_dense": {
+    "difference_pct": 7.5189191579324905,
+    "left_mean_ns": 385429529.921875,
+    "right_mean_ns": 356449395.15625,
+    "seed": 89204
+  },
+  "disposable": [
+    {
+      "checks": {
+        "all_candidate_gradients_finite_nonzero": true,
+        "bypass_equal_native": true,
+        "causal_cuts": 14,
+        "supervised_labels": 512
+      },
+      "finite_losses": true,
+      "paired_initialization_equal": true,
+      "seed": 89200,
+      "updates_per_arm": 2
+    },
+    {
+      "checks": {
+        "all_candidate_gradients_finite_nonzero": true,
+        "bypass_equal_native": true,
+        "causal_cuts": 14,
+        "supervised_labels": 512
+      },
+      "finite_losses": true,
+      "paired_initialization_equal": true,
+      "seed": 89204,
+      "updates_per_arm": 2
+    }
+  ],
+  "failure": "absolute dense/dense noise difference was not strictly below 5 percent",
+  "noise_absolute_limit_pct_exclusive": 5.0,
+  "source_checks": {
+    "base_harness_sha256": "e0552739772bfbade3040dfbd2f70aba0bd34b53f49084211556f379b63f5bce",
+    "driver_sha256": "fe1a3a1220b32cd77939a9056ed8bfd87b3ea856a3fa668628f227f75fb42f68",
+    "gpt_blob": "1e89378b1ae4fcba97462960b5a11695b1fe6a8e",
+    "pinned_revision": "92d63d4e8bb4df75c3b71618f31ddde2378b2bcd",
+    "timing_preflight_sha256": "0c97681f30e9dc86b5ac6161db468591fc97e02ef05acbd2dfa1822bc9b0f9ea",
+    "timing_window_sha256": "a131de4bec300da9f7844ad9ad7b36550850b7264936738e94256aff92ffe046",
+    "window_helper_sha256": "f9e39f77b407c8fd31b3d9cf38d97698f2007d499dfe92e4686ee2df9ed2e9e0"
+  },
+  "source_revision": "784af0d71d7e8bc8d3deb30f675363aa2363ff8a",
+  "study": "stride-four-paired",
+  "updates_per_dense_control_arm": 64,
+  "updates_per_disposable_arm": 2
+}
