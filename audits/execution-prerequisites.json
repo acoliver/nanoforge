@@ -3,6 +3,7 @@
     "manifest": "studies/count-unigram-committed256/ordered-identities.json",
     "approval": "studies/count-unigram-committed256/approval.json",
     "manifest_digest_field": "manifest_sha256",
+    "study_id_field": "study_id",
     "approval_required": true,
     "approved_field": "approved",
     "reviewer_field": "reviewer",

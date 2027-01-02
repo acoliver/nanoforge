@@ -381,12 +381,10 @@ def eligibility_preflight() -> dict:
         payload = json.dumps(manifest, sort_keys=True, indent=2, ensure_ascii=False).encode('utf-8') + b'\n'
         if MANIFEST.exists():
             raise RuntimeError('ordered identity manifest already exists; one-shot eligibility cannot overwrite it')
-        MANIFEST.write_bytes(payload)
-        _check_memory_limit()
-        _ELIGIBILITY_SECONDS = time.monotonic() - started
-        manifest['eligibility_elapsed_seconds'] = _ELIGIBILITY_SECONDS
-        payload = json.dumps(manifest, sort_keys=True, indent=2, ensure_ascii=False).encode('utf-8') + b'\n'
-        MANIFEST.write_bytes(payload)
+        with MANIFEST.open('xb') as output:
+            output.write(payload)
+            output.flush()
+            os.fsync(output.fileno())
         _check_memory_limit()
         _ELIGIBILITY_SECONDS = time.monotonic() - started
         return {'status': 'eligibility_complete', 'manifest_sha256': sha(payload),
@@ -409,16 +407,21 @@ def _committed_file(path: Path) -> bytes:
 
 
 def validate_approval(approval: dict, manifest_bytes: bytes) -> None:
-    """Require the independent review record to bind the exact manifest bytes."""
+    """Require an independent reviewer to approve the exact committed manifest."""
     if not isinstance(approval, dict) or approval.get('study_id') != 'count-unigram-committed256':
         raise RuntimeError('approval study identity mismatch')
-    if approval.get('approved') is not True:
+    if approval.get('approved') is not True or approval.get('independent') is not True:
         raise RuntimeError('independent review has not approved the manifest')
-    if not isinstance(approval.get('reviewer'), str) or not approval['reviewer'].strip():
+    reviewer, author = approval.get('reviewer'), approval.get('author')
+    if not isinstance(reviewer, str) or not reviewer.strip():
         raise RuntimeError('approval reviewer identity is required')
+    if not isinstance(author, str) or not author.strip():
+        raise RuntimeError('approval author identity is required')
+    if reviewer.strip() == author.strip():
+        raise RuntimeError('approval reviewer must differ from author')
     if approval.get('manifest_sha256') != sha(manifest_bytes):
         raise RuntimeError('approval does not bind the exact ordered manifest SHA256')
-    if set(approval) != {'study_id', 'approved', 'reviewer', 'manifest_sha256'}:
+    if set(approval) != {'study_id', 'approved', 'independent', 'reviewer', 'author', 'manifest_sha256'}:
         raise RuntimeError('approval file contains unexpected fields')
 
 
@@ -443,6 +446,8 @@ def _approved_manifest() -> dict:
         raise RuntimeError('approved manifest has invalid eligibility elapsed time')
     if type(manifest.get('host_memory_high_water_bytes')) is not int or manifest['host_memory_high_water_bytes'] <= 0:
         raise RuntimeError('approved manifest has invalid host-memory high-water')
+    if not ATTEMPT.is_file() or sha(ATTEMPT.read_bytes()) != manifest.get('exclusive_attempt_sha256'):
+        raise RuntimeError('approved manifest does not bind the exclusive eligibility attempt')
     return manifest
 
 

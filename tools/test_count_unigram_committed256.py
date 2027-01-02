@@ -116,6 +116,17 @@ class Committed256DriverTests(unittest.TestCase):
                 driver.run_measurement()
         claim.assert_not_called()
 
+    def test_readiness_failure_precedes_approval_and_measurement_claim(self):
+        from unittest.mock import patch
+
+        with patch.object(driver, 'readiness', return_value={'ready_for_eligibility_checks': False}), \
+                patch.object(driver, 'require_committed_manifest_approval') as approval, \
+                patch.object(driver, '_exclusive_claim') as claim:
+            with self.assertRaisesRegex(RuntimeError, 'MPS unavailable'):
+                driver.run_measurement()
+        approval.assert_not_called()
+        claim.assert_not_called()
+
     def test_window_count_and_teacher_free_scoring_boundary(self):
         train = torch.arange(512 * 65, dtype=torch.long).reshape(512, 65) % 17
         windows = driver.windows_from_split(train, 78101)

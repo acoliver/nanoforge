@@ -16,9 +16,8 @@ class CommittedSplitApprovalTests(unittest.TestCase):
     def test_approval_binds_exact_manifest_bytes(self):
         payload = b'{"ordered_identities":[1,2]}\n'
         approval = {
-            'study_id': 'count-unigram-committed256',
-            'approved': True,
-            'reviewer': 'independent-reviewer',
+            'study_id': 'count-unigram-committed256', 'approved': True,
+            'independent': True, 'reviewer': 'independent-reviewer', 'author': 'author',
             'manifest_sha256': hashlib.sha256(payload).hexdigest(),
         }
         split.validate_approval(approval, payload)
@@ -26,7 +25,8 @@ class CommittedSplitApprovalTests(unittest.TestCase):
     def test_approval_rejects_changed_manifest_digest(self):
         approval = {
             'study_id': 'count-unigram-committed256', 'approved': True,
-            'reviewer': 'independent-reviewer', 'manifest_sha256': '0' * 64,
+            'independent': True, 'reviewer': 'independent-reviewer', 'author': 'author',
+            'manifest_sha256': '0' * 64,
         }
         with self.assertRaisesRegex(RuntimeError, 'exact ordered manifest SHA256'):
             split.validate_approval(approval, b'synthetic manifest')
@@ -34,11 +34,20 @@ class CommittedSplitApprovalTests(unittest.TestCase):
     def test_approval_rejects_unsigned_or_incomplete_review(self):
         approval = {
             'study_id': 'count-unigram-committed256', 'approved': False,
-            'reviewer': 'reviewer', 'manifest_sha256': hashlib.sha256(b'x').hexdigest(),
+            'independent': True, 'reviewer': 'reviewer', 'author': 'author',
+            'manifest_sha256': hashlib.sha256(b'x').hexdigest(),
         }
         with self.assertRaisesRegex(RuntimeError, 'has not approved'):
             split.validate_approval(approval, b'x')
+        approval.update(approved=True, reviewer='reviewer', author='reviewer')
+        with self.assertRaisesRegex(RuntimeError, 'reviewer must differ from author'):
+            split.validate_approval(approval, b'x')
+        approval['author'] = 'author'
+        approval['independent'] = False
+        with self.assertRaisesRegex(RuntimeError, 'has not approved'):
+            split.validate_approval(approval, b'x')
         approval['approved'] = True
+        approval['independent'] = True
         approval['reviewer'] = ' '
         with self.assertRaisesRegex(RuntimeError, 'reviewer identity'):
             split.validate_approval(approval, b'x')

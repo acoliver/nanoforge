@@ -731,7 +731,9 @@ def eligibility_elapsed_seconds(attempt_path, now=None):
 
 
 def run_measurement():
-    readiness()
+    status = readiness()
+    if not status['ready_for_eligibility_checks']:
+        raise RuntimeError('MPS unavailable')
     require_committed_manifest_approval()
     if EVIDENCE.exists():
         raise RuntimeError('measurement evidence already exists; no overwrite or retry')

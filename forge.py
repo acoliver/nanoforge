@@ -157,13 +157,24 @@ def execution_prerequisite_status(key):
     manifest_digest = digest(manifest)
     approval_data = read(approval)
     digest_field = prerequisite['manifest_digest_field']
-    reviewer = approval_data.get(prerequisite['reviewer_field'])
-    author = approval_data.get(prerequisite['author_field'])
-    if (approval_data.get(prerequisite['approved_field']) is not True
+    reviewer_field = prerequisite['reviewer_field']
+    author_field = prerequisite['author_field']
+    independent_field = prerequisite['independent_field']
+    approved_field = prerequisite['approved_field']
+    study_id_field = prerequisite['study_id_field']
+    if not isinstance(approval_data, dict):
+        return 'waiting for valid independent approval of exact ordered-identities.json digest'
+    reviewer = approval_data.get(reviewer_field)
+    author = approval_data.get(author_field)
+    if (approval_data.get(approved_field) is not True
+            or approval_data.get(study_id_field) != key
             or approval_data.get(digest_field) != manifest_digest
-            or approval_data.get(prerequisite['independent_field']) is not True
+            or approval_data.get(independent_field) is not True
             or not isinstance(reviewer, str) or not reviewer.strip()
-            or not isinstance(author, str) or not author.strip() or reviewer == author):
+            or not isinstance(author, str) or not author.strip()
+            or reviewer.strip() == author.strip()
+            or set(approval_data) != {study_id_field, approved_field, independent_field,
+                                      reviewer_field, author_field, digest_field}):
         return 'waiting for valid independent approval of exact ordered-identities.json digest'
     return None
 
