@@ -1,9 +1,5 @@
 # Research register
 
-The committed256 assignment reservation ledger is in
-[`count-unigram-committed256/assignment-inventory.json`](count-unigram-committed256/assignment-inventory.json).
-It records shard-qualified selectors, seed labels, source revisions, and SHA-256 checks for historical plans and the external operational register. Stopped and possibly accessed assignments remain reserved.
-
 Historical studies and open leads. Run `python3 forge.py list` for new plans and outcomes too.
 
 Each stop applies to its stated regime. An exclusion requires the stated assumptions. An audit can only check recorded evidence.
