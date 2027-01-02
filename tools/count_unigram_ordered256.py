@@ -1,9 +1,4 @@
-"""Fail-closed orchestration for the ordered256 prospective study.
-
-The command-line entry point does not access protected study inputs. The
-protocol function is dependency-injected for disposable synthetic tests only;
-production callbacks are intentionally not wired in this milestone.
-"""
+"""Ordered256 protocol and entry point for synthetic, eligibility and Forge phases."""
 from __future__ import annotations
 
 import hashlib
@@ -56,7 +51,7 @@ def _validate_approval(approval: bytes, study_id: str, manifest_sha256: str) -> 
             or record['approved'] is not True or record['independent'] is not True
             or not isinstance(record['reviewer'], str) or not record['reviewer'].strip()
             or not isinstance(record['author'], str) or not record['author'].strip()
-            or record['reviewer'] == record['author']
+            or record['reviewer'].strip() == record['author'].strip()
             or record['manifest_sha256'] != manifest_sha256):
         raise ValueError('independent approval does not bind this study, revision and manifest')
 
@@ -117,8 +112,9 @@ def run_protocol(
 
 
 def main() -> int:
-    print('blocked: real provenance and readiness callbacks are not available; no protected inputs were read')
-    return 2
+    import sys
+    from ordered256_run import cli
+    return cli(sys.argv[1:])
 
 
 if __name__ == '__main__':
