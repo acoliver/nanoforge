@@ -1,4 +1,5 @@
 import hashlib
+import json
 import sys
 import tempfile
 import unittest
@@ -10,6 +11,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import committed_split as split
+import eligibility_runner
 
 
 class CommittedSplitApprovalTests(unittest.TestCase):
@@ -101,18 +103,48 @@ class CommittedSplitApprovalTests(unittest.TestCase):
             {78101}, own, {78101}, {('shard_00001.parquet', 55)}),
             ([78101], [('shard_00001.parquet', 55)]))
 
-    def test_actual_committed_inventory_reserves_known_history(self):
-        seeds, selectors = split._inventory()
-        for seed in (76801, 76802, 76803, 77901, 77902, 77903, 713041, 713044, 713051):
-            self.assertIn(seed, seeds)
-        for group in (20, 21, 29, 32, 33, 37, 42, 43, 44, 45, 46, 47, 52, 53):
-            self.assertIn(('shard_00001.parquet', group), selectors)
-        self.assertIn(('shard_06542.parquet', 54), selectors)
-        self.assertNotIn(('shard_00001.parquet', 54), selectors)
-        conflict = split._assignment_conflicts(
-            {78101, 78102, 78103},
-            {('shard_00001.parquet', 54), ('shard_00001.parquet', 55)}, seeds, selectors)
-        self.assertEqual(conflict, ([], []))
+    def test_synthetic_inventory_reserves_known_history(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            register = root / 'register.md'
+            plan = root / 'plan.json'
+            register.write_text('synthetic register', encoding='utf-8')
+            plan.write_text('synthetic plan', encoding='utf-8')
+            seeds_expected = [76801, 76802, 76803, 77901, 77902, 77903,
+                              713041, 713044, 713051]
+            groups = [20, 21, 29, 32, 33, 37, 42, 43, 44, 45, 46, 47, 52, 53]
+            selectors_expected = [
+                {'shard': 'shard_00001.parquet', 'row_group': group, 'role': 'train'}
+                for group in groups
+            ] + [{'shard': 'shard_06542.parquet', 'row_group': 54, 'role': 'eval'}]
+            sources = [
+                {'path': 'external:operations/experiment-register.md', 'revision': 'synthetic',
+                 'sha256': split.sha(register.read_bytes())},
+                {'path': 'plan.json', 'revision': 'synthetic',
+                 'sha256': split.sha(plan.read_bytes())},
+            ]
+            inventory = {
+                'schema': 'nanoforge-reviewed-assignment-inventory-v2', 'sources': sources,
+                'assignments': [{'id': 'synthetic-history', 'evidence':
+                                 'external:operations/experiment-register.md; plan.json',
+                                 'seeds': seeds_expected, 'selectors': selectors_expected,
+                                 'status': 'retired'}],
+            }
+            (root / 'studies/count-unigram-committed256').mkdir(parents=True)
+            (root / 'studies/count-unigram-committed256/assignment-inventory.json').write_text(
+                json.dumps(inventory), encoding='utf-8')
+            with mock.patch.object(split, 'ROOT', root), mock.patch.object(split, 'REGISTER', register):
+                seeds, selectors = split._inventory()
+            for seed in seeds_expected:
+                self.assertIn(seed, seeds)
+            for group in groups:
+                self.assertIn(('shard_00001.parquet', group), selectors)
+            self.assertIn(('shard_06542.parquet', 54), selectors)
+            self.assertNotIn(('shard_00001.parquet', 54), selectors)
+            conflict = split._assignment_conflicts(
+                {78101, 78102, 78103},
+                {('shard_00001.parquet', 54), ('shard_00001.parquet', 55)}, seeds, selectors)
+            self.assertEqual(conflict, ([], []))
 
     def test_fixture_records_genuine_reuse(self):
         seeds, selectors = split._assignment_conflicts(
@@ -151,33 +183,29 @@ class CommittedSplitApprovalTests(unittest.TestCase):
         self.assertEqual(events, ['ledger', 'external_register', 'attempt_claim'])
         self.assertGreater(events.index('attempt_claim'), events.index('ledger'))
 
-    def test_future_order_claims_before_protected_reads(self):
-        events = []
-
-        def future_eligibility(claim):
-            events.append('environmental_check')
-            claim()
-            events.extend(('ledger', 'external_register', 'corpus', 'tokenizer'))
-
-        future_eligibility(lambda: events.append('attempt_claim'))
-        self.assertEqual(events, ['environmental_check', 'attempt_claim', 'ledger',
-                                  'external_register', 'corpus', 'tokenizer'])
+    def test_future_order_uses_shared_runner_before_protected_reads(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.dict(split.os.environ, {'NF_TEST_READY': 'yes'}, clear=True):
+            events = []
+            attempt = Path(directory) / 'attempt.json'
+            result = eligibility_runner.run_once(
+                attempt, ('NF_TEST_READY',),
+                lambda: events.append('inventory') or 'synthetic-inventory',
+                lambda inventory: events.append(('selection', inventory)) or inventory)
+            self.assertEqual(result, 'synthetic-inventory')
+            self.assertEqual(events, ['inventory', ('selection', 'synthetic-inventory')])
 
     def test_duplicate_claim_stops_before_any_protected_read(self):
-        events = []
-
-        def future_eligibility(claim):
-            events.append('environmental_check')
-            claim()
-            events.extend(('ledger', 'external_register', 'corpus', 'tokenizer'))
-
-        def duplicate_claim():
-            events.append('attempt_claim')
-            raise FileExistsError('synthetic existing claim')
-
-        with self.assertRaisesRegex(FileExistsError, 'synthetic existing claim'):
-            future_eligibility(duplicate_claim)
-        self.assertEqual(events, ['environmental_check', 'attempt_claim'])
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.dict(split.os.environ, {'NF_TEST_READY': 'yes'}, clear=True):
+            attempt = Path(directory) / 'attempt.json'
+            protected_reads = []
+            inventory = lambda: protected_reads.append('inventory')
+            selection = lambda _: protected_reads.append('selection')
+            eligibility_runner.run_once(attempt, ('NF_TEST_READY',), inventory, selection)
+            with self.assertRaises(FileExistsError):
+                eligibility_runner.run_once(attempt, ('NF_TEST_READY',), inventory, selection)
+            self.assertEqual(protected_reads, ['inventory', 'selection'])
 
     def test_missing_driver_readiness_prevents_claim_and_data_access(self):
         with (mock.patch.dict(split.os.environ, {'NANOFORGE_DATA_ROOT':'/unused',

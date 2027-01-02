@@ -8,14 +8,16 @@ Environmental checks may run before an attempt claim only when they have no expe
 
 Eligibility begins with one exclusive, durable attempt record. The record must be created with create-if-absent semantics and flushed before any protected read. If it already exists, stop immediately without reading a protected source. After a successful claim, read the assignment ledger and external register, then the corpus and tokenizer as required by the frozen eligibility contract. Record the order in a synthetic test before any future protocol can authorize actual eligibility.
 
-## Regression fixture boundary
+## Shared runner and regression boundary
 
-`tools/test_committed_split.py` uses mocks to reproduce the closed study's actual ordering: the existing prerequisite function reads the ledger and external register before `_claim_attempt`. No study data is opened. Separate synthetic fixtures demonstrate the intended future order and verify a duplicate claim leaves all protected-read events absent. These tests document the defect and target contract; they are not evidence that the production eligibility implementation has been repaired or that a study is authorized.
+[`tools/eligibility_runner.py`](../tools/eligibility_runner.py) implements the reusable one-shot ordering used by future study code. It has no study-specific paths or imports. It checks only named environment variables before attempting an exclusive claim, flushes and syncs the claim and its parent directory, then invokes inventory and selection callbacks in that order. A failed inventory or selection leaves the claim in place, so the attempt cannot be repeated. The synthetic tests in [`tools/test_eligibility_runner.py`](../tools/test_eligibility_runner.py) exercise concurrency, duplicate claims, invalid and interrupted reads, environment failure, durability, and source order using temporary local files.
 
-The reserved seed `78101` was used for a permutation of synthetic documents in a control, not for a real model. No retrospective credit follows, and complete reserved-seed isolation is not established.
+`tools/test_committed_split.py` retains a regression documenting the closed implementation's historical read-before-claim defect. Its prospective ordering cases now invoke the shared runner. This change does not repair or rerun the closed study's measured driver, authorize another study, or alter its frozen evidence.
+
+Seed `78101` was used for a permutation of synthetic documents in a control, not for a real model. No retrospective credit follows, and complete reserved-seed isolation is not established.
 
 ## Q4 and Q7 scope
 
-The current NanoForge repository has no Q4 handoff text. The external register's Q4 row remains blocked pending the S10 generator, original seeds, retention definition and baselines. Archived seed IDs 1200–1319 are available as identifiers, but archive metadata does not supply the generator and ID-to-world mapping, a retention definition, or relation records. The archive documentation describes 120 synthetic worlds; identifier availability does not resolve those missing definitions or establish real-world evidence. No corpus was inspected for this note.
+Original Q4 seed identifiers 1200–1319 are available. The Q4 implementation remains missing: the S10 generator and ID-to-world mapping, retention definition, relation records, and baselines are not supplied. Identifier availability does not resolve those missing definitions or establish real-world evidence. The external register's Q4 row remains blocked. No corpus was inspected for this note.
 
 Q7 is a validation question requiring the registered weights, fixed bit budget and unseen-sequence evaluation. It is separate from Q5 performance, which requires a prospective performance protocol and measured evidence. A Q7 validation result does not establish Q5 performance.
