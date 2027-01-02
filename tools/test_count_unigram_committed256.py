@@ -79,6 +79,37 @@ class Committed256DriverTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'identical'):
             driver.paired_bootstrap(by_seed)
 
+    def test_update_64_gate_is_descriptive_only(self):
+        descriptive = driver.quality_gate(64, .02, [.02, .02, .02], [-1, 1])
+        gated = driver.quality_gate(256, .02, [.02, .02, .02], [-1, 1])
+        self.assertNotIn('pass', descriptive)
+        self.assertFalse(gated['pass'])
+
+    def test_selection_permutation_is_fixed_and_receipts_are_exclusive(self):
+        self.assertEqual(driver._document_permutation(8, 78101),
+                         driver._document_permutation(8, 78101))
+        self.assertEqual(sorted(driver._document_permutation(8, 78101)), list(range(8)))
+        with tempfile.TemporaryDirectory() as directory:
+            original = driver.STAGE_DIR
+            driver.STAGE_DIR = Path(directory) / 'stages'
+            try:
+                driver._stage_receipt('completed', {'stage': 'completed'})
+                with self.assertRaises(FileExistsError):
+                    driver._stage_receipt('completed', {'stage': 'completed', 'retry': True})
+                driver._stage_receipt('failed', {'stage': 'failed'})
+                with self.assertRaises(FileExistsError):
+                    driver._stage_receipt('failed', {'stage': 'failed', 'retry': True})
+                self.assertTrue((driver.STAGE_DIR / 'completed.json').is_file())
+                self.assertTrue((driver.STAGE_DIR / 'failed.json').is_file())
+            finally:
+                driver.STAGE_DIR = original
+
+    def test_pinned_revision_is_derived_from_environment_or_cache_sibling(self):
+        self.assertEqual(driver.PINNED.name, 'nanochat-pinned')
+        source = Path(driver.__file__).read_text(encoding='utf-8')
+        self.assertNotRegex(source, r'/Volumes/ext3/[^/]+/projects/')
+        self.assertNotRegex(source, r'/Users/[^/]+/')
+
     def test_balanced_order_and_adapter_contract(self):
         orders = driver.latin_orders()
         self.assertEqual(set(orders), set(driver.SEEDS))

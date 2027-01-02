@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import random
 import resource
@@ -17,11 +18,12 @@ import torch.nn.functional as F
 from model_bpb import model_only_bpb, validate_token_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
-PINNED = Path('/Volumes/ext3/acoliver/projects/nanochat/branch-1/nanochat-pinned')
+PINNED = Path(os.environ.get('NANOCHAT_PINNED', ROOT.parent / 'nanochat-pinned')).resolve()
 FORECAST = ROOT / 'predictions/count-unigram-committed256/forecast.json'
 LEAN_SOURCE = ROOT / 'studies/count-unigram-committed256/OnlineTeacherTiming.lean'
 PREFLIGHT = ROOT / 'studies/count-unigram-committed256/synthetic-control-receipt.json'
 CLAIM = ROOT / 'runs/count-unigram-committed256.running'
+STAGE_DIR = ROOT / 'runs/count-unigram-committed256-stages'
 EVIDENCE = ROOT / 'studies/count-unigram-committed256/evidence.json'
 SEEDS = (78101, 78102, 78103)
 ARMS = ('ordinary', 'unigram', 'uniform')
@@ -89,6 +91,15 @@ def _sync(device):
         torch.mps.synchronize()
 
 
+def _actual_compute_dtype_is_fp32(model):
+    if not hasattr(model, 'transformer'):
+        return True
+    from nanochat.common import COMPUTE_DTYPE
+    return (COMPUTE_DTYPE == torch.float32
+            and model.transformer.wte.weight.dtype == torch.float32
+            and model.cos.dtype == torch.float32)
+
+
 def train_arm(model, optimizer, windows, arm, vocab, device, updates=UPDATES,
               weight=WEIGHT, deadline=None, snapshot_steps=(), resources=None):
     counts = {} if arm == 'unigram' and weight != 0 else None
@@ -105,8 +116,8 @@ def train_arm(model, optimizer, windows, arm, vocab, device, updates=UPDATES,
             resources['device_bytes'] = max(resources.get('device_bytes', 0), device_bytes)
         x, labels = x.to(device), labels.to(device)
         logits = model(x)
-        if logits.dtype != torch.float32:
-            raise RuntimeError('measurement logits must be computed in FP32')
+        if logits.dtype != torch.float32 or not _actual_compute_dtype_is_fp32(model):
+            raise RuntimeError('measurement forward did not use pinned FP32 compute dtype')
         targets = target_for(arm, counts, labels, vocab, weight)
         loss = F.cross_entropy(logits.reshape(-1, vocab), labels.reshape(-1)) if targets is None else -(targets * F.log_softmax(logits, dim=-1)).sum(-1).mean()
         if not torch.isfinite(loss):
@@ -170,8 +181,8 @@ def score_model(model, heldout, token_bytes, vocab, device, expected_documents=2
                 resources['device_bytes'] = max(resources.get('device_bytes', 0), device_bytes)
             tokens = tokens.to(device)
             logits = model(tokens[:-1].unsqueeze(0))
-            if logits.dtype != torch.float32:
-                raise RuntimeError('evaluation logits must be computed in FP32')
+            if logits.dtype != torch.float32 or not _actual_compute_dtype_is_fp32(model):
+                raise RuntimeError('evaluation forward did not use pinned FP32 compute dtype')
             labels = tokens[1:].unsqueeze(0)
             losses = F.cross_entropy(logits.reshape(-1, vocab), labels.reshape(-1), reduction='none')
             _, bits, byte_count = model_only_bpb(losses, labels.reshape(-1), token_bytes)
@@ -224,6 +235,13 @@ def paired_bootstrap(by_seed):
         result[name] = [ordered[math.floor(.025 * (len(ordered) - 1))],
                         ordered[math.floor(.975 * (len(ordered) - 1))]]
     return result
+
+
+def quality_gate(step, mean, per_seed, interval):
+    gate = {'mean_bpb': mean, 'per_seed_bpb': per_seed, 'bootstrap_95': interval}
+    if step == 256:
+        gate['pass'] = mean >= .005 and interval[0] > 0 and all(value > 0 for value in per_seed)
+    return gate
 
 
 def aggregate_step(results, step):
@@ -403,6 +421,29 @@ def synthetic_controls():
     logits = d4(x)
     if tuple(logits.shape) != (BATCH, SEQ, VOCAB) or not torch.isfinite(logits).all():
         raise RuntimeError('pinned d4 synthetic forward failed')
+    if not _actual_compute_dtype_is_fp32(d4):
+        raise RuntimeError('pinned synthetic control requires actual FP32 compute dtype')
+    isolation_docs = torch.randint(0, VOCAB, (4, SEQ + 1), dtype=torch.long)
+    isolated_windows = windows_from_split(isolation_docs, 78101)
+    selected = _document_permutation(len(isolation_docs), 78101)
+    altered_docs = isolation_docs.clone()
+    first_selected = selected[0]
+    neighbor = (first_selected + 1) % len(isolation_docs)
+    altered_docs[neighbor] = torch.roll(altered_docs[neighbor], 1)
+    altered_windows = windows_from_split(altered_docs, 78101)
+    first_before = isolation_docs[first_selected, :-1]
+    first_after = altered_docs[first_selected, :-1]
+    if torch.equal(isolation_docs[neighbor], altered_docs[neighbor]) or not torch.equal(first_before, first_after):
+        raise RuntimeError('synthetic isolation control did not perturb a neighboring document')
+    if not torch.equal(isolated_windows[0][0][0], altered_windows[0][0][0]):
+        raise RuntimeError('window construction crossed document boundaries')
+    with torch.no_grad():
+        isolated_forward = d4(torch.cat((isolation_docs[first_selected:first_selected + 1, :-1],
+                                         isolation_docs[neighbor:neighbor + 1, :-1])))
+        neighbor_changed_forward = d4(torch.cat((isolation_docs[first_selected:first_selected + 1, :-1],
+                                                  altered_docs[neighbor:neighbor + 1, :-1])))
+    if not torch.equal(isolated_forward[0], neighbor_changed_forward[0]):
+        raise RuntimeError('pinned forward crossed document boundary')
     d4_initial = clone_state(d4.state_dict())
     d4_labels = torch.randint(0, VOCAB, x.shape)
     history_labels = [d4_labels,
@@ -443,17 +484,21 @@ def synthetic_controls():
         for token_id in batch_labels.reshape(-1).tolist():
             reference_counts[token_id] = reference_counts.get(token_id, 0) + 1
 
-    d4_results = []
+    d4_results, d4_final_rng = [], {}
     for index, (arm, weight) in enumerate(zip(d4_arms, d4_weights)):
         torch.random.set_rng_state(d4_rng)
         d4_results.append(train_arm(d4_models[index], d4_opts[index], d4_history_windows,
                                     arm, VOCAB, 'cpu', len(d4_history_windows), weight=weight))
+        if arm == 'ordinary' or (arm == 'unigram' and weight == 0):
+            d4_final_rng[arm] = torch.random.get_rng_state().clone()
     for index in range(len(d4_models)):
         if d4_results[index]['updates'] != len(d4_history_windows):
             raise RuntimeError('pinned d4 arm did not consume equal update windows')
     tree_equal(d4_models[3].state_dict(), d4_reference.state_dict())
     tree_equal(d4_models[0].state_dict(), d4_models[2].state_dict())
     tree_equal(d4_opts[0].state_dict(), d4_opts[2].state_dict())
+    if not torch.equal(d4_final_rng['ordinary'], d4_final_rng['unigram']):
+        raise RuntimeError('pinned ordinary and zero-weight final RNG states differ')
     if d4_results[0]['counts'] is not None or d4_results[1]['counts'] is not None or d4_results[2]['counts'] is not None:
         raise RuntimeError('ordinary, uniform, or zero-weight arm maintained teacher counts')
     if d4_results[3]['counts'] != reference_counts:
@@ -514,6 +559,9 @@ def synthetic_controls():
             'uniform_no_teacher_maintenance': True, 'future_perturbation_causality': True,
             'paired_evidence_bootstrap_and_document_ids': True,
             'pinned_cpu_populated_history_updates': True,
+            'actual_pinned_fp32_compute_dtype': True,
+            'pinned_document_window_and_forward_isolation': True,
+            'same_seed_permutation_across_arms': True,
             'pinned_independent_reference_trajectory_and_ignored_teacher_negative': True}
 
 
@@ -616,6 +664,8 @@ def require_control_receipt():
         'pinned_cpu_populated_history_updates',
         'future_perturbation_causality', 'paired_evidence_bootstrap_and_document_ids',
         'pinned_independent_reference_trajectory_and_ignored_teacher_negative',
+        'actual_pinned_fp32_compute_dtype', 'pinned_document_window_and_forward_isolation',
+        'same_seed_permutation_across_arms',
     }
     expected = {'status': 'ok', 'controls_valid': True, 'synthetic_only': True, 'device': 'cpu',
                 'dependency_sha256': _file_digests(_dependency_paths()),
@@ -643,9 +693,14 @@ def require_committed_manifest_approval():
     return True
 
 
-def windows_from_split(train, seed):
-    order = list(range(len(train)))
+def _document_permutation(document_count, seed):
+    order = list(range(document_count))
     random.Random(seed).shuffle(order)
+    return order
+
+
+def windows_from_split(train, seed):
+    order = _document_permutation(len(train), seed)
     return [(train[[order[(step * BATCH + j) % len(order)] for j in range(BATCH)]][:, :-1].contiguous(),
              train[[order[(step * BATCH + j) % len(order)] for j in range(BATCH)]][:, 1:].contiguous())
             for step in range(UPDATES)]
@@ -673,7 +728,8 @@ def _measure_arm(GPT, config, initial, windows, heldout, byte_table, arm, device
     model = _init_model(GPT, config, init_seed)
     model.load_state_dict(initial)
     model.to(device)
-    if any(parameter.dtype != torch.float32 for parameter in model.parameters()):
+    if (any(parameter.dtype != torch.float32 for parameter in model.parameters())
+            or not _actual_compute_dtype_is_fp32(model)):
         raise RuntimeError('measurement model must compute in FP32')
     optimizer = torch.optim.AdamW(model.parameters(), lr=2e-4)
     byte_table = byte_table.to(device)
@@ -713,6 +769,14 @@ def score_model_snapshot(GPT, config, state, heldout, byte_table, device, deadli
     return rows
 
 
+def _stage_receipt(name, payload):
+    STAGE_DIR.mkdir(parents=True, exist_ok=True)
+    with (STAGE_DIR / f'{name}.json').open('x', encoding='utf-8') as output:
+        output.write(json.dumps(payload, sort_keys=True) + '\n')
+        output.flush()
+        os.fsync(output.fileno())
+
+
 def _exclusive_claim():
     CLAIM.parent.mkdir(parents=True, exist_ok=True)
     with CLAIM.open('x', encoding='utf-8') as output:
@@ -741,6 +805,7 @@ def run_measurement():
         raise RuntimeError('MPS unavailable')
     _sample_resources('mps')
     _exclusive_claim()
+    _stage_receipt('claimed', {'stage': 'claimed', 'at_unix': time.time()})
     sys.path.insert(0, str(ROOT / 'tools'))
     from committed_split import ATTEMPT, load_approved_split
 
@@ -757,6 +822,7 @@ def run_measurement():
     previous_handler = signal.signal(signal.SIGALRM, watchdog)
     signal.setitimer(signal.ITIMER_REAL, remaining)
     try:
+        _stage_receipt('measurement-started', {'stage': 'measurement-started', 'at_unix': time.time()})
         split_load_started = time.perf_counter()
         train, heldout, byte_table = load_approved_split()
         split_load_seconds = time.perf_counter() - split_load_started
@@ -769,7 +835,7 @@ def run_measurement():
         config = GPTConfig(sequence_len=SEQ, vocab_size=VOCAB, n_layer=4, n_head=4,
                            n_kv_head=4, n_embd=256, window_pattern='L')
         orders = latin_orders()
-        results, costs = {}, {arm: [] for arm in ARMS}
+        results, costs, schedules = {}, {arm: [] for arm in ARMS}, {}
         seed_setup_seconds = {}
         noise_runs = []
         noise_seed = SEEDS[0]
@@ -794,6 +860,8 @@ def run_measurement():
             seed_setup_seconds[str(seed)] = time.perf_counter() - seed_setup_start
             seed_results = {arm: {} for arm in ARMS}
             expected_windows = windows_digest(windows)
+            schedules[str(seed)] = {'order': list(orders[seed]), 'training_windows_sha256': expected_windows,
+                                    'selection_seed': seed, 'document_permutation': _document_permutation(train.shape[0], seed)}
             for arm in orders[seed]:
                 seed_results[arm], cost = _measure_arm(
                     GPT, config, initial, windows, heldout, byte_table, arm, 'mps', deadline, seed)
@@ -813,11 +881,8 @@ def run_measurement():
                                       ('uniform_minus_unigram', 'uniform', 'unigram')):
                 per_seed = [bpb(by_seed[seed][left]) - bpb(by_seed[seed][right]) for seed in SEEDS]
                 mean = sum(per_seed) / len(SEEDS)
-                gates[str(step)][name] = {
-                    'mean_bpb': mean, 'per_seed_bpb': per_seed,
-                    'bootstrap_95': intervals[str(step)][name],
-                    'pass': mean >= .005 and intervals[str(step)][name][0] > 0
-                            and all(value > 0 for value in per_seed)}
+                gates[str(step)][name] = quality_gate(
+                    step, mean, per_seed, intervals[str(step)][name])
         ordinary_mean = sum(cost['charged_seconds'] for cost in costs['ordinary']) / len(SEEDS)
         repeat_delta = abs(noise_runs[1] - noise_runs[2])
         repeat_noise = {'warmup_seconds': noise_runs[0],
@@ -845,9 +910,11 @@ def run_measurement():
             'seeds': list(SEEDS), 'updates_per_arm': UPDATES, 'arms': results,
             'quality_gates': gates, 'paired_document_bootstrap_95': intervals,
             'bootstrap': {'draws': BOOTSTRAP_DRAWS, 'seed': BOOTSTRAP_SEED,
-                          'paired_document_ids_shared_across_arms_and_seeds': True},
+                          'paired_document_ids_shared_across_arms_and_seeds': True,
+                          'percentile_convention': 'sorted[floor(p * (draws - 1))] for p=0.025 and 0.975'},
             'aggregated_by_snapshot': aggregated,
             'balanced_latin_square_order': {str(k): list(v) for k, v in orders.items()},
+            'seed_schedule': schedules,
             'shared_setup_seconds': {'approved_split_load': split_load_seconds,
                                      'seed_initialization_and_window_preparation': seed_setup_seconds},
             'eligibility_elapsed_seconds_at_measurement_start': elapsed_at_start,
@@ -866,7 +933,13 @@ def run_measurement():
         with EVIDENCE.open('x', encoding='utf-8') as output:
             output.write(json.dumps(evidence, indent=2) + '\n')
         _deadline_check(deadline)
+        _stage_receipt('completed', {'stage': 'completed', 'at_unix': time.time(),
+                                     'evidence_sha256': hashlib.sha256(EVIDENCE.read_bytes()).hexdigest()})
         print(json.dumps(adapter_payload(measurement), sort_keys=True))
+    except BaseException as error:
+        _stage_receipt('failed', {'stage': 'failed', 'at_unix': time.time(),
+                                  'error_type': type(error).__name__, 'error': str(error)})
+        raise
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, previous_handler)
