@@ -101,45 +101,45 @@ class CommittedSplitApprovalTests(unittest.TestCase):
             {78101}, own, {78101}, {('shard_00001.parquet', 55)}),
             ([78101], [('shard_00001.parquet', 55)]))
 
-    def test_actual_inventory_includes_history_without_subtracting_self(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            inventory_dir = root / 'studies/count-unigram-committed256'
-            inventory_dir.mkdir(parents=True)
-            historical = root / 'historical.md'
-            historical.write_text('shard_00001.parquet groups 55\nseeds: 78101', encoding='utf-8')
-            source = {
-                'path': 'historical.md', 'provenance': 'historical-source',
-                'sha256': split.file_sha(historical),
-            }
-            data = {
-                'schema': 'nanoforge-reviewed-assignment-inventory-v1',
-                'reviewed_sources': [
-                    {'path': 'self.py', 'excluded_from_prior': True,
-                     'seeds': [78101], 'selectors': [{'shard': 'shard_00001.parquet', 'row_group': 54}]},
-                    source,
-                    {'path': 'failed.json', 'included_in_prior': True,
-                     'seeds': [78103], 'selectors': [
-                         {'shard': 'shard_06542.parquet', 'row_group': 55}]},
-                ],
-            }
-            (inventory_dir / 'assignment-inventory.json').write_text(
-                split.canonical(data).decode('utf-8'), encoding='utf-8')
-            register = root / 'register.md'
-            register.write_text('shard_06542.parquet row group 54', encoding='utf-8')
-            with mock.patch.object(split, 'ROOT', root), mock.patch.object(split, 'REGISTER', register):
-                seeds, selectors = split._inventory()
-            self.assertIn(78101, seeds)
-            self.assertIn(78103, seeds)
-            self.assertIn(('shard_00001.parquet', 55), selectors)
-            self.assertIn(('shard_06542.parquet', 55), selectors)
-            self.assertIn(('shard_06542.parquet', 54), selectors)
-            self.assertNotIn(('shard_00001.parquet', 54), selectors)
-            conflicts = split._assignment_conflicts(
-                {78101}, {('shard_00001.parquet', 54), ('shard_00001.parquet', 55)},
-                seeds, selectors)
-            self.assertEqual(conflicts,
-                             ([78101], [('shard_00001.parquet', 55)]))
+    def test_actual_committed_inventory_reserves_known_history(self):
+        seeds, selectors = split._inventory()
+        for seed in (76801, 76802, 76803, 77901, 77902, 77903, 713041, 713044, 713051):
+            self.assertIn(seed, seeds)
+        for group in (20, 21, 29, 32, 33, 37, 42, 43, 44, 45, 46, 47, 52, 53):
+            self.assertIn(('shard_00001.parquet', group), selectors)
+        self.assertIn(('shard_06542.parquet', 54), selectors)
+        self.assertNotIn(('shard_00001.parquet', 54), selectors)
+        conflict = split._assignment_conflicts(
+            {78101, 78102, 78103},
+            {('shard_00001.parquet', 54), ('shard_00001.parquet', 55)}, seeds, selectors)
+        self.assertEqual(conflict, ([], []))
+
+    def test_fixture_records_genuine_reuse(self):
+        seeds, selectors = split._assignment_conflicts(
+            {76801, 78101}, {('shard_00001.parquet', 45), ('shard_00001.parquet', 54)},
+            {76801}, {('shard_00001.parquet', 45)})
+        self.assertEqual(seeds, [76801])
+        self.assertEqual(selectors, [('shard_00001.parquet', 45)])
+
+    def test_missing_prerequisite_prevents_claim_and_data_access(self):
+        with (mock.patch.dict(split.os.environ, {}, clear=True),
+              mock.patch.object(split, '_claim_attempt') as claim,
+              mock.patch.object(split, '_make_manifest') as read_data):
+            with self.assertRaisesRegex(RuntimeError, 'NANOFORGE_DATA_ROOT'):
+                split.eligibility_preflight()
+        claim.assert_not_called()
+        read_data.assert_not_called()
+
+    def test_missing_driver_readiness_prevents_claim_and_data_access(self):
+        with (mock.patch.dict(split.os.environ, {'NANOFORGE_DATA_ROOT':'/unused',
+                                                 'NANOFORGE_HOLDOUT_DIR':'/unused'}),
+              mock.patch.object(split.importlib.util, 'spec_from_file_location', return_value=None),
+              mock.patch.object(split, '_claim_attempt') as claim,
+              mock.patch.object(split, '_make_manifest') as read_data):
+            with self.assertRaisesRegex(RuntimeError, 'cannot be loaded'):
+                split.eligibility_preflight()
+        claim.assert_not_called()
+        read_data.assert_not_called()
 
     def test_approved_manifest_cannot_skip_first_eligible_row(self):
         approved = {

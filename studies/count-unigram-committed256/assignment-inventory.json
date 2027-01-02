@@ -1,26 +1,577 @@
 {
-  "schema": "nanoforge-reviewed-assignment-inventory-v1",
-  "review_scope": "Repository assignment sources and the operational experiment register, including completed, failed, inconclusive, and retired studies. Candidate selectors are compared across shard/group identity; candidate seeds are compared across all seed declarations. The current eligibility implementation's test/driver-only declarations are not historical assignments.",
+  "schema": "nanoforge-reviewed-assignment-inventory-v2",
+  "review_scope": "Every assignment below is an explicit reservation, including failed, stopped, retired, inconclusive, and possibly accessed work. Seed reuse is global; selector reuse is keyed by shard filename and row group. Candidate selectors and seeds are not subtracted from history.",
   "candidate_assignment": {
-    "seeds": [78101, 78102, 78103],
+    "seeds": [
+      78101,
+      78102,
+      78103
+    ],
     "selectors": [
-      {"shard": "shard_00001.parquet", "row_group": 54, "role": "train"},
-      {"shard": "shard_00001.parquet", "row_group": 55, "role": "eval"}
+      {
+        "shard": "shard_00001.parquet",
+        "row_group": 54,
+        "role": "train"
+      },
+      {
+        "shard": "shard_00001.parquet",
+        "row_group": 55,
+        "role": "eval"
+      }
     ]
   },
-  "reviewed_sources": [
-    {"path": "plans/count-unigram-committed256.json", "kind": "self-assignment", "excluded_from_prior": true},
-    {"path": "predictions/count-unigram-committed256/prior.json", "kind": "self-prior", "excluded_from_prior": true},
-    {"path": "predictions/count-unigram-committed256/forecast.json", "kind": "self-forecast", "excluded_from_prior": true},
-    {"path": "reports/count-unigram-committed256.md", "kind": "self-report", "excluded_from_prior": true},
-    {"path": "tools/count_unigram_committed256.py", "revision": "25492ab", "kind": "child-only-driver-declaration", "excluded_from_prior": true, "reason": "This child driver declares the current child's own seed tuple; it is not evidence of a prior assignment."},
-    {"path": "studies/count-unigram-horizon256/eligibility-closeout.json", "kind": "failed-parent-assignment", "seeds": [77901, 77902, 77903], "selectors": [{"shard": "shard_00001.parquet", "row_group": 37}, {"shard": "shard_00001.parquet", "row_group": 42}], "included_in_prior": true},
-    {"path": "studies/count-unigram-committed256/assignment-inventory.json", "kind": "inventory-self-description", "excluded_from_prior": true}
+  "sources": [
+    {
+      "path": "external:operations/experiment-register.md",
+      "revision": "2026-12-31-register-snapshot",
+      "sha256": "e21c67981babb1d8ee7812d7452597060c180e0ff18ca38bb95bf7a3aec26dae"
+    },
+    {
+      "path": "plans/count-teacher-mass-dilution.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "1bdec35a1b680502ab1a5718709b14a4f4f6d6dfac42a29a1e951a6dad394c96"
+    },
+    {
+      "path": "plans/count-teacher-online-shard1-child.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "291eafc1197098397267eeb15d5551a03045e764e5bf806a69c7ffedae5d934b"
+    },
+    {
+      "path": "plans/count-teacher-uniform-control.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "9b54f4e7f9b0ba330e4d340ded18c6d098ef54230af69ae4a28c5872ea9c4e3f"
+    },
+    {
+      "path": "plans/count-unigram-horizon256.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "882326c568b2d3d4e107fc9d098c3a26731f0ec54bc4ce5b7791edc38d58fbee"
+    },
+    {
+      "path": "plans/count-unigram-objective.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "3a9477de25604ae2c8c12fda240a110cec8f0775cfe2134bf66ac062da6de69f"
+    },
+    {
+      "path": "plans/gradient-interference-probe.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "173911a382e0481e77005248d6812c764ecc81a2ddc9869a862c04471f4238fa"
+    },
+    {
+      "path": "plans/motion-direction-signed-fresh-shard.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "97323c9196dfa40eb207301258f9f90565991fefd4db2065af1078ecd56eb136"
+    },
+    {
+      "path": "plans/motion-direction-signed-independent.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "23978c6f2e729a4367b0b0c51c459d5a11d96007ff8e91eed54dcd6bc54cc2a5"
+    },
+    {
+      "path": "plans/neighbor-fit-fresh-split.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "529ead8faa24a005c3475415c64281e2d967fcbc5c5ea926ec05cbfbf6f262e7"
+    },
+    {
+      "path": "plans/neighbor-fit-fresh-window.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "de5717188ec8fd5faa15cba047fbaf6621386d03bedd30d2427b56dc7f903283"
+    },
+    {
+      "path": "plans/neighbor-fit-prospective.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "6e133f4e9f9bfeda4fdd2a934f3c2300db9e42926beffeb1f228aa24c9ed8776"
+    },
+    {
+      "path": "plans/neighbor-fit-update256-fp64-child.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "748364769cc4a2bd40f059a628afcabe0a9afcf8adf6dff68e027086838fc48e"
+    },
+    {
+      "path": "plans/neighbor-fit-update256-frozen-head.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "dbb58552c920206ead67e44e756b17d35449e379ae5356489fa2e4939b218939"
+    },
+    {
+      "path": "studies/count-unigram-horizon256/eligibility-closeout.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "9c106dbbc24ec96319d9e45c253bad9ce5b5a28c888491cbbe919f61d16705ea"
+    },
+    {
+      "path": "studies/count-unigram-objective/evidence.json",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "6e90ae07ea03c79d8b3f10f5c29da40652ef92313d6df696ad21e2c6142dc4e1"
+    },
+    {
+      "path": "studies/neighbor-fit-update256-fp64-child/notes.md",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "1e3fc66d8061ff84f04cefe29e1e61c8846c39b23c2f8c0143cde89e3b0bf499"
+    },
+    {
+      "path": "tools/count_teacher_mass_dilution.py",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "543404847a14b77fe5ca33821b78c72a35fb256acc5d54a68874f320efd221cc"
+    },
+    {
+      "path": "tools/count_teacher_online_shard1_child.py",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "05b52c2fd0c43af8eee82380e1bb1eefc68ba6d0768d0bc096f7ce9a318f9fd6"
+    },
+    {
+      "path": "tools/count_teacher_past_only.py",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "9f32fb8e63fa1a771de2cb4e2e811b86bf72a87415114a5dbc4891f03eee56ef"
+    },
+    {
+      "path": "tools/count_teacher_replication.py",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "78083bd91ee6b2100394b31dbfe2d75ca1bed97b0ae8d80d1d7ab36047ee5672"
+    },
+    {
+      "path": "tools/count_teacher_screen.py",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "49076ecffb4ccd7face212badafd9416b8775b3fa3358497acc6c6fa1521d32c"
+    },
+    {
+      "path": "tools/count_teacher_special_byte.py",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "4365a8f7ee914f2c9a9b0f84d4317721b132a9ebf9f2ba1912c6c3384b1d3d5f"
+    },
+    {
+      "path": "tools/count_unigram_objective.py",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "745f79d76c174804a2ef0e50109d5b1d42152c81eede0abf378b4602d1275fd8"
+    },
+    {
+      "path": "tools/gradient_interference_probe.py",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "5fde28605ee6c9625bc06c56215bb69901536f108bd401d6b7b46762023b931c"
+    },
+    {
+      "path": "tools/neighbor_fit.py",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "6d0c94454ecc454e580e956010acb9d94641724c35573e25e15a4748fb2be3da"
+    },
+    {
+      "path": "tools/neighbor_fit_fresh.py",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "581db8d8770b0f7f39ba1aa76dfca1f561f71e6e50173458aec525ed927850ee"
+    },
+    {
+      "path": "tools/neighbor_fit_update256.py",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "7758c8d9e9ad1ff8bfefb47196466f9ff541324c06215a551ce6b192db369ea2"
+    },
+    {
+      "path": "tools/neighbor_fit_update256_fp64_child.py",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "7d31462f26d1c79bbfa3c4c71624644a081f2368235d9553cb048fb5d33998f1"
+    },
+    {
+      "path": "tools/neighbor_fit_window.py",
+      "revision": "cb5ff4748cf2bffc15dcf2b8b7084ed97e3eeeba",
+      "sha256": "19ec2e4c319522c8c541a6f86139e2840ee0a95c11facbddb129d104ac6e0130"
+    }
   ],
-  "required_scanner_forms": [
-    "multiline seed arrays and ranges",
-    "selector lists and row-group ranges",
-    "row_group, row-group, row group, groups, and selector spellings",
-    "historical and failed study records"
+  "assignments": [
+    {
+      "id": "count-teacher-mass-dilution",
+      "evidence": "plans/count-teacher-mass-dilution.json:boundary,mechanism,holdout",
+      "status": "completed",
+      "seeds": [
+        76031,
+        76032,
+        76033
+      ],
+      "selectors": [
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 29,
+          "role": "train-and-heldout"
+        }
+      ]
+    },
+    {
+      "id": "count-teacher-online-shard1-child",
+      "evidence": "plans/count-teacher-online-shard1-child.json:mechanism,holdout",
+      "status": "completed",
+      "seeds": [
+        713044,
+        713045,
+        713046
+      ],
+      "selectors": [
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 20,
+          "role": "train"
+        },
+        {
+          "shard": "shard_06542.parquet",
+          "row_group": 82,
+          "role": "validation"
+        }
+      ]
+    },
+    {
+      "id": "count-teacher-uniform-control",
+      "evidence": "plans/count-teacher-uniform-control.json:mechanism,holdout",
+      "status": "completed",
+      "seeds": [
+        713051,
+        713052,
+        713053
+      ],
+      "selectors": [
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 21,
+          "role": "train"
+        },
+        {
+          "shard": "shard_06542.parquet",
+          "row_group": 57,
+          "role": "validation"
+        }
+      ]
+    },
+    {
+      "id": "count-unigram-objective",
+      "evidence": "plans/count-unigram-objective.json:boundary,mechanism,holdout",
+      "status": "completed",
+      "seeds": [
+        76801,
+        76802,
+        76803
+      ],
+      "selectors": [
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 45,
+          "role": "train"
+        },
+        {
+          "shard": "shard_06542.parquet",
+          "row_group": 46,
+          "role": "evaluation"
+        },
+        {
+          "shard": "shard_06542.parquet",
+          "row_group": 47,
+          "role": "possible-evaluation-access"
+        }
+      ]
+    },
+    {
+      "id": "count-unigram-horizon256",
+      "evidence": "plans/count-unigram-horizon256.json:boundary,mechanism,holdout",
+      "status": "failed-retired",
+      "seeds": [
+        77901,
+        77902,
+        77903
+      ],
+      "selectors": [
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 37,
+          "role": "train-retired"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 42,
+          "role": "evaluation-retired"
+        }
+      ]
+    },
+    {
+      "id": "neighbor-fit-update160",
+      "evidence": "plans/neighbor-fit-prospective.json:regime,holdout; plans/neighbor-fit-fresh-split.json:regime,holdout; plans/neighbor-fit-fresh-window.json:regime,holdout",
+      "status": "completed-and-retired",
+      "seeds": [
+        76601,
+        76602,
+        76603,
+        76011
+      ],
+      "selectors": [
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 32,
+          "role": "calibration"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 33,
+          "role": "calibration"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 38,
+          "role": "calibration"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 39,
+          "role": "calibration"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 48,
+          "role": "heldout-retired"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 49,
+          "role": "heldout-retired"
+        },
+        {
+          "shard": "shard_06542.parquet",
+          "row_group": 48,
+          "role": "heldout"
+        },
+        {
+          "shard": "shard_06542.parquet",
+          "row_group": 49,
+          "role": "heldout-retired"
+        },
+        {
+          "shard": "shard_06542.parquet",
+          "row_group": 50,
+          "role": "heldout"
+        }
+      ]
+    },
+    {
+      "id": "neighbor-fit-update256-frozen-head",
+      "evidence": "plans/neighbor-fit-update256-frozen-head.json:regime,holdout",
+      "status": "stopped-before-score-possible-access",
+      "seeds": [
+        76701,
+        76702,
+        76703
+      ],
+      "selectors": [
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 43,
+          "role": "calibration"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 44,
+          "role": "calibration"
+        },
+        {
+          "shard": "shard_06542.parquet",
+          "row_group": 47,
+          "role": "possible-access-unresolved"
+        }
+      ]
+    },
+    {
+      "id": "neighbor-fit-update256-fp64-child",
+      "evidence": "plans/neighbor-fit-update256-fp64-child.json:regime,holdout",
+      "status": "timed-out-possible-access",
+      "seeds": [
+        76901,
+        76902,
+        76903
+      ],
+      "selectors": [
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 52,
+          "role": "possible-calibration-access"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 53,
+          "role": "possible-calibration-access"
+        },
+        {
+          "shard": "shard_06542.parquet",
+          "row_group": 44,
+          "role": "possible-access"
+        }
+      ]
+    },
+    {
+      "id": "gradient-interference-probe",
+      "evidence": "plans/gradient-interference-probe.json:boundary,holdout",
+      "status": "completed",
+      "seeds": [
+        713060,
+        713061,
+        713062
+      ],
+      "selectors": [
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 24,
+          "role": "train"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 25,
+          "role": "train"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 26,
+          "role": "train"
+        },
+        {
+          "shard": "shard_06542.parquet",
+          "row_group": 54,
+          "role": "probe"
+        }
+      ]
+    },
+    {
+      "id": "motion-direction-signed-independent",
+      "evidence": "plans/motion-direction-signed-independent.json:boundary,regime,holdout",
+      "status": "completed",
+      "seeds": [
+        76021,
+        76022,
+        76023
+      ],
+      "selectors": [
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 35,
+          "role": "fit"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 36,
+          "role": "test"
+        }
+      ]
+    },
+    {
+      "id": "motion-direction-signed-fresh-shard",
+      "evidence": "plans/motion-direction-signed-fresh-shard.json:boundary,holdout",
+      "status": "completed",
+      "seeds": [
+        76021,
+        76022,
+        76023
+      ],
+      "selectors": [
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 40,
+          "role": "fit"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 41,
+          "role": "test"
+        }
+      ]
+    },
+    {
+      "id": "external-register-reservations",
+      "evidence": "external:operations/experiment-register.md:NF14-NF15, historical decisions",
+      "status": "reserved",
+      "seeds": [
+        713041,
+        713042,
+        713043,
+        713044,
+        713045,
+        713046,
+        713051,
+        713052,
+        713053,
+        713060,
+        713061,
+        713062,
+        76801,
+        76802,
+        76803,
+        77901,
+        77902,
+        77903
+      ],
+      "selectors": [
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 20,
+          "role": "registered"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 21,
+          "role": "registered"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 29,
+          "role": "registered"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 32,
+          "role": "registered"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 33,
+          "role": "registered"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 37,
+          "role": "retired"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 42,
+          "role": "retired"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 43,
+          "role": "registered"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 44,
+          "role": "possible-access"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 45,
+          "role": "registered"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 46,
+          "role": "registered"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 47,
+          "role": "possible-access"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 52,
+          "role": "possible-access"
+        },
+        {
+          "shard": "shard_00001.parquet",
+          "row_group": 53,
+          "role": "possible-access"
+        },
+        {
+          "shard": "shard_06542.parquet",
+          "row_group": 54,
+          "role": "validation-probe"
+        }
+      ]
+    }
   ]
 }

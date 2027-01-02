@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -147,37 +148,72 @@ def _assignment_conflicts(candidate_seeds, candidate_selectors, prior_seeds, pri
 
 
 def _inventory() -> tuple[set[int], set[tuple[str, int]]]:
-    """Return assignments from provenance-classified and digest-checked sources."""
+    """Return explicit reservations after checking every cited source digest."""
     inventory_path = ROOT / 'studies/count-unigram-committed256/assignment-inventory.json'
     reviewed = json.loads(inventory_path.read_text(encoding='utf-8'))
-    if reviewed.get('schema') != 'nanoforge-reviewed-assignment-inventory-v1':
+    if reviewed.get('schema') != 'nanoforge-reviewed-assignment-inventory-v2':
         raise RuntimeError('reviewed assignment inventory schema mismatch')
-    if not REGISTER.is_file():
-        raise RuntimeError('external experiment register is missing')
-    documents = []
-    for record in reviewed['reviewed_sources']:
-        if record.get('excluded_from_prior') is True:
-            continue
-        if record.get('included_in_prior'):
-            continue
-        if record.get('provenance') != 'historical-source':
-            raise RuntimeError(f"assignment source lacks historical provenance: {record.get('path')}")
-        path = ROOT / record['path']
+    sources = {record['path']: record for record in reviewed.get('sources', [])}
+    if len(sources) != len(reviewed.get('sources', [])):
+        raise RuntimeError('assignment inventory has duplicate sources')
+    if 'external:operations/experiment-register.md' not in sources:
+        raise RuntimeError('assignment inventory omits external experiment register')
+    for source, record in sources.items():
+        path = REGISTER if source.startswith('external:') else ROOT / source
         if not path.is_file() or file_sha(path) != record.get('sha256'):
-            raise RuntimeError(f"checked assignment source changed or is missing: {record['path']}")
-        documents.append((record['path'], path.read_text(encoding='utf-8')))
-    documents.append(('external-register', REGISTER.read_text(encoding='utf-8')))
+            raise RuntimeError(f'assignment source is missing or stale: {source}')
+        if not record.get('revision'):
+            raise RuntimeError(f'assignment source lacks revision provenance: {source}')
     used_seeds: set[int] = set()
     used_selectors: set[tuple[str, int]] = set()
-    for _, text in documents:
-        seeds, selectors = _scan_assignment_text(text)
+    assignments = reviewed.get('assignments', [])
+    if not assignments:
+        raise RuntimeError('assignment ledger is empty')
+    for assignment in assignments:
+        cited = [part.split(':', 2)[0] + ':' + part.split(':', 2)[1]
+                 if part.startswith('external:') else part.split(':', 1)[0]
+                 for part in assignment.get('evidence', '').split('; ')]
+        if not cited or any(path not in sources for path in cited):
+            raise RuntimeError(f"assignment citations are unresolved: {assignment.get('id')}")
+        seeds, selectors = assignment.get('seeds'), assignment.get('selectors')
+        if not isinstance(seeds, list) or not isinstance(selectors, list) or not assignment.get('status'):
+            raise RuntimeError(f"assignment record is incomplete: {assignment.get('id')}")
+        if any(type(seed) is not int or seed < 0 for seed in seeds):
+            raise RuntimeError(f"assignment has invalid seed: {assignment.get('id')}")
+        for selector in selectors:
+            if (set(selector) != {'shard', 'row_group', 'role'}
+                    or not re.fullmatch(r'shard_[0-9]{5}\.parquet', selector['shard'])
+                    or type(selector['row_group']) is not int or selector['row_group'] < 0):
+                raise RuntimeError(f"assignment selector is unresolved: {assignment.get('id')}")
         used_seeds.update(seeds)
-        used_selectors.update(selectors)
-    for record in reviewed['reviewed_sources']:
-        if record.get('included_in_prior'):
-            used_seeds.update(record.get('seeds', []))
-            used_selectors.update((selector['shard'], selector['row_group'])
-                                  for selector in record.get('selectors', []))
+        used_selectors.update((selector['shard'], selector['row_group']) for selector in selectors)
+    return used_seeds, used_selectors
+
+
+def _eligibility_prerequisites() -> tuple[set[int], set[tuple[str, int]]]:
+    """Check input-free readiness and complete history before exclusive claim."""
+    for name in ('NANOFORGE_DATA_ROOT', 'NANOFORGE_HOLDOUT_DIR'):
+        if not os.environ.get(name):
+            raise RuntimeError(f'required environment variable is missing: {name}')
+    driver_path = ROOT / 'tools/count_unigram_committed256.py'
+    spec = importlib.util.spec_from_file_location('committed256_readiness', driver_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError('committed measurement driver cannot be loaded')
+    driver = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(driver)
+    if driver.readiness().get('ready_for_eligibility_checks') is not True:
+        raise RuntimeError('input-free driver readiness did not pass')
+    for relative in ('tools/count_unigram_committed256.py', 'tools/committed_split.py',
+                     'tools/count_unigram_committed256_split.py',
+                     'studies/count-unigram-committed256/assignment-inventory.json'):
+        _committed_file(ROOT / relative)
+    subprocess.run(['lake', 'env', 'lean', 'studies/count-unigram-committed256/OnlineTeacherTiming.lean'],
+                   cwd=ROOT, check=True, capture_output=True, text=True)
+    used_seeds, used_selectors = _inventory()
+    candidates = {('shard_00001.parquet', TRAIN_GROUP), ('shard_00001.parquet', EVAL_GROUP)}
+    reused_seeds, reused_selectors = _assignment_conflicts(SEEDS, candidates, used_seeds, used_selectors)
+    if reused_seeds or reused_selectors:
+        raise RuntimeError(f'candidate assignments are not fresh: seeds={reused_seeds}, selectors={reused_selectors}')
     return used_seeds, used_selectors
 
 
@@ -370,6 +406,7 @@ def eligibility_preflight() -> dict:
     started = time.monotonic()
     deadline = started + 7200
     try:
+        _eligibility_prerequisites()
         attempt_sha256 = _claim_attempt()
         _check_memory_limit()
         manifest = _make_manifest(deadline, attempt_sha256)
