@@ -46,6 +46,10 @@ def validate_sources():
         raise RuntimeError("pinned nanochat revision mismatch")
     gpt_path = PINNED / "nanochat" / "gpt.py"
     blob = _git("-C", str(PINNED), "hash-object", str(gpt_path))
+    if Path(base.gpt.__file__).resolve() != gpt_path or _git("-C", str(PINNED), "status", "--porcelain"):
+        raise RuntimeError("expected a clean pinned import")
+    if not __debug__ or platform.system() != "Darwin" or platform.machine() != "arm64":
+        raise RuntimeError("control assertions and Apple Silicon are required")
     if blob != base.BLOB:
         raise RuntimeError("pinned nanochat gpt.py blob mismatch")
     return {"pinned_revision": pinned_revision, "gpt_blob": blob,
@@ -91,6 +95,12 @@ def _failure(stage, reason):
         handle.write("\n")
 
 
+def _verify_checks(checks):
+    if checks != {"bypass_equal_native": True, "causal_cuts": 14,
+                  "supervised_labels": 512, "all_candidate_gradients_finite_nonzero": True}:
+        raise RuntimeError("incomplete stride controls")
+
+
 def _controls():
     # Claim the destination before source checks or any harness work.
     try:
@@ -117,7 +127,9 @@ def _controls():
                            "paired_initialization_equal": True,
                            "finite_losses": all(math.isfinite(v) for arm in run["step_loss"].values() for v in arm)})
         noise = windowed.dense_noise_control(DISPOSABLE[1])
-        if len(checks) != 2 or any(not item["checks"] or not item["finite_losses"] for item in checks):
+        for item in checks:
+            _verify_checks(item["checks"])
+        if any(not item["finite_losses"] for item in checks):
             failure = "disposable bypass, causal, label, gradient, initialization or finite-loss control failed"
         elif not math.isfinite(noise["difference_pct"]) or abs(noise["difference_pct"]) >= NOISE_LIMIT_PCT:
             failure = "absolute dense/dense noise difference was not strictly below 5 percent"
@@ -150,6 +162,12 @@ def _committed_controls():
     difference = controls["dense_dense"].get("difference_pct")
     if type(difference) not in (int, float) or not math.isfinite(difference) or abs(difference) >= NOISE_LIMIT_PCT:
         raise RuntimeError("committed dense/dense noise criterion failed")
+    if controls["study"] != STUDY or [r["seed"] for r in controls["disposable"]] != list(DISPOSABLE):
+        raise RuntimeError("control identity mismatch")
+    for item in controls["disposable"]:
+        _verify_checks(item["checks"])
+        if item["updates_per_arm"] != 2 or not item["finite_losses"] or not item["paired_initialization_equal"]:
+            raise RuntimeError("incomplete disposable run")
     current = validate_sources()
     if current != controls.get("source_checks"):
         raise RuntimeError("source or pinned input changed after controls")
@@ -159,6 +177,9 @@ def _committed_controls():
 def _finite_run(run, seed):
     if run.get("seed") != seed or run.get("checks") is None:
         raise RuntimeError(f"seed {seed} returned an incomplete result")
+    _verify_checks(run["checks"])
+    if run["order"] != (["dense", "stride4"] if seed % 2 else ["stride4", "dense"]):
+        raise RuntimeError("unexpected paired order")
     times, losses = run.get("step_ns", {}), run.get("step_loss", {})
     for arm in ("dense", "stride4"):
         if len(times.get(arm, [])) != UPDATES or len(losses.get(arm, [])) != UPDATES:
@@ -181,15 +202,18 @@ def _measurement():
                          separators=(",", ":")))
         return
     try:
+        stage = "committed-controls"
         controls, source = _committed_controls()
         torch.set_num_threads(1)
         torch.set_num_interop_threads(1)
         torch.use_deterministic_algorithms(True)
         # This is the only timing eligibility snapshot, immediately before seed reservation.
+        stage = "preflight"
         preflight = collect_preflight()
         if preflight.get("status") != "eligible":
             raise RuntimeError("timing preflight blocked: " + str(preflight.get("reason", "ineligible")))
         # Claim this one-shot attempt after the eligibility check and before any measured seed.
+        stage = "measurement"
         RUN_DIR.mkdir(exist_ok=False)
         runs = []
         pid = os.getpid()
@@ -210,7 +234,8 @@ def _measurement():
         sem = statistics.stdev(savings) / math.sqrt(len(savings))
         dense_mean = statistics.mean(item["dense_mean_ns"] for item in pairs)
         stride_mean = statistics.mean(item["stride4_mean_ns"] for item in pairs)
-        cap = math.floor(0.95 * UPDATES * dense_mean / stride_mean)
+        totals = {arm: sum(sum(run["step_ns"][arm]) for run in runs) for arm in ("dense", "stride4")}
+        cap = 19 * UPDATES * totals["dense"] // (20 * totals["stride4"])
         report = {"study": STUDY, "source_revision": controls["source_revision"],
                   "measurement_revision": _git("rev-parse", "HEAD"), "controls_valid": True,
                   "control_record_sha256": _sha(CONTROL_PATH), "control_results": controls,
@@ -230,7 +255,7 @@ def _measurement():
         print(json.dumps(_adapter(True, "complete_update_mean_saving_pct", mean), separators=(",", ":")))
     except Exception as exc:
         reason = f"{type(exc).__name__}: {exc}"
-        _failure("measurement", reason)
+        _failure(stage, reason)
         print(json.dumps(_adapter(False, "complete_update_mean_saving_pct", 0.0), separators=(",", ":")))
 
 

@@ -1,0 +1,10 @@
+{
+  "id": "stride-four-paired",
+  "prior_commit": "e9057dea71efc01af05446cee024ba80a89e0346",
+  "forecast_value": 0.0,
+  "measurement": "Mean across three paired seeds of 100 times (dense minus stride-four mean update time) divided by dense mean update time. Each arm times 64 complete CPU AdamW updates after two warmups.",
+  "lean": "studies/stride-four-complete/StrideComplete.lean#five_percent_cap",
+  "lean_sha256": "30d5df002f5950aa25bf960008c0bfc8f680c2c546b1ce03bc7bccb7e6aea0c8",
+  "scope": "At common units and positive measured costs, the theorem bounds the number of candidate updates that fit a 5% saving. It does not predict update time. The pre-math judgment stays at zero. The 10% useful hurdle is separate. This synthetic test cannot establish language quality.",
+  "assumptions": "FP32 d4/w256 on a single CPU thread. The forward product saving may disappear after backward and AdamW. Require absolute dense repeat difference under 5%, committed controls, one eligible launch snapshot and clean paired windows. No reattempt."
+}

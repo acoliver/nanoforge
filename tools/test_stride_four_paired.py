@@ -54,7 +54,7 @@ class StrideFourPairedCliTests(unittest.TestCase):
             " 'timing_window_sha256': 'timing', 'timing_preflight_sha256': 'preflight'}\n"
             "base.one_seed = lambda seed, updates=64, validate=True: {'seed': seed, 'checks': {\n"
             " 'bypass_equal_native': True, 'causal_cuts': 14, 'supervised_labels': 512,\n"
-            " 'all_candidate_gradients_finite_nonzero': True}, 'order': ['dense','stride4'],\n"
+            " 'all_candidate_gradients_finite_nonzero': True}, 'order': ['dense','stride4'] if seed % 2 else ['stride4','dense'],\n"
             " 'step_ns': {'dense': [100] * updates, 'stride4': [90] * updates},\n"
             " 'step_loss': {'dense': [1.0] * updates, 'stride4': [0.9] * updates},\n"
             " 'terminal_training_loss': {'dense': 1.0, 'stride4': 0.9},\n"
@@ -77,6 +77,12 @@ class StrideFourPairedCliTests(unittest.TestCase):
             "driver.run_seed_with_window = window\n"
             + ("driver.collect_preflight = lambda: {'status': 'blocked', 'reason': 'own live scoring job detected (pid 12345)'}\n"
                if mode == "blocked" else "")
+            + ("orig = base.one_seed\n"
+               "def bad_checks(*args, **kwargs):\n"
+               "    result = orig(*args, **kwargs)\n"
+               "    result['checks']['causal_cuts'] = 13\n"
+               "    return result\n"
+               "base.one_seed = bad_checks\n" if mode == "bad_checks" else "")
             + ("original_one_seed = base.one_seed\n"
                "def incomplete(seed, updates=64, validate=True):\n"
                "    result = original_one_seed(seed, updates, validate)\n"
@@ -90,6 +96,11 @@ class StrideFourPairedCliTests(unittest.TestCase):
                                 capture_output=True, text=True,
                                 env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
         return result
+
+    def test_partial_control_is_not_a_pass(self):
+        result = self.run_cli("controls", mode="bad_checks")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(json.loads(result.stdout)["controls_valid"])
 
     def test_missing_destination_parent_is_rejected_without_work(self):
         (self.root / "studies").rmdir()
@@ -114,19 +125,9 @@ class StrideFourPairedCliTests(unittest.TestCase):
         self.assertTrue((self.root / "runs/stride-four-paired/failure.json").is_file())
 
     def test_measured_cli_uses_committed_control_record_and_window_in_separate_process(self):
-        # A mocked Forge tree supplies a committed byte-identical record; production has no injected controls.
-        record_dir = self.root / "studies" / "stride-four-paired"
-        record_dir.mkdir()
-        source = {"gpt_blob": "fixture", "pinned_revision": "pinned-fixture",
-                  "driver_sha256": "driver", "base_harness_sha256": "base",
-                  "window_helper_sha256": "window", "timing_window_sha256": "timing",
-                  "timing_preflight_sha256": "preflight"}
-        controls = {"controls_valid": True, "updates_per_dense_control_arm": 64,
-                    "dense_dense": {"difference_pct": -2.0}, "source_revision": "a" * 40,
-                    "source_checks": source}
-        record_path = record_dir / "controls.json"
-        record_path.write_text(json.dumps(controls, sort_keys=True, separators=(",", ":")) + "\n")
-        # The driver is expected to use git show HEAD; use a local initialized repository with this record.
+        result = self.run_cli("controls")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(json.loads(result.stdout)["controls_valid"])
         subprocess.run(["git", "add", "studies/stride-four-paired/controls.json"], cwd=self.root, check=True)
         subprocess.run(["git", "commit", "-qm", "fixture controls"], cwd=self.root, check=True)
         result = self.run_cli("measure")
@@ -167,17 +168,8 @@ class StrideFourPairedCliTests(unittest.TestCase):
 
 
     def test_blocked_preflight_and_incomplete_pair_fail_closed(self):
-        controls_dir = self.root / "studies" / "stride-four-paired"
-        controls_dir.mkdir()
-        source = {"gpt_blob": "fixture", "pinned_revision": "pinned-fixture",
-                  "driver_sha256": "driver", "base_harness_sha256": "base",
-                  "window_helper_sha256": "window", "timing_window_sha256": "timing",
-                  "timing_preflight_sha256": "preflight"}
-        record = {"controls_valid": True, "updates_per_dense_control_arm": 64,
-                  "dense_dense": {"difference_pct": 0.5}, "source_revision": "a" * 40,
-                  "source_checks": source}
-        control_path = controls_dir / "controls.json"
-        control_path.write_text(json.dumps(record, sort_keys=True, separators=(",", ":")) + chr(10))
+        result = self.run_cli("controls")
+        self.assertTrue(json.loads(result.stdout)["controls_valid"])
         subprocess.run(["git", "add", "studies/stride-four-paired/controls.json"], cwd=self.root, check=True)
         subprocess.run(["git", "commit", "-qm", "fixture controls"], cwd=self.root, check=True)
 
