@@ -18,6 +18,13 @@ class Ordered256TrainingTests(unittest.TestCase):
         self.assertTrue(all(checks.values()))
         self.assertTrue(checks['cpu_only'])
 
+    def test_pure_teacher_cannot_pass_mixture_control(self):
+        from unittest.mock import patch
+        with patch.object(training, 'WEIGHT', 1.0):
+            controls = training.synthetic_controls()
+        self.assertFalse(controls['unigram_half_mixture'])
+        self.assertFalse(controls['uniform_half_mixture'])
+
     def test_frozen_latin_square_balances_first_arm(self):
         orders = training._latin_orders()
         self.assertEqual(tuple(orders), training.SEEDS)

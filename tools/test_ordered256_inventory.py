@@ -166,6 +166,14 @@ class Ordered256InventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'live register'):
             inventory.verify_inventory(self.root, self.data, target)
 
+    def test_lists_qualified_keys_and_oxford_comma(self):
+        seeds, groups = inventory._reservations(
+            'seed 12\nreserved seeds: [79101, 79102]\nrow groups: 58, 59, and 60', strict=True)
+        self.assertTrue({79101, 79102} <= seeds)
+        self.assertIn(('shard_00001.parquet', 60), groups)
+        self.assertIn(('shard_00001.parquet', 61),
+                      inventory._reservations('{"heldout_row_group": 61}', strict=True)[1])
+
     def test_changed_reservation_wording_is_detected(self):
         text = 'Reserved for prior run: random seed #79103; held-out group 60'
         seeds, selectors = inventory._reservations(text)

@@ -154,12 +154,12 @@ def _structured_reservations(value: object, seeds: set[int], selectors: set[tupl
     if isinstance(value, dict):
         for key, item in value.items():
             normalized = re.sub(r'[^a-z]', '', str(key).lower())
-            if normalized in {'seed', 'seeds', 'randomseed', 'randomseeds'}:
+            if normalized.endswith(('seed', 'seeds')):
                 values = _expand_numbers(item, 'structured seed reservation')
                 if strict and not values:
                     raise RuntimeError('structured seed reservation is empty')
                 seeds.update(values)
-            elif normalized in {'rowgroup', 'rowgroups', 'selector', 'selectors', 'groups'}:
+            elif normalized.endswith(('rowgroup', 'rowgroups', 'selector', 'selectors')) or normalized == 'groups':
                 entries = item if isinstance(item, list) else [item]
                 for entry in entries:
                     if isinstance(entry, dict):
@@ -208,11 +208,11 @@ def _reservations(text: str, *, strict: bool = False):
 
     # Restrict prose extraction to lists following an assignment keyword. Dates,
     # confidence intervals and metrics later in the sentence are not assignments.
-    numbers = r'\d+(?:(?:\s*(?:,|/|to|through|and|–|-)\s*)\d+)*'
+    numbers = r'\d+(?:\s*(?:,\s*(?:and\s+)?|/|to|through|and|–|-)\s*\d+)*'
     label = r'(?i)\b(?:random\s+)?(seeds?|(?:row[ _-]?)?groups?)\b'
-    prefix = r'\s*(?:[:=#]|is\b|are\b|of\b)?\s*'
+    prefix = r'\s*(?:[:=#]|is\b|are\b|of\b)?\s*[\[(]?\s*'
     for line in text.splitlines():
-        plain = line.replace('`', '')
+        plain = line.replace('`', '').replace('_', ' ').replace(chr(34), '').replace(chr(39), '')
         if strict and re.search(label + prefix + r'(?:[?…]|\.\.\.)', plain):
             raise RuntimeError('ambiguous register reservation')
         for match in re.finditer(label + prefix + '(' + numbers + ')', plain):
@@ -220,8 +220,12 @@ def _reservations(text: str, *, strict: bool = False):
             if match.group(1).lower().startswith('seed'):
                 seeds.update(ids)
             else:
-                shards = re.findall(r'\b(shard_[0-9]{5})\b', plain) or ['shard_00001']
+                shards = re.findall(r'\b(shard_[0-9]{5})\b', line) or ['shard_00001']
                 selectors.update((shard + '.parquet', n) for shard in shards for n in ids)
+    # Exact candidate labels are rare. Cover Python tuple declarations and
+    # multiline assignment lists even when their spelling is unfamiliar.
+    seeds.update(int(token) for token in re.findall(r'(?<![a-zA-Z0-9])\d{5}(?![a-zA-Z0-9])', text)
+                 if int(token) in SEEDS)
     if strict and not (seeds or selectors):
         raise RuntimeError('register contains no identifiable reservations')
     return seeds, selectors

@@ -351,20 +351,25 @@ def train(train_rows, eval_rows, token_bytes, deadline: float) -> dict:
     _memory('mps', setup_memory)
     _check_deadline(deadline)
     # Ordinary warmup and two separately charged ordinary repeats.
-    warm_windows = _windows(train_rows, SEEDS[0])
-    torch.manual_seed(SEEDS[0])
+    # Match the workload dimensions without exposing a reserved example or seed.
+    torch.manual_seed(90256)
+    disposable = torch.randint(VOCAB, (768, 65), device='cpu')
+    warm_windows = _windows(disposable[:512], 90256)
+    warm_eval = disposable[512:]
+    warm_bytes = torch.ones(VOCAB, dtype=torch.long)
     template = factory()
     initial = _clone(template.state_dict())
     del template
     _memory('mps', setup_memory)
-    _, warm_cost = _run_arm(factory, initial, warm_windows, eval_rows, token_bytes,
+    _, warm_cost = _run_arm(factory, initial, warm_windows, warm_eval, warm_bytes,
                             'ordinary', 'mps', deadline)
     warm = {'charged_seconds': warm_cost['charged_seconds']}
     repeats = []
     for _ in range(2):
-        _, repeat_cost = _run_arm(factory, initial, warm_windows, eval_rows, token_bytes,
+        _, repeat_cost = _run_arm(factory, initial, warm_windows, warm_eval, warm_bytes,
                                   'ordinary', 'mps', deadline)
         repeats.append(repeat_cost)
+    del initial, warm_windows, warm_eval, warm_bytes, disposable
     measured = _execute(train_rows, eval_rows, token_bytes, deadline, 'mps', factory,
                         SEEDS, UPDATES, False)
     ordinary_repeat_seconds = [item['charged_seconds'] for item in repeats]
@@ -373,7 +378,8 @@ def train(train_rows, eval_rows, token_bytes, deadline: float) -> dict:
     value = quality['ordinary_minus_unigram']['mean_bpb']
     return {'value': float(value), 'quality_pass': bool(all(item['pass'] for item in quality.values())),
             'cost_pass': bool(measured['cost_summary']['within_10_percent']),
-            'details': {'evidence': measured['evidence'], 'cost_summary': measured['cost_summary'],
+            'details': {'timing_control': 'generated CPU token IDs, disposable initialization; full ordinary workload on MPS',
+                        'evidence': measured['evidence'], 'cost_summary': measured['cost_summary'],
                         'seed_labelled_costs': measured['costs'],
                         'ordinary_repeat_seconds': ordinary_repeat_seconds,
                         'ordinary_repeat_difference_seconds': repeat_noise,
@@ -413,6 +419,12 @@ def synthetic_controls():
                                for count in known_counts], dtype=torch.float32)
     checks['tensor_teacher_matches_numeric_oracle'] = torch.allclose(
         actual_q, expected_q, atol=1e-7, rtol=0)
+
+    labels = torch.tensor([[0, 1, 7]])
+    for arm, teacher in [('unigram', expected_q), ('uniform', torch.full((11,), 1 / 11))]:
+        mixture = torch.stack([teacher / 2 + torch.eye(11)[i] / 2 for i in (0, 1, 7)])
+        checks[arm + '_half_mixture'] = torch.allclose(
+            _target(arm, count_tensor, labels, 11)[0], mixture, atol=1e-7, rtol=0)
 
     trace_windows_a = [(torch.tensor([[0, 1]]), torch.tensor([[1, 1]])),
                        (torch.tensor([[1, 2]]), torch.tensor([[2, 2]])),

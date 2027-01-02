@@ -64,7 +64,20 @@ def _ready():
     checks = synthetic_controls()
     if not checks or not all(value is True for value in checks.values()):
         raise RuntimeError('synthetic training checks failed')
-    return checks
+    subprocess.run(['lake', 'env', 'lean', str(lean)], cwd=ROOT, check=True,
+                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    sys.path.insert(0, str(ROOT))
+    from forge import measurement_status
+    trial = _adapter(0.003)
+    if (measurement_status(json.dumps(trial)) != 'complete' or
+            measurement_status(json.dumps({**trial, 'extra': True})) != 'invalid-measurement'):
+        raise RuntimeError('Forge parser control failed')
+    return {**checks, 'proof_checked': True, 'parser_checked': True}
+
+
+def _adapter(value):
+    return {'status': 'ok', 'controls_valid': True, 'measurement': {
+        'metric': 'ordinary_minus_unigram_teacher_free_bpb_at_256', 'unit': 'BPB', 'value': value}}
 
 
 def _budget(claim):
@@ -126,9 +139,7 @@ def _approved(revision):
     _budget(claim)
     from ordered256_training import train
     result = train(*tensors, deadline)
-    adapter = {'status': 'ok', 'controls_valid': True, 'measurement': {
-        'metric': 'ordinary_minus_unigram_teacher_free_bpb_at_256',
-        'unit': 'BPB', 'value': result['value']}}
+    adapter = _adapter(result['value'])
     if not math.isfinite(result['value']) or head() != revision:
         raise RuntimeError('invalid measurement or changed HEAD')
     evidence = {'study_id': STUDY_ID, 'revision': revision, 'eligibility_revision': original,
